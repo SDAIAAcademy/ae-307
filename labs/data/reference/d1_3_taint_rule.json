@@ -1,0 +1,1 @@
+"\napiVersion: resource.k8s.io/v1\nkind: DeviceTaintRule\nmetadata:\n  name: evict-gpu-2\nspec:\n  deviceSelector:\n    driver: gpu.sim.mihwar.example\n    pool: mihwar-lab-0\n    device: gpu-2\n  taint:\n    key: mihwar.example/faulty\n    value: memory-errors\n    effect: NoExecute\n"

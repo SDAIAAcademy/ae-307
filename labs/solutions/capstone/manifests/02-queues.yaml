@@ -1,0 +1,27 @@
+# The imaging team's queue: a job is admitted whole or not at all (labs 2.1 and 2.3).
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ResourceFlavor
+metadata:
+  name: default
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ClusterQueue
+metadata:
+  name: imaging
+spec:
+  namespaceSelector: {}
+  resourceGroups:
+  - coveredResources: ["sim.mihwar.example/gpu"]
+    flavors:
+    - name: default
+      resources:
+      - name: sim.mihwar.example/gpu
+        nominalQuota: 6
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: imaging
+  namespace: imaging-train
+spec:
+  clusterQueue: imaging

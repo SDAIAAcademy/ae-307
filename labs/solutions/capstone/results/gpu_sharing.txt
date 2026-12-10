@@ -1,0 +1,10 @@
+check: gpu_sharing (SHOULD)
+run: 2026-11-15T15:01:55Z
+result: pass
+
+NAMESPACE   NAME                                 STATE                DEVICES           RESERVED FOR
+khitab      khitab-predictor-hpgmt-accelerator   allocated,reserved   dc-node-1/gpu-4   pod/khitab-predictor-hpgmt
+khitab      khitab-predictor-pfgdd-accelerator   allocated,reserved   dc-node-1/gpu-5   pod/khitab-predictor-pfgdd
+khitab      khitab-eval-shared                   allocated,reserved   dc-node-1/gpu-6   pod/khitab-eval-tdthq,pod/khitab-eval-shkdd
+
+claims shared by two or more pods: ['khitab/khitab-eval-shared']

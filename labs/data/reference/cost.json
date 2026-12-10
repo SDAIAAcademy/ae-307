@@ -1,0 +1,6 @@
+{
+ "on_premises_per_accelerator_month_at_60": 5031.0,
+ "cloud_on_demand_per_accelerator_month_at_60": 4292.0,
+ "sovereign_committed_per_accelerator_month": 7900.0,
+ "break_even_utilisation_cloud_vs_on_premises": 0.705
+}

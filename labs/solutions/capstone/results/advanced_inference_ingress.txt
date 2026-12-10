@@ -1,0 +1,9 @@
+check: advanced_inference_ingress (SHOULD)
+run: 2026-11-15T15:01:55Z
+result: pass
+
+PICKER            GOODPUT REQ/S   WITHIN OBJECTIVE   TTFT P95 S   JAIN'S INDEX OVER TENANTS
+round robin       1.194           84.9%              6.39         0.9996
+policies.picker   1.339           95.2%              1.78         1.0
+
+goodput gain over round robin: 12.1%

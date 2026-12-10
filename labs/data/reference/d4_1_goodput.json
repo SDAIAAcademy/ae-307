@@ -1,0 +1,23 @@
+[
+ {
+  "picker": "round robin",
+  "goodput_per_s": 1.194,
+  "good_share": 0.849,
+  "ttft_p95_s": 6.39,
+  "interactive_good_share": 0.861
+ },
+ {
+  "picker": "queue-aware",
+  "goodput_per_s": 1.336,
+  "good_share": 0.9495,
+  "ttft_p95_s": 2.06,
+  "interactive_good_share": 0.9544
+ },
+ {
+  "picker": "queue- and prefix-aware",
+  "goodput_per_s": 1.339,
+  "good_share": 0.952,
+  "ttft_p95_s": 1.78,
+  "interactive_good_share": 0.9529
+ }
+]

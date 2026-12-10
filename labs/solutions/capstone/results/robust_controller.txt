@@ -1,0 +1,9 @@
+check: robust_controller (MUST)
+run: 2026-11-15T15:01:55Z
+result: pass
+
+NAMESPACE   NAME     READY   WEIGHTS               PINNED   URL
+khitab      khitab   True    sha256:6fd609770def   digest   http://khitab.khitab.mihwar.example
+
+deleted khitab-predictor-hpgmt; replicas after repair: 2 of 2 running
+weights pinned by digest: True

@@ -1,0 +1,138 @@
+[
+ {
+  "apiVersion": "kueue.x-k8s.io/v1beta2",
+  "kind": "ClusterQueue",
+  "metadata": {
+   "name": "imaging"
+  },
+  "spec": {
+   "namespaceSelector": {},
+   "resourceGroups": [
+    {
+     "coveredResources": [
+      "sim.mihwar.example/gpu"
+     ],
+     "flavors": [
+      {
+       "name": "default",
+       "resources": [
+        {
+         "name": "sim.mihwar.example/gpu",
+         "nominalQuota": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cohortName": "mihwar",
+   "preemption": {
+    "reclaimWithinCohort": "Any"
+   }
+  }
+ },
+ {
+  "apiVersion": "kueue.x-k8s.io/v1beta2",
+  "kind": "ClusterQueue",
+  "metadata": {
+   "name": "khitab-dev"
+  },
+  "spec": {
+   "namespaceSelector": {},
+   "resourceGroups": [
+    {
+     "coveredResources": [
+      "sim.mihwar.example/gpu"
+     ],
+     "flavors": [
+      {
+       "name": "default",
+       "resources": [
+        {
+         "name": "sim.mihwar.example/gpu",
+         "nominalQuota": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cohortName": "mihwar",
+   "preemption": {
+    "reclaimWithinCohort": "Any"
+   }
+  }
+ },
+ {
+  "apiVersion": "kueue.x-k8s.io/v1beta2",
+  "kind": "ClusterQueue",
+  "metadata": {
+   "name": "records"
+  },
+  "spec": {
+   "namespaceSelector": {},
+   "resourceGroups": [
+    {
+     "coveredResources": [
+      "sim.mihwar.example/gpu"
+     ],
+     "flavors": [
+      {
+       "name": "default",
+       "resources": [
+        {
+         "name": "sim.mihwar.example/gpu",
+         "nominalQuota": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "cohortName": "mihwar",
+   "preemption": {
+    "reclaimWithinCohort": "Any"
+   }
+  }
+ },
+ {
+  "apiVersion": "kueue.x-k8s.io/v1beta2",
+  "kind": "ResourceFlavor",
+  "metadata": {
+   "name": "default"
+  }
+ },
+ {
+  "apiVersion": "kueue.x-k8s.io/v1beta2",
+  "kind": "LocalQueue",
+  "metadata": {
+   "name": "team",
+   "namespace": "imaging-train"
+  },
+  "spec": {
+   "clusterQueue": "imaging"
+  }
+ },
+ {
+  "apiVersion": "kueue.x-k8s.io/v1beta2",
+  "kind": "LocalQueue",
+  "metadata": {
+   "name": "team",
+   "namespace": "khitab-dev"
+  },
+  "spec": {
+   "clusterQueue": "khitab-dev"
+  }
+ },
+ {
+  "apiVersion": "kueue.x-k8s.io/v1beta2",
+  "kind": "LocalQueue",
+  "metadata": {
+   "name": "team",
+   "namespace": "fihris"
+  },
+  "spec": {
+   "clusterQueue": "records"
+  }
+ }
+]

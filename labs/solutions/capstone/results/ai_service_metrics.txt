@@ -1,0 +1,28 @@
+check: ai_service_metrics (MUST)
+run: 2026-11-15T15:01:55Z
+result: pass
+
+# TYPE engine_requests_waiting gauge
+# TYPE engine_replicas gauge
+engine_requests_waiting{namespace="khitab",minute="0"} 0.0
+engine_replicas{namespace="khitab",minute="0"} 2.0
+engine_requests_waiting{namespace="khitab",minute="1"} 24.0
+engine_replicas{namespace="khitab",minute="1"} 2.0
+engine_requests_waiting{namespace="khitab",minute="2"} 60.0
+engine_replicas{namespace="khitab",minute="2"} 2.0
+engine_requests_waiting{namespace="khitab",minute="3"} 101.0
+engine_replicas{namespace="khitab",minute="3"} 2.0
+engine_requests_waiting{namespace="khitab",minute="4"} 123.0
+engine_replicas{namespace="khitab",minute="4"} 2.0
+engine_requests_waiting{namespace="khitab",minute="5"} 145.0
+engine_replicas{namespace="khitab",minute="5"} 2.0
+engine_requests_waiting{namespace="khitab",minute="6"} 188.0
+engine_replicas{namespace="khitab",minute="6"} 2.0
+engine_requests_waiting{namespace="khitab",minute="7"} 228.0
+engine_replicas{namespace="khitab",minute="7"} 2.0
+engine_requests_waiting{namespace="khitab",minute="8"} 255.0
+engine_replicas{namespace="khitab",minute="8"} 2.0
+engine_requests_waiting{namespace="khitab",minute="9"} 279.0
+engine_replicas{namespace="khitab",minute="9"} 2.0
+
+20 samples written and read back unchanged

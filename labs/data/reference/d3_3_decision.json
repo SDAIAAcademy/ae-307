@@ -1,0 +1,5 @@
+{
+ "min_replicas": 1,
+ "replica_hours_saved_by_zero": 1.89,
+ "clinicians_who_wait": 121
+}

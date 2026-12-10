@@ -1,0 +1,29 @@
+# Written by labs/_tools/make_states.py.
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ResourceFlavor
+metadata:
+  name: default
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: team
+  namespace: imaging-train
+spec:
+  clusterQueue: imaging
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: team
+  namespace: khitab-dev
+spec:
+  clusterQueue: khitab-dev
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: team
+  namespace: fihris
+spec:
+  clusterQueue: records

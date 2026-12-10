@@ -1,0 +1,1 @@
+"\napiVersion: resource.k8s.io/v1\nkind: DeviceClass\nmetadata:\n  name: accelerator.mihwar.example\nspec:\n  selectors:\n  - cel:\n      expression: device.driver == \"gpu.sim.mihwar.example\"\n"

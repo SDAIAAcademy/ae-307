@@ -1,0 +1,31 @@
+{
+ "_note": "Synthetic model card and forecast for Khitab. The arithmetic of lab 4.3 starts here.",
+ "model": {
+  "name": "khitab-s",
+  "parameters": 8000000000.0,
+  "bytes_per_parameter": 2,
+  "layers": 32,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "kv_bytes_per_value": 2
+ },
+ "context_tokens": 8192,
+ "device": {
+  "model": "L48",
+  "memory_gib": 48,
+  "usable_fraction": 0.9,
+  "engine_overhead_gib": 2.0,
+  "power_watts_full": 350,
+  "power_watts_idle": 60
+ },
+ "engine": {
+  "max_concurrency_within_objective": 12,
+  "mean_request_seconds_at_that_concurrency": 33.0,
+  "output_tokens_per_second_at_that_concurrency": 294
+ },
+ "forecast": {
+  "peak_requests_per_second_now": 1.3,
+  "peak_requests_per_second_in_12_months": 2.1,
+  "target_utilisation": 0.75
+ }
+}

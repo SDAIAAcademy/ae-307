@@ -1,0 +1,129 @@
+# Supplied state 1.3 of the Mihwar lab cluster. Written by labs/_tools/make_states.py.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: khitab
+  labels:
+    mihwar.example/tenant: khitab
+    mihwar.example/data-classification: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: imaging-train
+  labels:
+    mihwar.example/tenant: imaging
+    mihwar.example/data-classification: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fihris
+  labels:
+    mihwar.example/tenant: records
+    mihwar.example/data-classification: restricted
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: mihwar-lab-0
+  labels:
+    kubernetes.io/hostname: mihwar-lab-0
+status:
+  allocatable:
+    cpu: '32'
+    memory: 128Gi
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: mihwar-lab-0-gpu.sim.mihwar.example
+spec:
+  driver: gpu.sim.mihwar.example
+  nodeName: mihwar-lab-0
+  pool:
+    name: mihwar-lab-0
+    generation: 1
+    resourceSliceCount: 1
+  devices:
+  - name: gpu-0
+    attributes:
+      model:
+        string: S24
+      index:
+        int: 0
+    capacity:
+      memory:
+        value: 24Gi
+  - name: gpu-1
+    attributes:
+      model:
+        string: S24
+      index:
+        int: 1
+    capacity:
+      memory:
+        value: 24Gi
+  - name: gpu-2
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 2
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-3
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 3
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-4
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 4
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-5
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 5
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-6
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 6
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-7
+    attributes:
+      model:
+        string: S24
+      index:
+        int: 7
+    capacity:
+      memory:
+        value: 24Gi
+---
+apiVersion: resource.k8s.io/v1
+kind: DeviceClass
+metadata:
+  name: accelerator.mihwar.example
+spec:
+  selectors:
+  - cel:
+      expression: device.driver == "gpu.sim.mihwar.example"

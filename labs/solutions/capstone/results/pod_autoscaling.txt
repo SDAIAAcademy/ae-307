@@ -1,0 +1,9 @@
+check: pod_autoscaling (MUST)
+run: 2026-11-15T15:01:55Z
+result: pass
+
+POLICY              MINUTES OVER OBJECTIVE   REPLICA-HOURS   REQUESTS WITHIN OBJECTIVE
+fixed pool of 2     251                      12.0            12.0%
+your ScaledObject   5                        28.13           99.8%
+
+objective: time to first token within 2.0 s; 360 minutes replayed; cold start 45 s

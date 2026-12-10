@@ -1,0 +1,82 @@
+[
+ {
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+   "name": "segment-a",
+   "namespace": "imaging-train",
+   "labels": {
+    "kueue.x-k8s.io/queue-name": "imaging"
+   }
+  },
+  "spec": {
+   "parallelism": 4,
+   "completions": 4,
+   "template": {
+    "metadata": {
+     "labels": {
+      "job-name": "segment-a"
+     }
+    },
+    "spec": {
+     "restartPolicy": "Never",
+     "containers": [
+      {
+       "name": "worker",
+       "image": "registry.mihwar.example/imaging/trainer:3.2",
+       "resources": {
+        "requests": {
+         "cpu": "2",
+         "memory": "8Gi"
+        },
+        "limits": {
+         "sim.mihwar.example/gpu": 1
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+   "name": "segment-b",
+   "namespace": "imaging-train",
+   "labels": {
+    "kueue.x-k8s.io/queue-name": "imaging"
+   }
+  },
+  "spec": {
+   "parallelism": 4,
+   "completions": 4,
+   "template": {
+    "metadata": {
+     "labels": {
+      "job-name": "segment-b"
+     }
+    },
+    "spec": {
+     "restartPolicy": "Never",
+     "containers": [
+      {
+       "name": "worker",
+       "image": "registry.mihwar.example/imaging/trainer:3.2",
+       "resources": {
+        "requests": {
+         "cpu": "2",
+         "memory": "8Gi"
+        },
+        "limits": {
+         "sim.mihwar.example/gpu": 1
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+]
