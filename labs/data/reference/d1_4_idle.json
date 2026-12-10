@@ -1,0 +1,9 @@
+[
+ {
+  "device": "gpu-5",
+  "namespace": "imaging-train",
+  "pod": "notebook-imaging-0",
+  "hours_held": 24.0,
+  "utilisation": 0.01
+ }
+]

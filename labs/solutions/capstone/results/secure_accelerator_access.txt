@@ -1,0 +1,19 @@
+check: secure_accelerator_access (MUST)
+run: 2026-11-15T15:01:55Z
+result: pass
+
+NODE        DEVICE   MODEL   MEMORY   TAINTS   ALLOCATED TO                                IN USE
+gc-node-1   gpu-0    L48     48Gi
+gc-node-1   gpu-1    L48     48Gi
+gc-node-1   gpu-2    L48     48Gi
+gc-node-1   gpu-3    L48     48Gi
+dc-node-1   gpu-4    L48     48Gi              khitab/khitab-predictor-hpgmt-accelerator
+dc-node-1   gpu-5    L48     48Gi              khitab/khitab-predictor-pfgdd-accelerator
+dc-node-1   gpu-6    L48     48Gi              khitab/khitab-eval-shared                   28Gi
+dc-node-1   gpu-7    L48     48Gi
+dc-node-2   gpu-8    L48     48Gi
+dc-node-2   gpu-9    L48     48Gi
+dc-node-2   gpu-10   S24     24Gi
+dc-node-2   gpu-11   S24     24Gi
+
+devices allocated across namespaces: none

@@ -1,0 +1,170 @@
+# Supplied state 2.3 of the Mihwar lab cluster. Written by labs/_tools/make_states.py.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: khitab
+  labels:
+    mihwar.example/tenant: khitab
+    mihwar.example/data-classification: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: imaging-train
+  labels:
+    mihwar.example/tenant: imaging
+    mihwar.example/data-classification: restricted
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: rack-a-node
+  labels:
+    kubernetes.io/hostname: rack-a-node
+    mihwar.example/rack: rack-a
+status:
+  allocatable:
+    cpu: '32'
+    memory: 128Gi
+    sim.mihwar.example/gpu: 4
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: rack-b-node
+  labels:
+    kubernetes.io/hostname: rack-b-node
+    mihwar.example/rack: rack-b
+status:
+  allocatable:
+    cpu: '32'
+    memory: 128Gi
+    sim.mihwar.example/gpu: 4
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: rack-a-node-gpu.sim.mihwar.example
+spec:
+  driver: gpu.sim.mihwar.example
+  nodeName: rack-a-node
+  pool:
+    name: rack-a-node
+    generation: 1
+    resourceSliceCount: 1
+  devices:
+  - name: gpu-0
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 0
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-1
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 1
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-2
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 2
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-3
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 3
+    capacity:
+      memory:
+        value: 48Gi
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceSlice
+metadata:
+  name: rack-b-node-gpu.sim.mihwar.example
+spec:
+  driver: gpu.sim.mihwar.example
+  nodeName: rack-b-node
+  pool:
+    name: rack-b-node
+    generation: 1
+    resourceSliceCount: 1
+  devices:
+  - name: gpu-4
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 4
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-5
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 5
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-6
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 6
+    capacity:
+      memory:
+        value: 48Gi
+  - name: gpu-7
+    attributes:
+      model:
+        string: L48
+      index:
+        int: 7
+    capacity:
+      memory:
+        value: 48Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: khitab-b
+  namespace: khitab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: khitab-b
+  template:
+    metadata:
+      labels:
+        app: khitab-b
+      annotations:
+        sim.mihwar.example/device-memory: 20Gi
+    spec:
+      containers:
+      - name: engine
+        image: registry.mihwar.example/runtimes/sim-engine:1.4
+        resources:
+          requests:
+            cpu: '2'
+            memory: 8Gi
+          limits:
+            memory: 8Gi
+            sim.mihwar.example/gpu: 1
+      nodeSelector:
+        kubernetes.io/hostname: rack-b-node

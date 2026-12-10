@@ -1,0 +1,1042 @@
+{
+  "$schema": "https://sdaiaacademy.github.io/engine/schemas/course.schema.json",
+  "engine": "1",
+  "id": "ae-307",
+  "code": "AE-307",
+  "version": "2027.1.0",
+  "lang": "en",
+  "title": {
+    "en": "Container Orchestration and Cloud Infrastructure for AI Workloads",
+    "ar": "تنسيق الحاويات والبنية السحابية لأحمال عمل الذكاء الاصطناعي"
+  },
+  "tagline": "Run a shared accelerator cluster for training, inference and batch tenants: allocate, queue, scale, route, place and cost it, with evidence",
+  "description": "Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests through an inference-aware gateway, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.",
+  "track": "ai-engineering",
+  "level": 300,
+  "badge": {
+    "name": "AI Engineering",
+    "level": "Associate"
+  },
+  "audience": "Practitioners. Engineers who have completed the level 200 set or can show equivalent work: a deployed model or language model application they built and can explain.",
+  "prerequisites": [
+    "AE-205 Deploying AI Services: Containers, Serving and Monitoring",
+    "AE-206 Machine Learning Systems on One Machine",
+    "Deploys a containerised service to a local cluster with health probes and resource limits",
+    "Estimates model memory from parameter count and numeric precision"
+  ],
+  "site": {
+    "url": "https://sdaiaacademy.github.io/ae-307/",
+    "repo": "SDAIAAcademy/ae-307"
+  },
+  "outcomes": [
+    {
+      "id": "LO1",
+      "text": "Configure accelerator allocation, sharing and health tainting for two tenants on a container cluster, given a single-node cluster with simulated accelerators and a device driver that reports faults",
+      "level": "Applied",
+      "evidence": "manifests and a test run showing allocation, sharing and the eviction of a pod from a tainted device"
+    },
+    {
+      "id": "LO2",
+      "text": "Configure queues, quotas, borrowing and all-or-nothing admission for three teams, given a recorded week of training and batch job submissions",
+      "level": "Applied",
+      "evidence": "a replay report with wait time per team and no distributed job left partly placed"
+    },
+    {
+      "id": "LO3",
+      "text": "Optimise autoscaling of an inference service on a queue or service-objective metric, including scale to zero and cold start, given a recorded traffic trace and a time-to-first-token objective",
+      "level": "Performance",
+      "evidence": "a before-and-after comparison of minutes over objective and replica-hours"
+    },
+    {
+      "id": "LO4",
+      "text": "Evaluate an inference-aware gateway against round-robin routing for goodput, latency and fairness between tenants, given a mixed interactive and batch trace replayed against several replicas",
+      "level": "Performance",
+      "evidence": "a measured goodput table and a routing recommendation"
+    },
+    {
+      "id": "LO5",
+      "text": "Compute memory, concurrency, replica count, power and monthly cost for a serving workload under cloud, on-premises and sovereign-provider options, given model size, context length, a traffic forecast and price sheets",
+      "level": "Applied",
+      "evidence": "a capacity and cost model that reproduces the reference figures within 10%"
+    },
+    {
+      "id": "LO6",
+      "text": "Design a placement policy driven by data classification and audit the cluster against the conformance checklist, given the authority's classification register and a provided cluster",
+      "level": "Performance",
+      "evidence": "policy tests that reject a violating deployment and a conformance audit with automated evidence, defended in a design review"
+    }
+  ],
+  "case_study": {
+    "name": "Rawasi Regional Health Authority",
+    "summary": "Rawasi Regional Health Authority is a fictional regional health authority whose shared AI platform, Mihwar, has eight accelerators and three tenants: an imaging training team, Khitab (the bilingual patient-letter assistant) and Fihris (the nightly embedding job over clinical records). Every lab works on its synthetic, seeded data: a cluster with simulated accelerators, a recorded week of 420 jobs, a day of about 33,000 letter requests, a mixed one-hour trace, a classification register and three price sheets."
+  },
+  "format": "intensive",
+  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+  "hours": {
+    "instruction": 6,
+    "lab": 7,
+    "guided_self_study": 6,
+    "assessment": 1,
+    "capstone": 6
+  },
+  "unit": "day",
+  "days": [
+    {
+      "id": "day1",
+      "kind": "day",
+      "title": "Accelerators on a shared cluster",
+      "deck": "slides/day1.html",
+      "sessions": [
+        {
+          "title": "Why AI workloads strain a cluster",
+          "outcomes": [
+            "Explain why accelerators are scarce, whole and stateful resources on a cluster",
+            "Distinguish the demands of training, interactive inference and batch jobs on one platform",
+            "Show what a device request by count cannot express"
+          ],
+          "lo": [
+            "LO1"
+          ],
+          "lab": {
+            "id": "1.1",
+            "title": "A cluster with simulated accelerators",
+            "minutes": 25,
+            "summary": "Bring up the lab cluster, deploy Khitab on processors, and watch a job that counts devices land on a device that is too small.",
+            "href": "D1_1_create_single_node.ipynb",
+            "steps": [
+              {
+                "text": "Bring the cluster up and read its node and its devices",
+                "minutes": 4
+              },
+              {
+                "text": "Deploy Khitab on processors with a probe, requests and limits",
+                "minutes": 8
+              },
+              {
+                "text": "Replay three letters on processors and on the accelerator profile",
+                "minutes": 4
+              },
+              {
+                "text": "Request a device by count for a 30 GiB job and read why it fails",
+                "minutes": 5
+              },
+              {
+                "text": "List the devices that fit and name what a count cannot say",
+                "minutes": 4
+              }
+            ],
+            "stretch": "Request two devices by count and predict which two the job gets"
+          },
+          "summary": "Why accelerators break the assumptions a cluster makes about processors and memory, and what a count of devices cannot express"
+        },
+        {
+          "title": "Requesting devices through resource claims",
+          "outcomes": [
+            "Read the devices a driver publishes and their attributes",
+            "Write a device class and a claim template with a selector",
+            "Read an allocation back from the status of a claim"
+          ],
+          "lo": [
+            "LO1"
+          ],
+          "lab": {
+            "id": "1.2",
+            "title": "A device through a resource claim",
+            "minutes": 25,
+            "summary": "Write a device class and a claim template that selects on device memory, repair a template copied from an old guide, run the job and read the allocation back from the claim.",
+            "href": "D1_2_request_simulated_accelerator.ipynb",
+            "steps": [
+              {
+                "text": "Read what the driver publishes: attributes and capacity",
+                "minutes": 4
+              },
+              {
+                "text": "Write a device class for the driver",
+                "minutes": 4
+              },
+              {
+                "text": "Repair a claim template from an old guide and select on memory",
+                "minutes": 7
+              },
+              {
+                "text": "Run the job with the claim and read back the allocation",
+                "minutes": 6
+              },
+              {
+                "text": "Ask for six large devices and read the pending message",
+                "minutes": 4
+              }
+            ],
+            "stretch": "One claim, two devices"
+          },
+          "summary": "Dynamic resource allocation: devices described by their driver, requested by class and selector, and allocated to a claim"
+        },
+        {
+          "title": "Sharing and isolating devices",
+          "outcomes": [
+            "Compare time-slicing, partitioning and virtual devices by what they isolate",
+            "Share one device between pods and state what the sharing does not protect",
+            "Taint a faulty device so that its pods are evicted and placed elsewhere"
+          ],
+          "lo": [
+            "LO1"
+          ],
+          "lab": {
+            "id": "1.3",
+            "title": "Share a device, then lose one",
+            "minutes": 25,
+            "summary": "Share one 48 GiB device between Khitab replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.",
+            "href": "D1_3_share_one_device.ipynb",
+            "steps": [
+              {
+                "text": "Share one device between two Khitab pods through one claim",
+                "minutes": 7
+              },
+              {
+                "text": "Scale to four replicas and see which pod pays",
+                "minutes": 5
+              },
+              {
+                "text": "Let the driver report a fault and see what does not happen",
+                "minutes": 4
+              },
+              {
+                "text": "Taint the device with a rule and watch the pods move",
+                "minutes": 6
+              },
+              {
+                "text": "Collect the test run as evidence",
+                "minutes": 3
+              }
+            ],
+            "stretch": "A debug pod that tolerates the taint"
+          },
+          "summary": "Time-slicing, partitions, virtual devices and shared claims; what each isolates; device health as taints"
+        },
+        {
+          "title": "Accelerator metrics",
+          "outcomes": [
+            "Parse per-device metrics from a standard text endpoint",
+            "Build a utilisation panel per tenant that separates held from used",
+            "Remove a label that carries personal data from platform metrics"
+          ],
+          "lo": [
+            "LO1"
+          ],
+          "lab": {
+            "id": "1.4",
+            "title": "A utilisation panel per tenant",
+            "minutes": 25,
+            "summary": "Parse a day of scrapes from the simulated exporter, compute device-hours held and utilisation per tenant, and find an idle device and a label that carries record numbers.",
+            "href": "D1_4_scrape_per_device.ipynb",
+            "steps": [
+              {
+                "text": "Scrape once and parse the exposition format",
+                "minutes": 6
+              },
+              {
+                "text": "Collect the day and compute utilisation per device",
+                "minutes": 5
+              },
+              {
+                "text": "Build the panel per tenant: device-hours held and utilisation",
+                "minutes": 6
+              },
+              {
+                "text": "Find the device that is held and idle",
+                "minutes": 4
+              },
+              {
+                "text": "Find the label that carries personal data and drop it",
+                "minutes": 4
+              }
+            ],
+            "stretch": "Energy per tenant from the power metric"
+          },
+          "summary": "Per-device metrics in a standard format, joined to pods and tenants; held is not used; labels carry no personal data"
+        }
+      ],
+      "subtitle": "Devices as cluster resources: counted, claimed, shared, tainted and measured"
+    },
+    {
+      "id": "day2",
+      "kind": "day",
+      "title": "Queues, quotas and placement",
+      "deck": "slides/day2.html",
+      "sessions": [
+        {
+          "title": "Admission before scheduling",
+          "outcomes": [
+            "Separate admission (who may start) from scheduling (where it runs)",
+            "Define cluster queues with nominal quotas for three teams",
+            "Read wait time per team and utilisation from a replay"
+          ],
+          "lo": [
+            "LO2"
+          ],
+          "lab": {
+            "id": "2.1",
+            "title": "Three queues and a week of jobs",
+            "minutes": 25,
+            "summary": "Replay the recorded week of 420 jobs with no governance, then under a cluster queue with a nominal quota for each team, and compare wait per team, the nightly deadline and utilisation.",
+            "href": "D2_1_define_queues_quotas.ipynb",
+            "steps": [
+              {
+                "text": "Replay the week without queues and read the wait per team",
+                "minutes": 5
+              },
+              {
+                "text": "Write three cluster queues with nominal quotas that add up to six devices",
+                "minutes": 8
+              },
+              {
+                "text": "Replay under the quotas and compare waits and the nightly deadline",
+                "minutes": 6
+              },
+              {
+                "text": "Read utilisation: what fairness cost",
+                "minutes": 3
+              },
+              {
+                "text": "Change one quota and predict the effect before the replay",
+                "minutes": 3
+              }
+            ],
+            "stretch": "Strict or best-effort order inside the imaging queue"
+          },
+          "summary": "The scheduler places pods; admission decides which jobs may start. Queues, quotas and the price of fairness"
+        },
+        {
+          "title": "Borrowing and preemption",
+          "outcomes": [
+            "Put queues in a cohort so that idle quota is lent",
+            "Configure reclaim so that a lender gets its quota back",
+            "Weigh shorter waits against work lost to eviction"
+          ],
+          "lo": [
+            "LO2"
+          ],
+          "lab": {
+            "id": "2.2",
+            "title": "Borrowing, then reclaiming",
+            "minutes": 25,
+            "summary": "Put the three queues in one cohort, replay the week with borrowing and with reclaim, and compare each team's wait with the baseline, the nightly deadline and the work lost to eviction.",
+            "href": "D2_2_enable_borrowing_between.ipynb",
+            "steps": [
+              {
+                "text": "Put the three queues in one cohort",
+                "minutes": 5
+              },
+              {
+                "text": "Replay with borrowing and compare each team's wait with the baseline",
+                "minutes": 6
+              },
+              {
+                "text": "Find who lost what the quota had given them",
+                "minutes": 4
+              },
+              {
+                "text": "Add reclaim within the cohort and replay",
+                "minutes": 6
+              },
+              {
+                "text": "Count the work lost to eviction and decide",
+                "minutes": 4
+              }
+            ],
+            "stretch": "A borrowing limit for the imaging queue"
+          },
+          "summary": "Cohorts lend idle quota; preemption takes it back. What each costs, measured on the same week"
+        },
+        {
+          "title": "Gang and topology-aware placement",
+          "outcomes": [
+            "Recognise a distributed job that is partly placed and blocked",
+            "Configure all-or-nothing admission for multi-worker jobs",
+            "Choose between a required and a preferred topology for a job"
+          ],
+          "lo": [
+            "LO2"
+          ],
+          "lab": {
+            "id": "2.3",
+            "title": "Two jobs that block each other",
+            "minutes": 25,
+            "summary": "Submit two four-worker jobs to six free devices and watch each hold three, then admit them through a queue all at once or not at all, and place a job by rack.",
+            "href": "D2_3_submit_two_four.ipynb",
+            "steps": [
+              {
+                "text": "Submit two four-worker jobs to six free devices and read the deadlock",
+                "minutes": 5
+              },
+              {
+                "text": "Write a cluster queue and a local queue for the imaging team",
+                "minutes": 6
+              },
+              {
+                "text": "Resubmit through the queue: four workers or none",
+                "minutes": 6
+              },
+              {
+                "text": "Finish the first job and see the second start",
+                "minutes": 3
+              },
+              {
+                "text": "Require one rack for a four-worker job and read why it waits",
+                "minutes": 5
+              }
+            ],
+            "stretch": "A quota larger than the cluster: what admission cannot see"
+          },
+          "summary": "Distributed jobs need all workers or none; partial placement deadlocks. Racks matter when workers talk"
+        },
+        {
+          "title": "Placement under data rules",
+          "outcomes": [
+            "Translate a classification register into hosting zones and node labels",
+            "Write an admission policy that rejects a Restricted workload without a permitted zone",
+            "Test a policy with a violating and a compliant deployment"
+          ],
+          "lo": [
+            "LO6"
+          ],
+          "lab": {
+            "id": "2.4",
+            "title": "Restricted workloads on permitted nodes",
+            "minutes": 25,
+            "summary": "Label nodes by hosting zone from the classification register, see Khitab land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node.",
+            "href": "D2_4_label_nodes_hosting.ipynb",
+            "steps": [
+              {
+                "text": "Read the classification register and the three nodes",
+                "minutes": 4
+              },
+              {
+                "text": "Label the nodes by hosting zone",
+                "minutes": 3
+              },
+              {
+                "text": "Deploy Khitab with no placement rule and see where it lands",
+                "minutes": 3
+              },
+              {
+                "text": "Write the admission policy and find why it does not block",
+                "minutes": 8
+              },
+              {
+                "text": "Test the policy: reject, admit, leave public alone",
+                "minutes": 7
+              }
+            ],
+            "stretch": "Cover jobs as well as deployments"
+          },
+          "summary": "Classification decides where a workload may run before the scheduler looks for space; policy enforces it and tests prove it"
+        }
+      ],
+      "subtitle": "Who may start, who lends, who waits, and where Restricted work may run"
+    },
+    {
+      "id": "day3",
+      "kind": "day",
+      "title": "Serve and scale on the right signal",
+      "deck": "slides/day3.html",
+      "sessions": [
+        {
+          "title": "Serving operators and weights as artefacts",
+          "outcomes": [
+            "Describe what a serving operator creates from one resource",
+            "Deploy a model whose weights are pulled from an artefact registry",
+            "Pin weights by digest and explain why a tag is not a version"
+          ],
+          "lo": [
+            "LO3"
+          ],
+          "lab": {
+            "id": "3.1",
+            "title": "Weights from a registry, through an operator",
+            "minutes": 25,
+            "summary": "Deploy Khitab through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest.",
+            "href": "D3_1_deploy_small_open.ipynb",
+            "steps": [
+              {
+                "text": "Read the registry: tags, digests, what was evaluated",
+                "minutes": 4
+              },
+              {
+                "text": "Write the inference service with weights by tag",
+                "minutes": 7
+              },
+              {
+                "text": "Read what the operator created",
+                "minutes": 4
+              },
+              {
+                "text": "Move the tag and watch the service change",
+                "minutes": 4
+              },
+              {
+                "text": "Pin the weights by digest and prove the tag no longer matters",
+                "minutes": 6
+              }
+            ],
+            "stretch": "An admission policy that refuses weights by tag"
+          },
+          "summary": "A serving operator turns one resource into a running service; weights travel as registry artefacts pinned by digest"
+        },
+        {
+          "title": "Why processor load is the wrong signal",
+          "outcomes": [
+            "Explain why processor load does not track the load of an inference engine",
+            "Configure autoscaling on an engine metric with the autoscaler's own formula",
+            "Compare policies by minutes over objective and replica-hours"
+          ],
+          "lo": [
+            "LO3"
+          ],
+          "lab": {
+            "id": "3.2",
+            "title": "Three autoscaling signals, one morning",
+            "minutes": 25,
+            "summary": "Replay the recorded morning against Khitab autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours.",
+            "href": "D3_2_autoscale_processor_load.ipynb",
+            "steps": [
+              {
+                "text": "Replay the morning on a fixed pool of two replicas",
+                "minutes": 4
+              },
+              {
+                "text": "Autoscale on processor load and read what the signal saw",
+                "minutes": 6
+              },
+              {
+                "text": "Autoscale on queue depth against the same trace",
+                "minutes": 5
+              },
+              {
+                "text": "Read the minutes still lost and say why",
+                "minutes": 4
+              },
+              {
+                "text": "Scale on requests in flight and compare the policies",
+                "minutes": 6
+              }
+            ],
+            "stretch": "A longer scale-down window for the queue policy"
+          },
+          "summary": "An engine bound to its accelerator shows flat processor load while its queue grows; scale on the requests it holds"
+        },
+        {
+          "title": "Scale to zero and cold start",
+          "outcomes": [
+            "Break a cold start into its phases and measure each",
+            "Show what cached weights change and what they do not",
+            "Choose a minimum replica count from measured cost and delay"
+          ],
+          "lo": [
+            "LO3"
+          ],
+          "lab": {
+            "id": "3.3",
+            "title": "Cold start and the minimum replica count",
+            "minutes": 25,
+            "summary": "Measure Khitab's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count.",
+            "href": "D3_3_measure_cold_start.ipynb",
+            "steps": [
+              {
+                "text": "Measure the cold start phase by phase, weights not cached",
+                "minutes": 5
+              },
+              {
+                "text": "Measure again with weights cached on the node",
+                "minutes": 4
+              },
+              {
+                "text": "Replay the night with scale to zero",
+                "minutes": 6
+              },
+              {
+                "text": "Replay with one warm replica and compare",
+                "minutes": 5
+              },
+              {
+                "text": "Choose the minimum replica count and write the reason",
+                "minutes": 5
+              }
+            ],
+            "stretch": "A longer cool-down before scaling to zero"
+          },
+          "summary": "Scale to zero saves replica-hours and charges the next user the cold start; measure, then choose the floor"
+        },
+        {
+          "title": "Node scaling by accelerator type",
+          "outcomes": [
+            "Explain how pending pods drive node scale-up by accelerator type",
+            "Simulate node scaling and compute idle accelerator-hours",
+            "Choose a scale-down delay from pending time and idle hours"
+          ],
+          "lo": [
+            "LO3"
+          ],
+          "lab": {
+            "id": "3.4",
+            "title": "Node scale-up by accelerator type",
+            "minutes": 25,
+            "summary": "Simulate a day of pending accelerator pods against a fixed fleet, an autoscaler that ignores device type and one that scales by type, and compute idle accelerator-hours and pending time.",
+            "href": "D3_4_simulate_node_scale.ipynb",
+            "steps": [
+              {
+                "text": "Read the day's demand by type and the node groups",
+                "minutes": 4
+              },
+              {
+                "text": "Size a fixed fleet for the peak and compute idle accelerator-hours",
+                "minutes": 5
+              },
+              {
+                "text": "Autoscale with an expander that ignores accelerator type",
+                "minutes": 5
+              },
+              {
+                "text": "Autoscale by type and compare pending time and idle hours",
+                "minutes": 6
+              },
+              {
+                "text": "Choose a scale-down delay from the two numbers",
+                "minutes": 5
+              }
+            ],
+            "stretch": "A warm minimum of one large node"
+          },
+          "summary": "Pending pods ask for a kind of accelerator; node groups must grow by that kind and shrink in time"
+        }
+      ],
+      "subtitle": "Operators, autoscaling signals, cold starts and nodes by accelerator type"
+    },
+    {
+      "id": "day4",
+      "kind": "day",
+      "title": "Route, size and cost",
+      "deck": "slides/day4.html",
+      "sessions": [
+        {
+          "title": "Inference-aware gateways",
+          "outcomes": [
+            "Explain what an endpoint picker reads that a load balancer does not",
+            "Write a picker that scores queue depth and prefix-cache state",
+            "Compare routing policies by goodput against an objective"
+          ],
+          "lo": [
+            "LO4"
+          ],
+          "lab": {
+            "id": "4.1",
+            "title": "Round robin against an aware picker",
+            "minutes": 25,
+            "summary": "Replay a mixed trace through round robin, a queue-aware picker and a queue- and prefix-aware picker on six replicas, and compare goodput, latency and prefix hits.",
+            "href": "D4_1_replay_trace_through.ipynb",
+            "steps": [
+              {
+                "text": "Replay the trace through round robin on six replicas",
+                "minutes": 5
+              },
+              {
+                "text": "Write a picker that scores queue depth",
+                "minutes": 6
+              },
+              {
+                "text": "Add prefix-cache affinity to the score",
+                "minutes": 7
+              },
+              {
+                "text": "Build the goodput table for the three pickers",
+                "minutes": 4
+              },
+              {
+                "text": "Write the routing recommendation",
+                "minutes": 3
+              }
+            ],
+            "stretch": "A picker that follows the prefix and ignores the queue"
+          },
+          "summary": "A gateway that knows each replica's queue and cached prefixes sends a request where it will start soonest"
+        },
+        {
+          "title": "Priority and load shedding",
+          "outcomes": [
+            "Give interactive requests priority over batch at the gateway",
+            "Shed load at a threshold chosen from a goodput sweep",
+            "Measure fairness between tenants before and after"
+          ],
+          "lo": [
+            "LO4"
+          ],
+          "lab": {
+            "id": "4.2",
+            "title": "Priority and shedding at the gateway",
+            "minutes": 25,
+            "summary": "Replay an overloaded hour, give interactive traffic priority over batch, shed batch at a queue threshold chosen by a sweep, and measure goodput per kind and fairness between tenants.",
+            "href": "D4_2_give_interactive_traffic.ipynb",
+            "steps": [
+              {
+                "text": "Replay the overloaded hour and read goodput per kind",
+                "minutes": 4
+              },
+              {
+                "text": "Give interactive requests priority in the queues",
+                "minutes": 5
+              },
+              {
+                "text": "Shed batch requests above a queue threshold",
+                "minutes": 6
+              },
+              {
+                "text": "Sweep the threshold and choose it by goodput",
+                "minutes": 6
+              },
+              {
+                "text": "Measure fairness between the tenants",
+                "minutes": 4
+              }
+            ],
+            "stretch": "A retry-after answer for the batch client"
+          },
+          "summary": "When demand exceeds capacity the platform chooses who waits and who is refused; goodput and fairness measure the choice"
+        },
+        {
+          "title": "Capacity from first principles",
+          "outcomes": [
+            "Compute memory for weights and for the key-value cache of one sequence",
+            "Derive concurrency per accelerator from memory and from the engine's limit",
+            "Compute replicas for a target request rate with headroom"
+          ],
+          "lo": [
+            "LO5"
+          ],
+          "lab": {
+            "id": "4.3",
+            "title": "Memory, concurrency and replicas",
+            "minutes": 25,
+            "summary": "Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas Khitab needs now and in twelve months, within 10% of the reference figures.",
+            "href": "D4_3_compute_memory_concurrency.ipynb",
+            "steps": [
+              {
+                "text": "Compute the memory of the weights",
+                "minutes": 4
+              },
+              {
+                "text": "Compute the key-value cache per token and per sequence",
+                "minutes": 6
+              },
+              {
+                "text": "Derive sequences per accelerator by memory and by the engine's limit",
+                "minutes": 5
+              },
+              {
+                "text": "Compute replicas for the peak now and in twelve months",
+                "minutes": 6
+              },
+              {
+                "text": "Check every figure against the reference within 10%",
+                "minutes": 4
+              }
+            ],
+            "stretch": "The same arithmetic at twice the context length"
+          },
+          "summary": "Weights, the key-value cache per sequence, sequences per accelerator and replicas for a rate: arithmetic before any quote"
+        },
+        {
+          "title": "Cloud, on-premises or sovereign",
+          "outcomes": [
+            "Compute monthly cost per accelerator for owned, cloud and sovereign capacity",
+            "Find the break-even utilisation between renting and owning",
+            "Allocate cost and energy to tenants and choose a hosting option under the placement rules"
+          ],
+          "lo": [
+            "LO5",
+            "LO6"
+          ],
+          "lab": {
+            "id": "4.4",
+            "title": "Three hosting options and the bill",
+            "minutes": 25,
+            "summary": "Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, write showback per tenant with energy per thousand tokens, and choose the capstone scenario.",
+            "href": "D4_4_fill_cost_model.ipynb",
+            "steps": [
+              {
+                "text": "Compute the on-premises cost per accelerator-month",
+                "minutes": 6
+              },
+              {
+                "text": "Price the same fleet in the cloud and at the sovereign provider",
+                "minutes": 4
+              },
+              {
+                "text": "Find the break-even utilisation",
+                "minutes": 5
+              },
+              {
+                "text": "Write showback per tenant with energy per thousand tokens",
+                "minutes": 6
+              },
+              {
+                "text": "Remove the options the register forbids and choose the capstone scenario",
+                "minutes": 4
+              }
+            ],
+            "stretch": "A one-year reservation in the cloud price"
+          },
+          "summary": "Owned, rented and sovereign capacity cost differently with utilisation; classification removes options before price does"
+        }
+      ],
+      "subtitle": "Inference-aware routing, shedding, capacity arithmetic and three hosting options"
+    },
+    {
+      "id": "capstone",
+      "kind": "capstone",
+      "title": "Capstone: a hardened cluster and its design review",
+      "deck": "slides/capstone.html",
+      "subtitle": "A hardened cluster, its conformance audit and a 15-minute design review"
+    }
+  ],
+  "capstone": {
+    "summary": "In pairs, harden a provided cluster for a training and an inference tenant; submit a public repository with a conformance audit backed by automated tests, measured scaling and routing results and a capacity and cost plan, then defend it in a 15-minute design review",
+    "submission": "A public GitHub repository link per pair: the manifests, a conformance audit file whose evidence lines point at committed test output, the measured autoscaling and routing results, the capacity and cost plan, and the cluster event logs and test runs with timestamps. Then a 15-minute design review: 10 minutes of walkthrough, in which the pair re-runs one autoscaling test and explains a scheduling decision the assessor selects, and 5 minutes of questions.",
+    "talk_minutes": 10,
+    "rubric": [
+      {
+        "criterion": "Conformance evidence",
+        "weight": 25
+      },
+      {
+        "criterion": "Scheduling and quotas",
+        "weight": 20
+      },
+      {
+        "criterion": "Autoscaling and routing measurements",
+        "weight": 25
+      },
+      {
+        "criterion": "Capacity and cost plan",
+        "weight": 20
+      },
+      {
+        "criterion": "Reproducibility",
+        "weight": 10
+      }
+    ],
+    "qa_minutes": 5
+  },
+  "labs": {
+    "kind": "notebooks",
+    "base": "labs/"
+  },
+  "tools": [
+    {
+      "slot": "Local cluster with simulated accelerators",
+      "examples": [
+        "kind",
+        "k3d",
+        "KWOK",
+        "a dynamic resource allocation example driver"
+      ]
+    },
+    {
+      "slot": "Batch admission and scheduling",
+      "examples": [
+        "Kueue",
+        "KAI Scheduler",
+        "Volcano"
+      ]
+    },
+    {
+      "slot": "Serving control plane and engine",
+      "examples": [
+        "KServe",
+        "llm-d",
+        "vLLM",
+        "llama.cpp server"
+      ]
+    },
+    {
+      "slot": "Autoscaling",
+      "examples": [
+        "Horizontal Pod Autoscaler with custom metrics",
+        "KEDA"
+      ]
+    },
+    {
+      "slot": "Inference-aware gateway",
+      "examples": [
+        "Gateway API Inference Extension implementations",
+        "llm-d inference scheduler",
+        "Agent Router"
+      ]
+    },
+    {
+      "slot": "Policy enforcement",
+      "examples": [
+        "Kyverno",
+        "OPA Gatekeeper"
+      ]
+    },
+    {
+      "slot": "Metrics and cost allocation",
+      "examples": [
+        "Prometheus",
+        "OpenTelemetry Collector",
+        "OpenCost"
+      ]
+    },
+    {
+      "slot": "Capacity modelling",
+      "examples": [
+        "a Python notebook",
+        "a spreadsheet"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "group": "Kubernetes AI conformance",
+      "items": [
+        {
+          "title": "CNCF: Kubernetes AI Conformance program",
+          "url": "https://github.com/cncf/k8s-ai-conformance"
+        },
+        {
+          "title": "Kubernetes AI Conformance checklist for v1.37",
+          "url": "https://github.com/cncf/k8s-ai-conformance/blob/main/docs/AIConformance-1.37.yaml"
+        }
+      ]
+    },
+    {
+      "group": "Accelerators as cluster resources",
+      "items": [
+        {
+          "title": "Kubernetes: Dynamic Resource Allocation",
+          "url": "https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/"
+        },
+        {
+          "title": "Kubernetes: Device taints and tolerations",
+          "url": "https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/device-taints/"
+        },
+        {
+          "title": "Kubernetes: feature gates (maturity of each feature by release)",
+          "url": "https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/"
+        },
+        {
+          "title": "kubernetes-sigs: dra-example-driver",
+          "url": "https://github.com/kubernetes-sigs/dra-example-driver"
+        },
+        {
+          "title": "NVIDIA GPU Operator: time-slicing GPUs in Kubernetes",
+          "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html"
+        },
+        {
+          "title": "NVIDIA dcgm-exporter: default counters",
+          "url": "https://github.com/NVIDIA/dcgm-exporter/blob/main/etc/default-counters.csv"
+        }
+      ]
+    },
+    {
+      "group": "Admission and scheduling",
+      "items": [
+        {
+          "title": "Kueue: Cluster Queue",
+          "url": "https://kueue.sigs.k8s.io/docs/concepts/cluster_queue/"
+        },
+        {
+          "title": "Kueue: Cohort",
+          "url": "https://kueue.sigs.k8s.io/docs/concepts/cohort/"
+        },
+        {
+          "title": "Kueue: Topology Aware Scheduling",
+          "url": "https://kueue.sigs.k8s.io/docs/concepts/topology_aware_scheduling/"
+        },
+        {
+          "title": "Kueue: Setup all-or-nothing with ready Pods",
+          "url": "https://kueue.sigs.k8s.io/docs/tasks/manage/setup_wait_for_pods_ready/"
+        },
+        {
+          "title": "Kubernetes: Gang scheduling",
+          "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/"
+        }
+      ]
+    },
+    {
+      "group": "Serving, autoscaling and gateways",
+      "items": [
+        {
+          "title": "KServe: serving models from OCI images (modelcars)",
+          "url": "https://kserve.github.io/website/docs/model-serving/storage/providers/oci"
+        },
+        {
+          "title": "Kubernetes: Horizontal Pod Autoscaling",
+          "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+        },
+        {
+          "title": "KEDA: ScaledObject specification",
+          "url": "https://keda.sh/docs/2.21/reference/scaledobject-spec/"
+        },
+        {
+          "title": "Gateway API Inference Extension",
+          "url": "https://github.com/kubernetes-sigs/gateway-api-inference-extension"
+        },
+        {
+          "title": "llm-d",
+          "url": "https://github.com/llm-d/llm-d"
+        },
+        {
+          "title": "vLLM: metrics design",
+          "url": "https://github.com/vllm-project/vllm/blob/main/docs/design/metrics.md"
+        }
+      ]
+    },
+    {
+      "group": "Local clusters and cost",
+      "items": [
+        {
+          "title": "kind",
+          "url": "https://github.com/kubernetes-sigs/kind"
+        },
+        {
+          "title": "KWOK",
+          "url": "https://github.com/kubernetes-sigs/kwok"
+        },
+        {
+          "title": "OpenCost",
+          "url": "https://github.com/opencost/opencost"
+        }
+      ]
+    },
+    {
+      "group": "National references",
+      "items": [
+        {
+          "title": "Personal Data Protection Law",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf"
+        },
+        {
+          "title": "Implementing Regulation of the Personal Data Protection Law",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf"
+        },
+        {
+          "title": "Regulation on Personal Data Transfer Outside the Kingdom",
+          "url": "https://sdaia.gov.sa/Documents/RegulationonPersonalDataEN.pdf"
+        },
+        {
+          "title": "Data Classification Policy (National Data Management Office)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf"
+        },
+        {
+          "title": "Principles of AI Ethics",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf"
+        },
+        {
+          "title": "National Cybersecurity Authority: list of controls (Cloud Cybersecurity Controls)",
+          "url": "https://nca.gov.sa/en/regulatory-documents/controls-list/"
+        }
+      ]
+    }
+  ]
+}

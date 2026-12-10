@@ -1,0 +1,21 @@
+{
+ "_note": "Synthetic node groups. A group is scaled as a whole node; provisioning takes minutes.",
+ "groups": [
+  {
+   "name": "l48-x4",
+   "accelerator": "L48",
+   "devices_per_node": 4,
+   "provision_minutes": 7,
+   "min_nodes": 1,
+   "max_nodes": 4
+  },
+  {
+   "name": "s24-x2",
+   "accelerator": "S24",
+   "devices_per_node": 2,
+   "provision_minutes": 4,
+   "min_nodes": 0,
+   "max_nodes": 4
+  }
+ ]
+}

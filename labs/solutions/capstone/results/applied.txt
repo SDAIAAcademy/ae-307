@@ -1,0 +1,17 @@
+run: 2026-11-15T15:01:55Z
+
+node/dc-node-1 labeled
+# 01-placement-policy.yaml
+validatingadmissionpolicy.admissionregistration.k8s.io/restricted-placement created
+validatingadmissionpolicybinding.admissionregistration.k8s.io/restricted-placement created
+# 02-queues.yaml
+resourceflavor.kueue.x-k8s.io/default created
+clusterqueue.kueue.x-k8s.io/imaging created
+localqueue.kueue.x-k8s.io/imaging created
+# 03-khitab.yaml
+inferenceservice.serving.kserve.io/khitab configured
+inferencepool.inference.networking.k8s.io/khitab created
+scaledobject.keda.sh/khitab created
+# 04-shared-device.yaml
+resourceclaim.resource.k8s.io/khitab-eval-shared created
+deployment.apps/khitab-eval created

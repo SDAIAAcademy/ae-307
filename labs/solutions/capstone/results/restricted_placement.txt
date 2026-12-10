@@ -1,0 +1,12 @@
+check: restricted_placement (COURSE)
+run: 2026-11-15T15:01:55Z
+result: pass
+
+nodes without a hosting zone: none
+Restricted pods outside the permitted zones: none
+    Error from server (Forbidden): deployments.apps "audit-no-zone" is forbidden: ValidatingAdmissionPolicy 'restricted-placement' with binding 'restricte
+test audit-no-zone in khitab (zone None): expected refused, got refused
+    Error from server (Forbidden): deployments.apps "audit-global" is forbidden: ValidatingAdmissionPolicy 'restricted-placement' with binding 'restricted
+test audit-global in khitab (zone global-cloud): expected refused, got refused
+test audit-permitted in khitab (zone authority-dc): expected admitted, got admitted
+test audit-public in imaging-public (zone None): expected admitted, got admitted

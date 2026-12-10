@@ -1,0 +1,43 @@
+{
+ "apiVersion": "batch/v1",
+ "kind": "Job",
+ "metadata": {
+  "name": "one-rack",
+  "namespace": "imaging-train",
+  "labels": {
+   "kueue.x-k8s.io/queue-name": "imaging"
+  }
+ },
+ "spec": {
+  "parallelism": 4,
+  "completions": 4,
+  "template": {
+   "metadata": {
+    "labels": {
+     "job-name": "one-rack"
+    },
+    "annotations": {
+     "kueue.x-k8s.io/podset-required-topology": "mihwar.example/rack"
+    }
+   },
+   "spec": {
+    "restartPolicy": "Never",
+    "containers": [
+     {
+      "name": "worker",
+      "image": "registry.mihwar.example/imaging/trainer:3.2",
+      "resources": {
+       "requests": {
+        "cpu": "2",
+        "memory": "8Gi"
+       },
+       "limits": {
+        "sim.mihwar.example/gpu": 1
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

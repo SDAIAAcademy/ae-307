@@ -1,0 +1,15 @@
+{
+ "_note": "Synthetic latency profiles, shaped like a small open-weight model. Not measurements.",
+ "processor": {
+  "prefill_tokens_per_second": 150,
+  "decode_tokens_per_second": 6,
+  "slots": 1,
+  "slowdown_per_sequence": 0.0
+ },
+ "accelerator": {
+  "prefill_tokens_per_second": 5000,
+  "decode_tokens_per_second": 38,
+  "slots": 12,
+  "slowdown_per_sequence": 0.05
+ }
+}

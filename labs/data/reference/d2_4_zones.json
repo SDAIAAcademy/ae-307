@@ -1,0 +1,5 @@
+{
+ "gc-node-1": "global-cloud",
+ "sov-node-1": "sovereign-cloud",
+ "dc-node-1": "authority-dc"
+}

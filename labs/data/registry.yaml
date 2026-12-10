@@ -1,0 +1,23 @@
+# The emulated artefact registry. Written by labs/_tools/make_states.py.
+pull_megabytes_per_second: 120
+repositories:
+  registry.mihwar.example/models/khitab-s:
+    tags:
+      '1.2': sha256:6fd609770def72bc99d9ae64e97d09abd6d21c313f23750f012833a57d8688cb
+      latest: sha256:794e17bbd79668ede77e03c61212e11880337834eb2f9cdf635b7907296122a6
+    manifests:
+      sha256:6fd609770def72bc99d9ae64e97d09abd6d21c313f23750f012833a57d8688cb:
+        size_gb: 15.2
+        signed: true
+        evaluated: true
+        note: release 1.2, evaluated on the Arabic and English letter sets
+      sha256:794e17bbd79668ede77e03c61212e11880337834eb2f9cdf635b7907296122a6:
+        size_gb: 15.4
+        signed: false
+        evaluated: false
+        note: nightly build, not evaluated
+      sha256:3bf396929e90fcf3e4276893be974124b8d8159d2ba23401d01e185c7997f092:
+        size_gb: 15.2
+        signed: true
+        evaluated: true
+        note: release 1.1

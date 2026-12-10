@@ -1,0 +1,9 @@
+{
+ "weights_gib": 14.9,
+ "kv_bytes_per_token": 131072,
+ "kv_gib_per_sequence": 1.0,
+ "sequences_by_memory": 26,
+ "concurrency_per_accelerator": 12,
+ "replicas_now": 5,
+ "replicas_in_12_months": 8
+}

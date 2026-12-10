@@ -1,0 +1,86 @@
+# Trainer reference: the checklist of labs/capstone/conformance.yaml, filled from the audit run in results/.
+# An emulated cluster: this file shows the form of an audit and says nothing about a real platform.
+
+metadata:
+  kubernetesVersion: v1.37
+  platformName: Mihwar (emulated lab cluster)
+  repoUrl: trainer reference, not a submission
+  pair:
+  - trainer reference
+spec:
+  accelerators:
+  - id: gpu_sharing
+    level: SHOULD
+    status: Implemented
+    evidence:
+    - results/gpu_sharing.txt
+    notes: Two evaluation replicas of one tenant share one large device through one claim; 2 x 14 GiB of 48.
+  networking:
+  - id: ai_inference
+    level: MUST
+    status: Implemented
+    evidence:
+    - results/ai_inference.txt
+    notes: 'An InferencePool selects the two predictor pods; the route is created by the serving operator. Emulated: no traffic
+      passes a real gateway.'
+  - id: advanced_inference_ingress
+    level: SHOULD
+    status: Implemented
+    evidence:
+    - results/advanced_inference_ingress.txt
+    notes: 'A queue- and prefix-aware picker against round robin on the mixed hour: goodput +12.1%.'
+  schedulingOrchestration:
+  - id: gang_scheduling
+    level: MUST
+    status: Implemented
+    evidence:
+    - results/gang_scheduling.txt
+    notes: 'Two four-worker jobs through the imaging queue: one runs 4/4, one waits 0/4, none partly placed.'
+  - id: cluster_autoscaling
+    level: MUST
+    status: Implemented
+    evidence:
+    - results/cluster_autoscaling.txt
+    notes: 'Node groups scaled by accelerator type on the recorded day: no node of the wrong type, 42 device-minutes pending.'
+  - id: pod_autoscaling
+    level: MUST
+    status: Implemented
+    evidence:
+    - results/pod_autoscaling.txt
+    notes: 'Requests in flight, target 9: 5 minutes over objective and 28.1 replica-hours, against 251 and 12.0 on a fixed
+      pool of two.'
+  observability:
+  - id: accelerator_metrics
+    level: MUST
+    status: Implemented
+    evidence:
+    - results/accelerator_metrics.txt
+    notes: Per-tenant utilisation and peak device memory from 96 recorded scrapes; namespace labels only.
+  - id: ai_service_metrics
+    level: MUST
+    status: Implemented
+    evidence:
+    - results/ai_service_metrics.txt
+    notes: Engine gauges written and read back in the exposition format for ten minutes of a replay.
+  security:
+  - id: secure_accelerator_access
+    level: MUST
+    status: Implemented
+    evidence:
+    - results/secure_accelerator_access.txt
+    notes: No device is allocated to claims of two namespaces.
+  operator:
+  - id: robust_controller
+    level: MUST
+    status: Implemented
+    evidence:
+    - results/robust_controller.txt
+    notes: The inference service is ready, pinned by digest, and a deleted replica is replaced.
+  course:
+  - id: restricted_placement
+    level: COURSE
+    status: Implemented
+    evidence:
+    - results/restricted_placement.txt
+    notes: 'Restricted namespaces: authority-dc or sovereign-cloud only, by the classification register; no transfer outside
+      the Kingdom takes place. Four policy tests pass.'

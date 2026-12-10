@@ -1,0 +1,589 @@
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Welcome the room. Two quick polls: who has deployed a container to a cluster with probes and limits (AE-205)? Who has estimated the memory of a model from its parameter count (AE-206)? Both are assumed from the first lab. Say the rhythm: four sessions a day, each about 25 minutes of concepts and a 25-minute lab.</p></aside>
+</section>
+
+<section class="slide" data-label="The week" id="four-days-one-platform">
+  <div class="kicker">The course at a glance</div>
+  <h2>Four days on one shared platform, then a design review</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-teal"><h4>Day 1 · Devices</h4><p class="small mb0">Accelerators counted, claimed, shared, tainted and measured.</p></div>
+    <div class="card c-cyan"><h4>Day 2 · Admission</h4><p class="small mb0">Queues, quotas, borrowing, all-or-nothing jobs, placement by classification.</p></div>
+    <div class="card c-coral"><h4>Day 3 · Serving</h4><p class="small mb0">Operators, autoscaling signals, cold start, nodes by accelerator type.</p></div>
+    <div class="card c-purple"><h4>Day 4 · Routing and cost</h4><p class="small mb0">Inference-aware gateways, shedding, capacity arithmetic, three hosting options.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Day 5 · Capstone.</b> In pairs you harden a provided cluster and defend it in a 15-minute design review, with a conformance audit backed by automated tests.</div>
+  <aside class="notes"><p>One sentence per day. The capstone rubric has five criteria: conformance evidence 25, scheduling and quotas 20, autoscaling and routing measurements 25, capacity and cost plan 20, reproducibility 10. Each day produces evidence for one of them, so ask participants to keep their lab outputs.</p></aside>
+</section>
+
+<section class="slide" data-label="Case study" id="rawasi-and-mihwar">
+  <div class="kicker">One case study all week</div>
+  <h2>Rawasi Regional Health Authority runs one platform for three tenants</h2>
+  <p class="lead">A fictional health authority. Its shared AI platform is <b>Mihwar</b> (<span class="ar">محور</span>): eight accelerators. You are a platform engineer on it.</p>
+  <div class="cols cols-3 gap-s mt-s">
+    <div class="card c-teal flat"><h4>Imaging training team</h4><p class="small mb0">Long jobs, some with four workers. Arrive in bursts at the start of the working week.</p></div>
+    <div class="card c-coral flat"><h4>Khitab (<span class="ar">خطاب</span>)</h4><p class="small mb0">The bilingual patient-letter assistant. Clerks wait for the first word; the morning peak is steep.</p></div>
+    <div class="card c-purple flat"><h4>Fihris (<span class="ar">فهرس</span>)</h4><p class="small mb0">The nightly embedding job over clinical records. It must finish before the clinics open.</p></div>
+  </div>
+  <aside class="notes"><p>Name the roles: the platform lead owns Mihwar; the imaging team lead leads the imaging training team; the patient communications lead owns Khitab and its time-to-first-token objective; the records data engineer owns Fihris; the data protection officer owns the classification register; the finance and capacity analyst owns the price sheets; the director of digital health sponsors the platform and chairs the design review. Everything is synthetic and seeded: no real person, organisation, price or measurement.</p></aside>
+</section>
+
+<section class="slide" data-label="How we work" id="emulator-and-real-cluster">
+  <div class="kicker">How the labs work</div>
+  <h2>The lab cluster is an emulator that accepts real manifests</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-navy"><h4>Real manifests</h4><p class="small mb0">You write the YAML a real cluster takes: claims, queues, policies. The emulator answers as <code>kubectl</code> would.</p></div>
+    <div class="card c-teal"><h4>Simulated devices and engines</h4><p class="small mb0">No accelerator and no model runs. Devices are published by a simulated driver; engines follow a synthetic latency profile.</p></div>
+    <div class="card c-coral"><h4>Measured, not asserted</h4><p class="small mb0">Every decision this week ends in a number from a replay: wait, minutes over objective, goodput, cost.</p></div>
+  </div>
+  <div class="callout warn small mt"><b>AI policy.</b> AI off for the supervised checks and for the capacity arithmetic (lab 4.3). In the other labs an assistant may explain a manifest or an error; it does not write the configuration. In the capstone anything goes, and you defend it live.</div>
+  <aside class="notes"><p>Be plain about the emulator: it is a deterministic model of the parts of the control plane the labs touch, written for this course, so that every lab runs on a laptop processor or in Colab with nothing to install but two Python packages. The folder labs/cluster describes how to apply the same manifests to a single-node cluster with simulated accelerators on a laptop that has a container runtime. Twice this week you demonstrate a step on a real accelerator node: device sharing in session 3 today, and engine metrics on day 3. The AI policy comes from the catalog entry.</p></aside>
+</section>
+
+<section class="slide" data-label="Setup" id="setup-check">
+  <div class="kicker">Lab environment</div>
+  <h2>Open the setup check before session 1 reaches its lab</h2>
+  <div class="cols cols-2">
+    <ol class="bullets">
+      <li><b>Colab:</b> open <code>00_setup_check.ipynb</code> from the course page and run it. Nothing to install.</li>
+      <li><b>Laptop:</b> clone the repository, then run the three lines on the right.</li>
+      <li>Each lab starts from a <b>supplied state</b> of the cluster. No lab needs an earlier one.</li>
+    </ol>
+    <pre class="code s" data-file="terminal (laptop option)"><code class="language-bash">cd ae-307/labs
+uv sync
+uv run jupyter lab</code></pre>
+  </div>
+  <aside class="notes"><p>Make everyone run the setup check now. It imports the helper package, loads one cluster state, reads each data file and prints a line per check. No key and no account is needed: no lab calls a model. Usual failure on Windows: a very deep folder; clone near the root of the drive and set UV_PROJECT_ENVIRONMENT to a short folder.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+
+<section class="slide" data-label="Divisible work" id="clusters-assume-divisible-work" data-lo="LO1">
+  <div class="kicker">What the scheduler was built for</div>
+  <h2>A cluster assumes work that divides; accelerators do not</h2>
+  <div class="cols cols-2">
+    <table class="t">
+      <tr><th></th><th>Processor and memory</th><th>Accelerator</th></tr>
+      <tr><td>Unit</td><td>A thousandth of a core, a byte</td><td>A whole device</td></tr>
+      <tr><td>Supply</td><td>Hundreds per node</td><td>A handful per node</td></tr>
+      <tr><td>Kinds</td><td>Interchangeable</td><td>Different memory, model, health</td></tr>
+      <tr><td>State</td><td>Starts in seconds</td><td>Minutes to load weights</td></tr>
+      <tr><td>Cost of idling</td><td>Small</td><td>The most expensive part sits still</td></tr>
+    </table>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>Scarce</h4><p class="small mb0">Mihwar has eight. Every decision is about who gets one.</p></div>
+      <div class="card c-teal flat"><h4>Whole</h4><p class="small mb0">Half a device is something you must build. The scheduler does not offer it.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Recap of AE-205 in one breath: a deployment, probes, requests and limits. Everything there assumed a resource you can cut finely and replace freely. Ask: what happens to a web service when a node dies? It restarts elsewhere in seconds. What happens to a model server? It needs a free device of the right size and several minutes to load weights. The whole course follows from that difference.</p></aside>
+</section>
+
+<section class="slide" data-label="Three shapes" id="three-workload-shapes" data-lo="LO1">
+  <div class="kicker">Who wants the devices</div>
+  <h2>Training, interactive inference and batch pull in three directions</h2>
+  <table class="t">
+    <tr><th>Tenant</th><th>Shape</th><th>What it needs from the platform</th><th>What hurts it</th></tr>
+    <tr><td><b>Imaging training</b></td><td>Hours, 1 to 4 devices, restartable</td><td>Its turn, and all workers at once</td><td>Waiting behind others; a job half placed</td></tr>
+    <tr><td><b>Khitab</b></td><td>Seconds, steep morning peak</td><td>A first token within 2 seconds</td><td>A queue; a cold start</td></tr>
+    <tr><td><b>Fihris</b></td><td>Nightly, six jobs of two devices</td><td>To finish before the clinics open</td><td>Devices still held by day jobs</td></tr>
+  </table>
+  <div class="callout note mt"><b>One platform, three measures.</b> Wait time per team, minutes over an objective, a deadline met. Day 2 and day 3 give each of them a mechanism.</div>
+  <aside class="notes"><p>Ask the room which tenant should win when all three want the same device. There is no general answer, which is the point: the platform needs a policy somebody signed, not a first-come rule that the loudest team wins. The recorded week has 420 jobs: 150 imaging, 180 short evaluation jobs of the Khitab team, 90 from records including the nightly run.</p></aside>
+</section>
+
+<section class="slide" data-label="A count" id="a-device-plugin-counts" data-lo="LO1">
+  <div class="kicker">The classic request</div>
+  <h2>A device plugin lets a pod ask for a number, and nothing else</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file="job.yaml (part)"><code class="language-yaml">containers:
+- name: trainer
+  resources:
+    requests: {cpu: "4", memory: 24Gi}
+    limits:
+      sim.mihwar.example/gpu: 1   # a count</code></pre>
+    <ul class="bullets">
+      <li>The node advertises an <b>integer</b>: 8.</li>
+      <li>The scheduler subtracts 1 and binds the pod.</li>
+      <li>Which device? <b>Any free one.</b></li>
+      <li>How much memory, which model, healthy or not: the request cannot say.</li>
+    </ul>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> A node with mixed devices satisfies the count with the wrong device. The pod is scheduled, then fails.</div>
+  <aside class="notes"><p>The resource name on a real cluster is the vendor's, such as the one the accelerator vendor's device plugin registers; the lab uses a neutral name. Device plugins are stable and everywhere, and for a cluster of identical devices they are enough. Mihwar has two device sizes on one node, which is where counting stops working. Participants will see exactly this in the lab: do not give the result away.</p></aside>
+</section>
+
+<section class="slide" data-label="Eight devices" id="eight-devices-two-sizes" data-lo="LO1">
+  <div class="kicker">The lab cluster</div>
+  <h2>Eight devices of two sizes sit behind the number 8</h2>
+  <div class="cols cols-2 mid">
+    <table class="t small">
+      <tr><th>Device</th><th>Model</th><th class="num">Memory</th></tr>
+      <tr><td>gpu-0, gpu-1, gpu-7</td><td>S24</td><td class="num">24 GiB</td></tr>
+      <tr class="hl"><td>gpu-2 to gpu-6</td><td>L48</td><td class="num">48 GiB</td></tr>
+    </table>
+    <div class="stack">
+      <div class="stat center"><div class="big">3 of 8</div><div class="lbl">devices cannot hold the imaging team's 30 GiB job</div></div>
+      <p class="small muted center mb0">A count of one is satisfied by any of the eight.</p>
+    </div>
+  </div>
+  <aside class="notes"><p>The models S24 and L48 are invented: two sizes, no vendor. In the lab the 30 GiB fine-tuning job asks for one device by count and is given gpu-0, the first free one, which has 24 GiB. The event log reads: Scheduled, assigned with gpu-0, then DeviceOutOfMemory, 30Gi asked of 24Gi. Nothing was misconfigured.</p></aside>
+</section>
+
+<section class="slide" data-label="Processors" id="processors-serve-but-too-slowly" data-lo="LO1">
+  <div class="kicker">Why not just use processors</div>
+  <h2>Processors serve the letter; nobody would wait for it</h2>
+  <div class="cols cols-2 mid">
+    <div class="bars">
+      <div class="row"><span>First token, processors</span><div class="bar c-coral" style="--w:100%"></div><span class="val">13.9 to 16.2 s</span></div>
+      <div class="row"><span>First token, accelerator</span><div class="bar c-teal" style="--w:3%"></div><span class="val">0.42 to 0.49 s</span></div>
+    </div>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>A whole letter on processors</h4><p class="small mb0">About 2.5 minutes for three recorded requests of 2,100 to 2,400 prompt tokens.</p></div>
+      <div class="card c-teal flat"><h4>The objective from day 3</h4><p class="small mb0">A first token within 2 seconds.</p></div>
+    </div>
+  </div>
+  <p class="xsmall muted mt-s">Lab 1.1, three recorded requests against the two synthetic engine profiles.</p>
+  <aside class="notes"><p>These are the lab's numbers from its synthetic profiles: 150 prompt tokens a second and 6 output tokens a second on processors, 5,000 and 38 on the accelerator profile. They are shaped like a small open-weight model, not measured on one. The first lab deploys Khitab on processors on purpose: it works, which is what makes the latency the lesson. AE-206 covered inference on one machine; here the question is the platform.</p></aside>
+</section>
+
+<section class="slide" data-label="Acceptance" id="conformance-checklist-as-acceptance" data-lo="LO1 LO6">
+  <div class="kicker">What "done" means this week</div>
+  <h2>A public checklist says what an AI-ready cluster must show</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Group</th><th>Examples of requirements</th></tr>
+      <tr><td>Accelerators</td><td>sharing, driver management</td></tr>
+      <tr><td>Scheduling</td><td>gang scheduling, cluster and pod autoscaling</td></tr>
+      <tr><td>Networking</td><td>inference gateway, inference-aware routing</td></tr>
+      <tr><td>Observability</td><td>accelerator metrics, service metrics</td></tr>
+      <tr><td>Security</td><td>secure accelerator access, sandboxing</td></tr>
+      <tr><td>Operators</td><td>a complex AI operator runs reliably</td></tr>
+    </table>
+    <div class="stack">
+      <div class="stat center"><div class="big">15</div><div class="lbl">requirements in the checklist for Kubernetes v1.37; 8 are marked MUST</div></div>
+      <div class="callout tip small"><b>Evidence, not claims.</b> Each line takes a status, evidence and notes. Evidence is a test output or a document.</div>
+    </div>
+  </div>
+  <aside class="notes"><p>The Kubernetes AI Conformance program is run under the CNCF; its checklist is a YAML file per Kubernetes release. The capstone uses the ten requirements a simulated cluster can demonstrate as its acceptance rubric: sharing, gang scheduling, cluster autoscaling, pod autoscaling, accelerator metrics, service metrics, secure accelerator access, the inference gateway, inference-aware routing and a working operator. Checklist versions change with every release: check the current file before the cohort. Sources: CNCF, Kubernetes AI Conformance, checklist for v1.37.</p></aside>
+</section>
+
+<section class="slide" id="check-count-hides-size" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>The pod was scheduled and then failed</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">A node has four 24 GiB and four 48 GiB accelerators. A job that needs 40 GiB requests one device by count. It is scheduled, starts, and dies with a device out-of-memory error. What is the cause?</p>
+    <div class="opts">
+      <div class="opt" data-why="Blames the scheduler for a choice it was never asked to make: any free device satisfies a count of one">The scheduler has a bug in its device choice</div>
+      <div class="opt" data-why="Confuses host memory with device memory: the container's memory limit says nothing about the accelerator">The container's memory limit was set too low</div>
+      <div class="opt" data-ok>The request could not say which device it needed</div>
+      <div class="opt" data-why="Assumes the count was not satisfied: the job got its one device, only the wrong one">The node ran out of free accelerators</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A count is satisfied by any device. The need was a property of the device, and the request had no way to state it.</div>
+  </div>
+  <aside class="notes"><p>Answer: the third option. If the room picks the memory limit, separate the two memories on the board: the pod's memory is the node's, the model's memory is the device's. This is the question the next session answers with claims and selectors.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1">
+  <aside class="notes"><p>Walk the room during step 2: the usual errors are labels that do not match the selector (the emulator refuses it as a real cluster would) and a probe written under the pod instead of the container. Step 4 fails on purpose; let participants read the events before you say anything. Nobody needs an earlier lab. An assistant may explain an error message; it does not write the manifest.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+
+<section class="slide" data-label="Two ways" id="two-ways-to-ask" data-lo="LO1">
+  <div class="kicker">Device plugins versus dynamic resource allocation</div>
+  <h2>One way counts devices; the other describes them</h2>
+  <table class="t">
+    <tr><th></th><th>Device plugin</th><th>Dynamic resource allocation</th></tr>
+    <tr><td>The node offers</td><td>An integer per resource name</td><td>A list of devices with attributes and capacity</td></tr>
+    <tr><td>The pod asks</td><td>A count in <code>limits</code></td><td>A claim: class, selectors, how many</td></tr>
+    <tr><td>Who chooses the device</td><td>The node agent, any free one</td><td>The scheduler, from what matches</td></tr>
+    <tr><td>Sharing between pods</td><td>Set by the administrator, node-wide</td><td>Pods name the same claim</td></tr>
+    <tr><td>Where the result is</td><td>Inside the container only</td><td>In the status of the claim</td></tr>
+  </table>
+  <aside class="notes"><p>Dynamic resource allocation is abbreviated DRA; its core API is resource.k8s.io/v1. Both ways will coexist for years: plugins for simple clusters, claims where devices differ or are shared. Recent releases can also serve a counted request from DRA devices, so old manifests keep working. Maturity of the newer parts changes with every release; the feature gates page lists the state of each. Sources: Kubernetes documentation, Dynamic Resource Allocation; feature gates.</p></aside>
+</section>
+
+<section class="slide" data-label="Four objects" id="four-objects-three-authors" data-lo="LO1">
+  <div class="kicker">Who writes what</div>
+  <h2>Four objects, three authors, one allocation</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>ResourceSlice</b>The driver publishes each device</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>DeviceClass</b>The platform team names a kind of device</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>ResourceClaim</b>The tenant asks: class, selectors, count</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Allocation</b>The scheduler picks and records it</div>
+  </div>
+  <div class="callout tip mt"><b>Read it as a contract.</b> The driver says what exists, the platform says what may be asked for, the tenant says what it needs, the scheduler says what it gave.</div>
+  <aside class="notes"><p>Walk the flow with the three roles at Rawasi: the simulated driver, the platform lead's team, the imaging team. Point out that the tenant never names a device; it names properties. That is what lets the platform replace or taint a device later without touching any tenant's manifest.</p></aside>
+</section>
+
+<section class="slide" data-label="A slice" id="what-the-driver-publishes" data-lo="LO1">
+  <div class="kicker">The driver's side</div>
+  <h2>A device is a name, attributes and capacity</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="ResourceSlice (one device)"><code class="language-yaml">spec:
+  driver: gpu.sim.mihwar.example
+  nodeName: mihwar-lab-0
+  pool: {name: mihwar-lab-0}
+  devices:
+  - name: gpu-2
+    attributes:
+      model: {string: L48}
+      index: {int: 2}
+    capacity:
+      memory: {value: 48Gi}</code></pre>
+    <ul class="bullets">
+      <li><b>Attributes</b> identify: model, index, anything the driver knows.</li>
+      <li><b>Capacity</b> measures: memory, in quantities you can compare.</li>
+      <li>The <b>pool</b> is usually the node.</li>
+      <li>Selectors read these fields. Nothing else is visible to the scheduler.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Show the full slice in the lab notebook, step 1. A real driver publishes many more attributes: the product name, a unique identifier, driver and firmware versions. The conformance checklist expects driver and runtime versions to become verifiable through these attributes once drivers expose them.</p></aside>
+</section>
+
+<section class="slide" data-label="A selector" id="a-selector-states-the-need" data-lo="LO1">
+  <div class="kicker">The tenant's side</div>
+  <h2>A selector states the need in one expression</h2>
+  <pre class="code" data-file="ResourceClaimTemplate (part)"><code class="language-yaml">spec:
+  spec:
+    devices:
+      requests:
+      - name: accelerator
+        exactly:
+          deviceClassName: accelerator.mihwar.example
+          selectors:
+          - cel:
+              expression: >-
+                device.capacity["gpu.sim.mihwar.example"].memory
+                  .compareTo(quantity("40Gi")) >= 0</code></pre>
+  <div class="callout note mt"><b>Ask for the property you need.</b> "At least 40Gi" survives a hardware change. "Model L48" does not.</div>
+  <aside class="notes"><p>The expression language is CEL, the Common Expression Language used across the API server. The driver name is the domain under which attributes and capacity are read. Ask the room for the selector that would also work when a 96 GiB device is added next year: the capacity one. The emulator supports a subset of CEL: comparisons, has(), quantities, string functions.</p></aside>
+</section>
+
+<section class="slide" data-label="Template or claim" id="template-or-claim" data-lo="LO1">
+  <div class="kicker">Two ways to hold a claim</div>
+  <h2>A template gives each pod its own device; a claim is one device to share</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>ResourceClaimTemplate</h4><p class="small">The pod names the template. The cluster makes one claim per pod and deletes it with the pod.</p><p class="small mb0"><b>Use for:</b> training workers, one replica per device.</p></div>
+    <div class="card c-coral"><h4>ResourceClaim</h4><p class="small">Written once by hand. Every pod that names it gets the same allocation.</p><p class="small mb0"><b>Use for:</b> replicas that share one device (session 3).</p></div>
+  </div>
+  <pre class="code s mt-s" data-file="pod spec (part)"><code class="language-yaml">resourceClaims:
+- name: accelerator
+  resourceClaimTemplateName: large-accelerator   # or resourceClaimName: khitab-shared
+containers:
+- name: trainer
+  resources: {claims: [{name: accelerator}]}</code></pre>
+  <aside class="notes"><p>Two places in the pod: the pod-level list says where the claim comes from, the container-level list says which container may use it. Forgetting the second is a common first error on a real cluster: the pod is scheduled with a device and the container cannot see it.</p></aside>
+</section>
+
+<section class="slide" data-label="Read it back" id="the-allocation-is-in-the-status" data-lo="LO1">
+  <div class="kicker">The scheduler's side</div>
+  <h2>The claim's status says which device, for which pod</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="kubectl get resourceclaims -n imaging-train"><code class="language-text">NAME                             STATE
+finetune-…-accelerator   allocated,reserved
+
+DEVICES              RESERVED FOR
+mihwar-lab-0/gpu-2   pod/finetune-segmenter-hsjlj</code></pre>
+    <ul class="bullets">
+      <li><b>Allocated:</b> a device is set aside for the claim.</li>
+      <li><b>Reserved:</b> a pod is using it.</li>
+      <li>The 30 GiB job now runs on <b>gpu-2</b>, 48 GiB.</li>
+      <li>An audit can read who held which device, without entering a container.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>From lab 1.2: the same job that failed on gpu-0 in lab 1.1 runs on gpu-2. The status is data: the lab reads the device name from status.allocation with one line of code, which is how an automated conformance test collects evidence. When the last pod is gone, the claim is deallocated and the device is free again.</p></aside>
+</section>
+
+<section class="slide" data-label="Pending" id="pending-can-be-the-policy-working" data-lo="LO1">
+  <div class="kicker">Reading a pending pod</div>
+  <h2>A pending pod can be the policy working</h2>
+  <div class="cols cols-2 mid">
+    <div class="stack">
+      <div class="stat center"><div class="big">2 of 6</div><div class="lbl">sweep pods wait while three 24 GiB devices are free</div></div>
+    </div>
+    <div>
+      <pre class="code s" data-file="pod message"><code class="language-text">0/1 nodes are available:
+1 cannot allocate all claims.</code></pre>
+      <ul class="bullets small mt-s">
+        <li>The selector refused the small devices: correct.</li>
+        <li>The message names claims, not the count of devices.</li>
+        <li>Who waits, and for how long, is day 2.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn small mt"><b>Old guides.</b> In <code>resource.k8s.io/v1</code> the class name sits under <code>exactly</code>. A template from an older guide is refused with "unknown field", which is better than accepted and ignored.</div>
+  <aside class="notes"><p>From lab 1.2, step 5: five large devices, one held by the first job, a sweep of six pods: four run, two wait. On a platform without selectors those two pods would have crashed on small devices instead of waiting. API versions and field names are the perishable part of this session; the durable part is the four objects. Check the current API reference before the cohort.</p></aside>
+</section>
+
+<section class="slide" id="check-claim-is-a-request" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Two replicas, one template</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">A deployment with two replicas names a ResourceClaimTemplate that requests one device with at least 40Gi. Three such devices are free. What does the cluster do?</p>
+    <div class="opts">
+      <div class="opt" data-ok>Creates two claims and allocates one device to each</div>
+      <div class="opt" data-why="Treats a template as a shared claim: sharing needs one ResourceClaim that both pods name">Creates one claim and places both replicas on its device</div>
+      <div class="opt" data-why="Confuses the request's count with the replica count: the template is instantiated once for every pod">Allocates one device and leaves the second replica pending</div>
+      <div class="opt" data-why="Assumes a selector reserves everything it matches: it filters candidates, then one device is taken for each request">Allocates all three matching devices to the deployment</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A template is a recipe. Each pod gets its own claim, and each claim its own device.</div>
+  </div>
+  <aside class="notes"><p>Answer: the first option. If the room chooses the shared device, hold the thought: that is exactly what a hand-written ResourceClaim does, and it is the next session.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
+  <aside class="notes"><p>Step 3 starts with a refusal on purpose: let participants read the error and find the field. Typical problems: the selector written at the request level instead of under exactly; the quantity without quotes. The lab starts from its own supplied state, so an unfinished lab 1.1 does not matter.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+
+<section class="slide" data-label="Why share" id="why-share-a-device" data-lo="LO1">
+  <div class="kicker">The pressure to share</div>
+  <h2>A replica that needs 14 GiB leaves 34 GiB of a 48 GiB device unused</h2>
+  <div class="cols cols-2 mid">
+    <div class="bars">
+      <div class="row"><span>One replica</span><div class="bar c-coral" style="--w:29%"></div><span class="val">14 of 48 GiB</span></div>
+      <div class="row"><span>Two replicas</span><div class="bar c-amber" style="--w:58%"></div><span class="val">28 of 48 GiB</span></div>
+      <div class="row"><span>Three replicas</span><div class="bar c-teal" style="--w:88%"></div><span class="val">42 of 48 GiB</span></div>
+    </div>
+    <ul class="bullets">
+      <li>Devices are whole; needs are not.</li>
+      <li>Small models, notebooks and evaluations rarely need a full device.</li>
+      <li>Sharing raises use of the scarce thing.</li>
+      <li>It also puts <b>neighbours</b> on one device.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The numbers are the lab's: a Khitab replica with its weights and cache takes 14 GiB in the lab's configuration. The conformance checklist asks a platform to offer at least one well-defined sharing strategy. The question for this session is not whether to share but what each way of sharing protects.</p></aside>
+</section>
+
+<section class="slide" data-label="Ways to share" id="four-ways-to-share" data-lo="LO1">
+  <div class="kicker">Time-slicing, partitioning and virtualised devices</div>
+  <h2>Each way of sharing isolates something different</h2>
+  <table class="t small">
+    <tr><th>Way</th><th>How</th><th>Memory isolated</th><th>Faults isolated</th><th>Good for</th></tr>
+    <tr><td><b>Time-slicing</b></td><td>Pods take turns on the whole device</td><td>No</td><td>No</td><td>Notebooks, small jobs of one team</td></tr>
+    <tr><td><b>A shared claim</b></td><td>Several pods name one claim</td><td>No</td><td>No</td><td>Replicas of one service</td></tr>
+    <tr><td><b>Partitioning</b></td><td>The hardware splits into fixed slices</td><td>Yes</td><td>Yes</td><td>Different tenants on one device</td></tr>
+    <tr><td><b>Virtual devices</b></td><td>A hypervisor presents device shares to virtual machines</td><td>Yes</td><td>Mostly</td><td>Virtualised platforms</td></tr>
+  </table>
+  <div class="callout tip mt"><b>A working rule.</b> Share without isolation inside one tenant. Between tenants, partition or do not share.</div>
+  <aside class="notes"><p>This is the demonstration on a real accelerator node, the first of two this week: list the node's devices, show the sharing configuration of the vendor's operator, start two small processes on one device and show both in the device listing with no per-process memory limit. If no real node is at hand, show the vendor's documentation page instead and say so. Partition profiles and names are vendor facts that change with hardware generations: read them from the vendor's page on the day. Sources: Kubernetes AI Conformance checklist (sharing); NVIDIA GPU Operator documentation (time-slicing).</p></aside>
+</section>
+
+<section class="slide" data-label="Who pays" id="the-neighbour-pays" data-lo="LO1">
+  <div class="kicker">What unisolated sharing costs</div>
+  <h2>With four replicas on one device, a pod that was serving fails</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="kubectl get pods -n khitab (lab 1.3)"><code class="language-text">NAME           STATUS             DEVICES
+khitab-cgdlq   CrashLoopBackOff   gpu-2
+khitab-gjljp   Running            gpu-2
+khitab-lntmf   Running            gpu-2
+khitab-cqhlp   Running            gpu-2
+
+device out of memory on gpu-2:
+14Gi + 14Gi + 14Gi + 14Gi asked of 48Gi</code></pre>
+    <ul class="bullets">
+      <li>The claim allowed four pods: <b>nothing counts memory</b>.</li>
+      <li>56 GiB was asked of 48.</li>
+      <li>The pod that failed was one of the <b>first two</b>: it took its cache last.</li>
+      <li>The cause is a neighbour; the alert fires on the victim.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>From lab 1.3, step 2. The emulator marks Khitab's cache as allocated on demand, which is how serving engines behave: weights at start, cache as requests arrive. That is why an old pod fails and not the newcomer. On call, this looks like a healthy service that suddenly crashes with no change of its own. The fix inside one tenant is a rule (three replicas per device); between tenants it is isolation.</p></aside>
+</section>
+
+<section class="slide" data-label="Taint effects" id="three-taint-effects" data-lo="LO1">
+  <div class="kicker">Device health</div>
+  <h2>A device taint has one of three effects</h2>
+  <table class="t">
+    <tr><th>Effect</th><th>New pods</th><th>Running pods</th><th>Typical author</th></tr>
+    <tr><td><code>None</code></td><td>May still use the device</td><td>Stay</td><td>The driver, reporting what it sees</td></tr>
+    <tr><td><code>NoSchedule</code></td><td>Kept away</td><td>Stay</td><td>The platform, before maintenance</td></tr>
+    <tr class="hl"><td><code>NoExecute</code></td><td>Kept away</td><td><b>Evicted</b></td><td>The platform, when the device must be emptied</td></tr>
+  </table>
+  <div class="callout note mt"><b>A report is not an action.</b> A driver that sees memory errors can publish a taint. Whether patient letters keep coming from that device is the platform's decision.</div>
+  <aside class="notes"><p>Device taints work like node taints, one level down: on a device, not a node. A claim can tolerate a taint, which is how a diagnostic pod reaches a device everyone else is kept from. Device taints are stable in Kubernetes v1.37; rules written by administrators (DeviceTaintRule) have their own feature gate, so check its state on your cluster's version. Sources: Kubernetes documentation, Device taints and tolerations; feature gates.</p></aside>
+</section>
+
+<section class="slide" data-label="A rule" id="a-rule-empties-the-device" data-lo="LO1">
+  <div class="kicker">From fault to move</div>
+  <h2>A taint rule empties the device, and the claim finds another</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="DeviceTaintRule"><code class="language-yaml">apiVersion: resource.k8s.io/v1
+kind: DeviceTaintRule
+metadata: {name: evict-gpu-2}
+spec:
+  deviceSelector:
+    driver: gpu.sim.mihwar.example
+    pool: mihwar-lab-0
+    device: gpu-2
+  taint:
+    key: mihwar.example/faulty
+    value: memory-errors
+    effect: NoExecute</code></pre>
+    <ol class="bullets small">
+      <li>The driver reports the fault: a taint with effect <code>None</code>. Three pods keep serving.</li>
+      <li>The rule adds <code>NoExecute</code>: the three pods are evicted.</li>
+      <li>The shared claim has no pod left and is <b>deallocated</b>.</li>
+      <li>New pods need an allocation; <code>gpu-2</code> is not offered; they land on <b>gpu-3</b>.</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>From lab 1.3, steps 3 and 4: the event log shows DeviceFault, three DeviceTaintEviction lines, Deallocated, then Allocated on gpu-3. A rule without a selector taints nothing, by design, so that a forgotten selector cannot empty the cluster. Ask what the service objective saw during the move: three replicas restarted at once, each with a cold start. Day 3 measures that.</p></aside>
+</section>
+
+<section class="slide" data-label="Two requirements" id="sharing-is-not-secure-access" data-lo="LO1 LO6">
+  <div class="kicker">Reading the checklist</div>
+  <h2>Sharing meets one requirement and can break another</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Sharing <span class="pill c-teal">should</span></h4><p class="small mb0">Offer at least one well-defined sharing strategy for workloads that do not need a whole device.</p></div>
+    <div class="card c-coral"><h4>Secure access <span class="pill c-coral">must</span></h4><p class="small mb0">Access to accelerators is isolated and mediated by the platform, with no interference between workloads.</p></div>
+  </div>
+  <div class="callout warn mt"><b>For the audit.</b> A shared claim inside the Khitab namespace is evidence for the first. The same claim reachable from two tenants would be a finding against the second.</div>
+  <aside class="notes"><p>The two cards paraphrase the checklist's gpu_sharing and secure_accelerator_access requirements. A claim is namespaced, which already keeps another tenant from naming it. The capstone audit asks for a test that proves it: a pod in another namespace that tries to use the claim and is refused. Source: Kubernetes AI Conformance checklist for v1.37.</p></aside>
+</section>
+
+<section class="slide" id="check-sharing-is-not-isolation" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Who should share this device?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">One 48 GiB device is free. The imaging team's notebook needs 10 GiB and Khitab needs one more 14 GiB replica. The platform offers time-slicing only. What do you do?</p>
+    <div class="opts">
+      <div class="opt" data-why="Assumes time-slicing limits memory per pod: it only takes turns on compute, so either pod can exhaust the device">Time-slice the device between both, since 24 GiB fits in 48</div>
+      <div class="opt" data-why="Treats a device taint as a sharing control: a taint keeps pods away, it does not divide a device">Taint the device so that only one of them is scheduled at a time</div>
+      <div class="opt" data-why="Believes a request by count can express a share: a count of one still means the whole device">Let both request one device by count and let the scheduler decide</div>
+      <div class="opt" data-ok>Give it to one tenant; share only among that tenant's own pods</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Time-slicing isolates neither memory nor faults. Without partitions, two tenants on one device can break each other, and a patient-facing service is one of them.</div>
+  </div>
+  <aside class="notes"><p>Answer: the fourth option. The arithmetic of the first option is right and the conclusion is wrong, which is why it is tempting: fitting today is not a limit tomorrow. If the room objects that the device is then underused, agree: that is the price of missing isolation, and the reason partitioning exists.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
+  <aside class="notes"><p>The run participants collect in step 5 is the evidence named in outcome 1: allocation, sharing and the eviction of a pod from a tainted device. Typical problems: the taint effect written as NoSchedule (nothing moves; let them find it) and a selector that names the node instead of the pool. The lab starts from its own state with the device class supplied.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+
+<section class="slide" data-label="The format" id="metrics-are-lines-of-text" data-lo="LO1">
+  <div class="kicker">The machine-readable endpoint</div>
+  <h2>An exporter answers in lines of text: a name, labels, a number</h2>
+  <pre class="code s" data-file="GET /metrics (simulated exporter)"><code class="language-text"># HELP accelerator_utilization_ratio Share of the last interval in which the device was computing.
+# TYPE accelerator_utilization_ratio gauge
+accelerator_utilization_ratio{device="gpu-2",model="L48",namespace="khitab",pod="khitab-predictor-q8v2n"} 0.921
+accelerator_memory_used_bytes{device="gpu-2",model="L48",namespace="khitab",pod="khitab-predictor-q8v2n"} 44560285696
+accelerator_power_watts{device="gpu-2",model="L48",namespace="khitab",pod="khitab-predictor-q8v2n"} 327.1</code></pre>
+  <div class="cols cols-3 gap-s mt-s">
+    <div class="card c-teal flat"><h4>Core set</h4><p class="small mb0">Utilisation and memory for each accelerator.</p></div>
+    <div class="card c-cyan flat"><h4>When the hardware offers it</h4><p class="small mb0">Temperature, power, errors.</p></div>
+    <div class="card c-purple flat"><h4>The join</h4><p class="small mb0">Device to pod to namespace, as labels.</p></div>
+  </div>
+  <aside class="notes"><p>This is the Prometheus text exposition format, which the conformance checklist names as the standard format for both accelerator metrics and service metrics. The lab's metric names are neutral on purpose. Real exporters have their own names, and they change: the vendor exporter's default counters were renamed with unit suffixes in a recent release, so a dashboard copied from an old guide shows nothing. Read the exporter's current list. Sources: Kubernetes AI Conformance checklist (accelerator metrics); NVIDIA dcgm-exporter default counters.</p></aside>
+</section>
+
+<section class="slide" data-label="Held or used" id="held-is-not-used" data-lo="LO1">
+  <div class="kicker">Two different numbers</div>
+  <h2>The platform was two-thirds held and one-third used</h2>
+  <div class="cols cols-2 mid">
+    <div class="stat center"><div class="big">66%</div><div class="lbl">of device-hours held by a pod (127 of 192)</div></div>
+    <div class="stat center"><div class="big">31%</div><div class="lbl">mean utilisation over the eight devices</div></div>
+  </div>
+  <div class="callout note mt"><b>"Full" means held.</b> A team that cannot get a device sees a full platform. Finance sees a third of it working. Both are reading correctly.</div>
+  <p class="xsmall muted mt-s">Lab 1.4: 96 scrapes of the simulated exporter over one synthetic day.</p>
+  <aside class="notes"><p>Held: the device is allocated to a pod, so nobody else can have it. Used: it is computing. The gap between the two is what queues, sharing and autoscaling exist to close, and it is the first number the platform lead is asked for. Keep both on every panel.</p></aside>
+</section>
+
+<section class="slide" data-label="The panel" id="panel-per-tenant" data-lo="LO1">
+  <div class="kicker">Per tenant</div>
+  <h2>Who holds devices, and what they do with them</h2>
+  <table class="t">
+    <tr><th>Tenant</th><th class="num">Device-hours held</th><th class="num">Utilisation while held</th></tr>
+    <tr><td>imaging-train</td><td class="num">62</td><td class="num">56.4%</td></tr>
+    <tr><td>khitab</td><td class="num">48</td><td class="num">30.1%</td></tr>
+    <tr><td>khitab-dev</td><td class="num">9</td><td class="num">34.1%</td></tr>
+    <tr><td>fihris</td><td class="num">8</td><td class="num">91.4%</td></tr>
+  </table>
+  <div class="cols cols-2 gap-s mt-s">
+    <div class="callout warn small"><b>gpu-5.</b> Held for 24 hours by <code>notebook-imaging-0</code>, computing 1% of the time.</div>
+    <div class="callout tip small"><b>Khitab at 30%.</b> Two devices held all day for a peak of a few hours: the case for autoscaling on day 3.</div>
+  </div>
+  <aside class="notes"><p>From lab 1.4. Read the table with the room. Fihris is the model tenant by this measure: it holds little and uses it fully. Imaging holds most; one of its three devices is a notebook left open. Khitab's low figure is not waste in the same sense: the devices are held for latency. Each row leads to a different remedy, which is why the panel is per tenant.</p></aside>
+</section>
+
+<section class="slide" data-label="Not usefulness" id="utilisation-is-not-usefulness" data-lo="LO1">
+  <div class="kicker">Reading the number</div>
+  <h2>Utilisation says the device was busy, not that the work was worth it</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-coral"><h4>Low and held</h4><p class="small mb0">An idle notebook, a service waiting for its peak. Ask why it is held.</p></div>
+    <div class="card c-amber"><h4>High</h4><p class="small mb0">A job in a retry loop also shows 95%. Ask what was produced.</p></div>
+    <div class="card c-teal"><h4>What to add</h4><p class="small mb0">Work done within the objective: goodput (day 4). Energy beside cost (lab 4.4).</p></div>
+  </div>
+  <div class="callout note mt"><b>Health is in the same scrape.</b> On this day <code>gpu-3</code> ran 14 degrees hotter in the afternoon and counted memory errors: the input to the taint decision of session 3.</div>
+  <aside class="notes"><p>Utilisation is the first question, never the last. The conformance requirement asks for the metric to exist; what the platform does with it is the engineering. Responsible use, from the catalog entry: utilisation and energy for each thousand tokens are reported beside cost in lab 4.4.</p></aside>
+</section>
+
+<section class="slide" data-label="Labels" id="labels-carry-no-personal-data" data-lo="LO1 LO6">
+  <div class="kicker">Responsible metrics</div>
+  <h2>A label value is copied to every system that stores metrics</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="one line of the scrape"><code class="language-text">engine_requests_total{namespace="khitab",
+  clinic="outpatient",
+  patient_mrn="MRN-…"} 7</code></pre>
+    <ul class="bullets">
+      <li>A record number in a label is <b>personal data</b> leaving the service.</li>
+      <li>Every new value creates a <b>new time series</b>.</li>
+      <li>Drop it at the scrape today; remove it at the source.</li>
+      <li>Per-tenant metrics need a tenant, not a patient.</li>
+    </ul>
+  </div>
+  <div class="callout warn mt"><b>Rule for Mihwar.</b> Platform metrics carry no personal data. A label review is part of onboarding a service.</div>
+  <aside class="notes"><p>The planted problem of lab 1.4: the engine's request counter carries a patient record number as a label. Metrics are copied to long-term storage, dashboards and often an external service, each a new place where patient identifiers would sit, under the Personal Data Protection Law. Do not quote clauses: say that the data protection officer signs the label review. National references: Personal Data Protection Law; SDAIA Principles of AI Ethics (privacy and security).</p></aside>
+</section>
+
+<section class="slide" id="check-allocated-is-not-used" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>"We need to buy more accelerators"</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">Jobs wait for hours. The dashboard shows every device allocated and a mean utilisation of 31%. What do you check before signing a purchase request?</p>
+    <div class="opts">
+      <div class="opt" data-why="Reads allocation as demand: all devices held proves they are taken, not that they are working">Nothing: every device is allocated, so capacity is short</div>
+      <div class="opt" data-ok>Which pods hold devices they do not use, for each tenant</div>
+      <div class="opt" data-why="Assumes the exporter is wrong because the number is unwelcome: 31% with idle holders is plausible">Whether the exporter under-reports utilisation</div>
+      <div class="opt" data-why="Looks at the node's processors: accelerator waits are decided by who holds devices">Whether the nodes have spare processor capacity</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Waiting comes from devices being held. At 31% utilisation, the first capacity to find is the capacity already bought.</div>
+  </div>
+  <aside class="notes"><p>Answer: the second option. The honest follow-up: after the idle holders are found, capacity may still be short at the peak. The purchase question returns in lab 4.4, with numbers.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-4" data-auto="lab" data-lab="1.4">
+  <aside class="notes"><p>Participants write the parser themselves: a regular expression for the line and one for the labels. If the parser is not finished after six minutes, the notebook falls back to a supplied one so that the rest runs. Typical problem: treating an empty namespace label as a tenant. The chart needs no styling; the two findings matter.</p></aside>
+</section>
+
+<!-- ======================= CLOSING ======================= -->
+<section class="slide" data-label="Recap" id="day-1-recap">
+  <div class="kicker">Day 1 recap</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Describe, do not count</h4><p class="small mb0">A claim with a selector states the need. A count is satisfied by the wrong device.</p></div>
+    <div class="card c-coral"><h4>Sharing is not isolation</h4><p class="small mb0">Share inside a tenant. A fault becomes a taint, and the platform decides when it evicts.</p></div>
+    <div class="card c-purple"><h4>Held is not used</h4><p class="small mb0">Two numbers on every panel, for every tenant, and no personal data in a label.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each table which of today's four lab outputs they would put in the capstone audit, and for which requirement. Good answers: the eviction log for secure access and sharing; the parsed scrape for accelerator metrics.</p></aside>
+</section>
+
+<section class="slide dark" data-label="Tomorrow" id="tomorrow-queues">
+  <div class="kicker">Tomorrow · Day 2</div>
+  <h2>Who may start, and who waits</h2>
+  <p class="lead">Today a pending pod waited for a device. Tomorrow you decide the order: queues and quotas for three teams on a recorded week of 420 jobs, borrowing and reclaiming, jobs that need all their workers at once, and a policy that keeps Restricted work on permitted nodes.</p>
+  <aside class="notes"><p>Nothing to prepare. Every lab of day 2 starts from its own supplied state. Ask participants to think overnight about one question: if the imaging team has a quota of three devices and nobody else is using the other three, should it be allowed to take them?</p></aside>
+</section>

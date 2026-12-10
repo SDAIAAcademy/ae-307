@@ -1,0 +1,1351 @@
+{
+  "format": "academy-bank",
+  "version": 1,
+  "questions": [
+    {
+      "id": "q-devices-01",
+      "type": "single",
+      "prompt": "A node has six devices: four with 24 GiB of memory and two with 48 GiB. A pod asks for one device as a plain count, and its engine needs 30 GiB of device memory. The pod is scheduled and then fails. What explains it?",
+      "options": [
+        "The node had no free device, so the pod ran without one",
+        "A count names no size, so it received a 24 GiB device",
+        "The device plugin gave the pod a share of each of the six devices",
+        "The engine needed two devices and the pod asked for one"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A count of 1 matches any device. The pod was given a 24 GiB device, and 30 GiB does not fit.",
+      "misconceptions": [
+        "Confuses scheduled with pending: with no free device the pod would have stayed pending",
+        "",
+        "Assumes a count shares devices: a count of 1 is one whole device",
+        "Adds memory across devices: this engine loads its model on one device"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 1,
+      "slide": "eight-devices-two-sizes",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-devices-02",
+      "type": "single",
+      "prompt": "Three workloads wait for devices: a training job with four workers that exchange data every step, an assistant with clinicians waiting, and a nightly embedding job. Each is offered three quarters of the devices it asked for. Which one can do no useful work with that?",
+      "options": [
+        "The assistant: with fewer replicas it serves nobody",
+        "The nightly job: with fewer devices it cannot finish its run",
+        "The training job: its workers wait for a missing one"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A distributed training job trains only when all its workers run. The other two degrade; they do not stop.",
+      "misconceptions": [
+        "Treats slower as stopped: fewer replicas serve fewer requests, late",
+        "Treats longer as impossible: it finishes later with fewer devices",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 1,
+      "slide": "three-workload-shapes",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-devices-03",
+      "type": "single",
+      "prompt": "A platform team writes \"Implemented\" beside a requirement of the conformance checklist. What must stand in the evidence field for an auditor to accept the line?",
+      "options": [
+        "The path of a test output that shows the behaviour",
+        "The name of the engineer who configured the feature",
+        "The version of the scheduler the cluster runs",
+        "A sentence that restates the requirement in the team's words"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each line of the checklist takes a status, evidence and notes. Evidence is something another person can open and check.",
+      "misconceptions": [
+        "",
+        "Puts trust in a person where the checklist asks for something that can be checked",
+        "Takes a version for a behaviour: the version does not show that the feature works here",
+        "Repeats the claim: a restated claim is still a claim"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 1,
+      "slide": "conformance-checklist-as-acceptance",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-claims-01",
+      "type": "single",
+      "prompt": "A deployment with three replicas refers to a ResourceClaimTemplate that asks for one device. How many devices are allocated when all replicas run?",
+      "options": [
+        "One device, shared by the three pods",
+        "Three devices, one for each pod",
+        "None, until someone writes a ResourceClaim by hand"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A template produces one claim per pod, so each replica gets its own device.",
+      "misconceptions": [
+        "Confuses a template with a claim: one claim named by several pods would be shared",
+        "",
+        "Assumes a template needs a manual claim: a claim is created from it for every pod"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 2,
+      "slide": "template-or-claim",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-claims-02",
+      "type": "single",
+      "prompt": "A pod's claim selects devices with at least 40 GiB of memory. The pod is Pending. The node has three free devices of 24 GiB; its two devices of 48 GiB are allocated to other pods. What is the best reading?",
+      "options": [
+        "The driver is faulty: free devices exist and none was given",
+        "The scheduler skips selectors when free devices exist",
+        "The claim is stuck and must be deleted and written again",
+        "The selector works: no free device satisfies it"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Pending is the correct result here. A 24 GiB device would have been accepted by a count and would have failed the engine.",
+      "misconceptions": [
+        "Counts devices and ignores the selector: the free devices do not satisfy it",
+        "Assumes selectors are advisory: a device that fails the selector is never allocated",
+        "Treats pending as an error state: the claim will be allocated when a matching device is free",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 2,
+      "slide": "pending-can-be-the-policy-working",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-claims-03",
+      "type": "single",
+      "prompt": "A pod runs with a device it received through a resource claim. Where do you read which device it received?",
+      "options": [
+        "In the pod's resource limits",
+        "In the device class",
+        "In the claim's status"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The claim's status holds the allocation (driver, pool and device) and the pod it is reserved for.",
+      "misconceptions": [
+        "Thinks in counts: limits hold a number for the device plugin, not an allocation",
+        "Takes the class for the result: the class is the administrator's selector, written before any allocation",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 2,
+      "slide": "the-allocation-is-in-the-status",
+      "level": "remember",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-sharing-01",
+      "type": "numeric",
+      "prompt": "A device has 48 GiB of memory. Each replica of a small model needs 13 GiB for its weights and cache. How many replicas can share the device through one claim without exceeding its memory?",
+      "answer": 3,
+      "tolerance": 0,
+      "unit": "replicas",
+      "explanation": "3 × 13 = 39 GiB fits in 48 GiB; a fourth replica would need 52 GiB. A shared claim does not count memory, so this sum is yours to do.",
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 3,
+      "slide": "why-share-a-device",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-sharing-02",
+      "type": "single",
+      "prompt": "A driver reports rising memory errors on a device that two pods are using. You want the running pods to finish their work today, and no new pod to be placed on the device. Which taint effect do you apply to the device?",
+      "options": [
+        "Effect None",
+        "Effect NoSchedule",
+        "Effect NoExecute, set on the device"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "NoSchedule keeps new pods away and leaves running pods where they are. NoExecute would evict them.",
+      "misconceptions": [
+        "Assumes an informational taint keeps pods away: effect None only informs",
+        "",
+        "Reaches for the strongest effect: NoExecute evicts the two running pods"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 3,
+      "slide": "three-taint-effects",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-sharing-03",
+      "type": "single",
+      "prompt": "Two tenants ask to share one device by time-slicing to save cost. One drafts letters from Restricted patient records; the other runs public benchmarks. What do you answer?",
+      "options": [
+        "Yes: a shared claim keeps the memory of the two tenants apart from each other",
+        "Yes, provided both workloads fit in the device's memory",
+        "No: this sharing does not isolate memory between tenants",
+        "No: a device can serve one pod at a time"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Time-slicing and shared claims improve utilisation and give no memory isolation. Sharing across tenants would break secure accelerator access.",
+      "misconceptions": [
+        "Assumes the claim isolates memory: a shared claim gives both pods the same device with no memory limit",
+        "Sees capacity as the only question and misses isolation between tenants",
+        "",
+        "Denies sharing altogether: several pods of one tenant can share a device"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 3,
+      "slide": "sharing-is-not-secure-access",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-metrics-01",
+      "type": "single",
+      "prompt": "Over a day, 6 of a platform's 8 devices are allocated on average, and mean utilisation over all 8 devices is 28%. A team lead asks for four more devices. What do you look at first?",
+      "options": [
+        "Which tenants hold devices and how much they use them",
+        "The price of four devices, since 6 of 8 allocated means the platform is nearly full",
+        "Nothing: utilisation under 50% shows that no team needs more",
+        "Each team's quota, to raise allocation from 6 to 8"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Held is not used. The panel per tenant shows who holds idle devices before anyone buys more.",
+      "misconceptions": [
+        "",
+        "Reads allocated as used: most of the allocated capacity is idle",
+        "Lets a daily mean hide a peak and a tenant that is starved",
+        "Optimises the number of devices held, which is not the number used"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 4,
+      "slide": "held-is-not-used",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-metrics-02",
+      "type": "single",
+      "prompt": "The exporter's samples carry the labels device, node, namespace and pod. A manager wants use per tenant. A colleague proposes a new label with the name of the clinician who sent each request. What do you do?",
+      "options": [
+        "Add the label: the dashboards are internal and only managers open them",
+        "Report per namespace; keep personal data out of labels",
+        "Add the label to the memory metric only"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The namespace is the tenant. A label value travels to every store and dashboard, so labels carry no personal data.",
+      "misconceptions": [
+        "Assumes internal means contained: label values are copied to every system that stores metrics",
+        "",
+        "Halves the problem and keeps it: one metric with personal data is still personal data in every store"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 4,
+      "slide": "labels-carry-no-personal-data",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-metrics-03",
+      "type": "single",
+      "prompt": "A device shows 96% utilisation all night while it runs one small job at a time. What does that number tell you?",
+      "options": [
+        "The device's memory was 96% full",
+        "The job could not have run any faster on a device of this kind",
+        "The device was computing for most of the night",
+        "96% of the device's cost was well spent"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Utilisation is the share of time the device was computing. It does not show how much of the device a job used or whether the work mattered.",
+      "misconceptions": [
+        "Confuses utilisation with memory in use: they are separate metrics",
+        "Reads busy as saturated: the device may have had capacity for several such jobs at once",
+        "",
+        "Takes busy for useful: utilisation says nothing about the value of the work"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 4,
+      "slide": "utilisation-is-not-usefulness",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-queues-01",
+      "type": "single",
+      "prompt": "A team's cluster queue has a nominal quota of 4 devices and no cohort. Its running jobs use 3. A new job that needs 2 devices is submitted while 5 devices of the cluster are free. What happens to the new job?",
+      "options": [
+        "It starts at once, because 5 devices are free",
+        "It starts with 1 device now and gets the second when one is released",
+        "The API refuses it at submission",
+        "It stays suspended until its queue has 2 devices unused"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The queue has 1 device of unused quota and the job needs 2. Without a cohort there is nothing to borrow.",
+      "misconceptions": [
+        "Lets free devices override the quota: admission looks at the queue's unused quota first",
+        "Assumes admission can split a job: a job is admitted whole or not at all",
+        "Expects a refusal: the job is accepted and kept suspended",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 1,
+      "slide": "a-cluster-queue-holds-a-nominal-quota",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-queues-02",
+      "type": "single",
+      "prompt": "After fixed quotas are introduced, a team's ten-minute jobs wait 8 minutes at the median where they waited 90, and the cluster's utilisation falls from 55% to 41%. What is the best reading of the two numbers together?",
+      "options": [
+        "The replay is wrong: waits and utilisation must move in the same direction",
+        "The quotas protected the short jobs and left devices idle",
+        "Fewer jobs were submitted in the week with quotas",
+        "The scheduler places pods more slowly when queues exist"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "This is the trade between packing and fairness: a fixed split protects a team and wastes what other teams could have used.",
+      "misconceptions": [
+        "Expects fairness to be free: protecting a team can leave devices idle",
+        "",
+        "Blames the input: the same recorded week was replayed",
+        "Blames the scheduler for an admission effect"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 1,
+      "slide": "quotas-protect-the-small-team",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-queues-03",
+      "type": "single",
+      "prompt": "A job has been waiting in its local queue for an hour, suspended. Which resources does it hold?",
+      "options": [
+        "None: it has no pods until it is admitted",
+        "The devices of its quota, which are reserved for it",
+        "One pending pod for each worker"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Admission comes before any pod exists, which is why no job is partly placed while it waits.",
+      "misconceptions": [
+        "",
+        "Thinks quota is a reservation: quota is a limit on what admitted jobs may use",
+        "Thinks admission happens after pods are created: a suspended job has no pods"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 1,
+      "slide": "a-job-enters-through-a-local-queue",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-borrow-01",
+      "type": "single",
+      "prompt": "Three cluster queues share a cohort with no borrowing limit. The records queue has a quota of 2 and uses none. The imaging queue has a quota of 3, uses 3, and receives a job that needs 2 devices. What happens to that job?",
+      "options": [
+        "It waits until the imaging queue's own jobs free 2 devices",
+        "It is admitted with the 2 devices the records queue is not using",
+        "It is admitted, and the quota of 2 moves to the imaging queue for good",
+        "It is admitted with 1 device, half of what is lendable"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Queues of one cohort lend each other the quota they are not using. The job borrows 2 devices.",
+      "misconceptions": [
+        "Ignores the cohort: unused quota of another queue can be borrowed",
+        "",
+        "Takes lending for a transfer: the nominal quotas do not change",
+        "Assumes a job can be admitted in part"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 2,
+      "slide": "a-cohort-lends-unused-quota",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-borrow-02",
+      "type": "single",
+      "prompt": "Queues in a cohort use reclaimWithinCohort: Any. The imaging queue is running a job on 2 devices borrowed from the records queue when the records team submits its nightly job, which needs those 2 devices. What happens next?",
+      "options": [
+        "The nightly job waits until the imaging job finishes",
+        "Both jobs run and share the 2 devices",
+        "The nightly job is refused, because the devices it needs are in use",
+        "The imaging job is evicted and the nightly job starts"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Reclaim lets a queue inside its nominal quota evict a borrower. The borrower pays with a restart.",
+      "misconceptions": [
+        "Forgets reclaim: that is what happens without it",
+        "Invents sharing: admission gives a device to one job",
+        "Expects a refusal where the lender has a right to its quota",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 2,
+      "slide": "reclaim-takes-quota-back-by-eviction",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-borrow-03",
+      "type": "numeric",
+      "prompt": "In one week the jobs of a platform need 600 device-hours in total. Evictions destroyed 27 device-hours of work that had to be done again. What share of the week's work was done twice, in percent?",
+      "answer": 4.5,
+      "tolerance": 0.1,
+      "unit": "%",
+      "explanation": "27 / 600 = 0.045, that is 4.5%. This is the price of reclaim, paid by the borrower.",
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 2,
+      "slide": "the-borrower-pays-in-restarts",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-gang-01",
+      "type": "single",
+      "prompt": "Two distributed jobs of four workers each have shown 2/4 workers running for an hour, on a cluster that had four free devices when they were submitted. Neither makes progress. What is the cause?",
+      "options": [
+        "The remaining workers of both jobs are still pulling images",
+        "Each job holds devices that the other needs",
+        "The scheduler has not finished placing the pods",
+        "Each job has a quota of two devices"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The pods were placed in order of arrival and each job got half the devices. Admitting whole jobs through a queue prevents it.",
+      "misconceptions": [
+        "Explains an hour of waiting with a start-up delay",
+        "",
+        "Assumes the scheduler is still working: it placed every pod that fitted, one at a time",
+        "Invents a quota: nothing in the scenario admits jobs by quota"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "two-jobs-six-devices-nothing-runs",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-gang-02",
+      "type": "single",
+      "prompt": "A cluster queue has a nominal quota of 8 devices. The cluster has 6 free devices. Two jobs of four workers each are submitted through the queue. What happens?",
+      "options": [
+        "The second job stays suspended, because only 6 devices are free",
+        "Both jobs are refused, because the quota exceeds the cluster",
+        "Both jobs are admitted, and at least one is left partly placed"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Admission by quota is all-or-nothing only while the quota does not exceed what can be placed. Waiting for pods to be ready is the setting for this case.",
+      "misconceptions": [
+        "Assumes admission counts free devices: it compares the request with the quota",
+        "Expects the API to reject a quota that cannot be placed",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "quota-is-not-placement",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-gang-03",
+      "type": "single",
+      "prompt": "The four workers of a job exchange data at every step. Three devices are free in rack A and three in rack B. The team says a wait of ten minutes costs less than training across racks. Which request fits?",
+      "options": [
+        "A preferred topology at rack level",
+        "No topology annotation",
+        "A larger quota for the team's queue",
+        "A required topology at rack level"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Required topology makes the job wait until one rack has four free devices. Preferred would start it now across two racks.",
+      "misconceptions": [
+        "Chooses the setting that starts now across racks, which the team said costs more",
+        "Leaves placement to chance when the team has stated a need",
+        "Answers a placement question with an admission setting",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "required-or-preferred-topology",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-placement-01",
+      "type": "single",
+      "prompt": "A validating admission policy requires a permitted hosting zone on deployments. Its binding selects Restricted namespaces and has validationActions: [Audit]. A deployment with no hosting zone is submitted in a Restricted namespace. What happens?",
+      "options": [
+        "The request is refused and the tenant reads the policy's message",
+        "The request is accepted and a violation is recorded",
+        "The request is accepted and nothing is recorded",
+        "The request is accepted and its pods stay pending"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Audit records a violation and allows it. Only Deny refuses the request.",
+      "misconceptions": [
+        "Takes Audit for Deny: Audit records and lets the request through",
+        "",
+        "Assumes an audit-only binding is inactive",
+        "Expects the scheduler to enforce an admission rule"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "a-policy-and-its-binding",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-placement-02",
+      "type": "single",
+      "prompt": "A placement policy is bound with Deny and its four tests pass. A listing still shows two pods of a Restricted namespace on a node outside the permitted zones. What explains them?",
+      "options": [
+        "They were admitted before enforcement",
+        "The policy's expression has an error",
+        "The binding does not select the namespace these pods are in"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Admission judges new requests, not what already runs. Existing workloads need their own audit and removal.",
+      "misconceptions": [
+        "",
+        "Doubts the policy although its tests pass",
+        "Doubts the binding although a violating deployment was refused in the tests"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "a-policy-is-finished-when-its-tests-pass",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-placement-03",
+      "type": "single",
+      "prompt": "An auditor asks for evidence that the placement control for Restricted data works. Which item do you hand over?",
+      "options": [
+        "The policy's manifest from the repository",
+        "A listing of the hosting-zone labels on all nodes of the cluster",
+        "A test run: one deployment refused, one admitted",
+        "A statement signed by the platform lead"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Evidence is the output of tests in both directions, with their timestamps.",
+      "misconceptions": [
+        "Takes configuration for evidence: a manifest shows intent, not effect",
+        "Hands over an input of the control, not its result",
+        "",
+        "Offers a claim where a test output can be checked"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "a-policy-is-finished-when-its-tests-pass",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-serving-01",
+      "type": "single",
+      "prompt": "An inference service names its weights by the tag 2.0. The security team asks exactly which weights answered requests last Tuesday. What can you establish from the manifest?",
+      "options": [
+        "The exact weights: a tag and a digest identify the same content",
+        "Only the tag: what it pointed to on Tuesday is not there",
+        "The exact weights: they are part of the engine image"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A tag is a name somebody can move. Only a digest in the manifest ties the service to the bytes that were evaluated.",
+      "misconceptions": [
+        "Treats a tag as fixed: a tag can be moved to other content at any time",
+        "",
+        "Assumes weights are baked into the engine image: they are a separate artefact"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "a-tag-is-a-name-a-digest-is-the-content",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-serving-02",
+      "type": "single",
+      "prompt": "A tenant applies one InferenceService resource for a model. What does the serving operator create and maintain from it?",
+      "options": [
+        "A node with an accelerator for each replica",
+        "A copy of the weights inside the engine image",
+        "A queue and a quota for the tenant",
+        "A deployment, a service and a route"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The operator derives the objects a served model needs from one resource and repairs them when they drift.",
+      "misconceptions": [
+        "Confuses the operator with a node autoscaler",
+        "Assumes the operator rebuilds images: it mounts the weights beside the engine",
+        "Confuses serving with batch admission",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "an-operator-derives-them-from-one-resource",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-serving-03",
+      "type": "single",
+      "prompt": "A team moves its serving engine from release 1.4 to 1.5. The weights are a separate registry artefact, pinned by digest in the inference service. What has to be pushed to the registry?",
+      "options": [
+        "The new engine image only",
+        "The new engine image and the weights again",
+        "The weights under a new tag that matches the engine"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Weights travel beside the engine, not inside it: two lifecycles. An engine upgrade does not move 15 GB of weights.",
+      "misconceptions": [
+        "",
+        "Assumes weights and engine share a lifecycle: the weights artefact is unchanged",
+        "Thinks versions of engine and weights must match by name"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "weights-travel-as-registry-artefacts",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-autoscale-01",
+      "type": "numeric",
+      "prompt": "A service runs 4 replicas. Its metric, requests in flight per replica, is 13.5 and the target is 9. How many replicas does the autoscaler's rule ask for?",
+      "answer": 6,
+      "tolerance": 0,
+      "unit": "replicas",
+      "explanation": "desired = ceil(4 × 13.5 / 9) = ceil(6.0) = 6.",
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "the-autoscaler-has-one-rule",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-autoscale-02",
+      "type": "single",
+      "prompt": "A service runs 3 replicas. Its metric is 9.6 against a target of 9. What does the horizontal autoscaler do at this reading?",
+      "options": [
+        "It scales to 4 replicas",
+        "It keeps 3 replicas",
+        "It scales to 2 replicas"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The ratio is 1.07. Within 10% of 1 the autoscaler makes no change.",
+      "misconceptions": [
+        "Applies the rounding up and forgets the tolerance: 9.6 / 9 is within 10% of 1",
+        "",
+        "Reads a metric near the target as spare capacity"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "the-autoscaler-has-one-rule",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-autoscale-03",
+      "type": "single",
+      "prompt": "An engine on an accelerator shows processor load of 54% to 55% while its waiting requests grow from 0 to 2,000. The team must choose a new scaling signal. Which one do you recommend?",
+      "options": [
+        "Waiting requests: an empty queue shows that capacity is spare now",
+        "Processor load with a target of 40%",
+        "Device memory in use",
+        "Requests in flight per replica: it shows how full each is"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Waiting plus running requests per replica rise with load and fall when capacity is spare, so the rule can scale in both directions.",
+      "misconceptions": [
+        "Reads an empty queue as headroom: it is empty with a little spare capacity and with a lot",
+        "Keeps a saturated signal: the pool would sit at its maximum",
+        "Picks a metric the weights hold constant: it does not follow load",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "requests-in-flight-measure-how-full-a-replica-is",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-coldstart-01",
+      "type": "numeric",
+      "prompt": "A new replica is scheduled in 3 seconds. It pulls 20 GB of weights at 100 MB a second, loads them into device memory at 0.5 GB a second, and needs 12 seconds to warm up and pass readiness. The engine image is cached. How many seconds does the cold start take?",
+      "answer": 255,
+      "tolerance": 1,
+      "unit": "s",
+      "explanation": "3 + 20,000 / 100 + 20 / 0.5 + 12 = 3 + 200 + 40 + 12 = 255 seconds.",
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "a-cold-start-has-five-phases",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-coldstart-02",
+      "type": "single",
+      "prompt": "A cold start takes 255 seconds: 3 to schedule, 200 to pull the weights, 40 to load them into device memory and 12 to warm up. About how long does it take on a node that already holds the weights?",
+      "options": [
+        "12 seconds",
+        "55 seconds",
+        "215 seconds",
+        "255 seconds"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The cache removes the pull only: 3 + 40 + 12 = 55 seconds.",
+      "misconceptions": [
+        "Removes loading as well as the pull: the weights must still be loaded into device memory",
+        "",
+        "Removes the loading phase and keeps the pull",
+        "Assumes a cache on the node changes nothing"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "cached-weights-remove-the-pull-and-nothing-else",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-coldstart-03",
+      "type": "single",
+      "prompt": "Through the night a service receives a request every 50 seconds on average. Its cold start is 40 seconds and the cool-down before scaling to zero is 300 seconds. Finance proposes scale to zero at night. What do you advise?",
+      "options": [
+        "Keep one warm replica: zero saves little here",
+        "Scale to zero: the night's replica-hours fall by about half",
+        "Scale to zero with a cool-down of 30 seconds, to save more",
+        "Keep the daytime replica count through the night"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The service is almost never idle for 300 seconds, so the replica would stay nearly all night and a few users would still wait.",
+      "misconceptions": [
+        "",
+        "Assumes long idle gaps: with a request every 50 seconds the replica rarely goes",
+        "Buys savings with users: most requests would then meet a cold start",
+        "Ignores that night traffic needs far fewer replicas"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "khitabs-night-is-never-idle-for-long",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-nodes-01",
+      "type": "numeric",
+      "prompt": "A fixed fleet has 16 devices for the whole day. Demand is 4 devices for 14 hours and 12 devices for the other 10 hours. How many accelerator-hours are idle in the day?",
+      "answer": 208,
+      "tolerance": 0,
+      "unit": "accelerator-hours",
+      "explanation": "Paid: 16 × 24 = 384. Used: 4 × 14 + 12 × 10 = 176. Idle: 384 − 176 = 208.",
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "replicas-need-devices-devices-come-with-nodes",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-nodes-02",
+      "type": "single",
+      "prompt": "A node autoscaler grows the right node group for every pending pod. Over a day, pods still wait 60 device-minutes for devices. What explains the waiting that is left?",
+      "options": [
+        "The expander still chooses the wrong group at times",
+        "The scale-down delay is too long",
+        "A node takes minutes to provision"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Provisioning takes minutes. Headroom in the replica autoscaler's target and a warm minimum are the answers, each at a price.",
+      "misconceptions": [
+        "Doubts the expander although every node added was of the right type",
+        "Blames the delay: a long delay keeps nodes and shortens waits",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "scaling-by-type-trades-idle-hours-for-waiting",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-nodes-03",
+      "type": "single",
+      "prompt": "A sweep of the scale-down delay gives: 0 minutes, 30 idle accelerator-hours and 140 pending device-minutes; 10 minutes, 41 and 60; 20 minutes, 46 and 44; 60 minutes, 62 and 40. Which delay do you choose?",
+      "options": [
+        "0 minutes: it has the fewest idle accelerator-hours of all",
+        "10 minutes: it is the usual default",
+        "20 minutes: beyond it, waiting hardly falls",
+        "60 minutes: it has the least waiting"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "From 20 to 60 minutes, waiting falls by 4 device-minutes and idle hours rise by 16. The knee is at 20.",
+      "misconceptions": [
+        "Optimises one number and accepts three times the waiting",
+        "Chooses by habit and leaves a cheap improvement unused",
+        "",
+        "Pays 16 idle hours to save 4 device-minutes"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "the-scale-down-delay-has-a-knee",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-routing-01",
+      "type": "numeric",
+      "prompt": "In one hour (3,600 seconds) 4,500 requests arrive at a service. For 3,870 of them the first token comes within the objective. What is the goodput in requests a second?",
+      "answer": 1.075,
+      "tolerance": 0.005,
+      "unit": "requests/s",
+      "explanation": "3,870 / 3,600 = 1.075. The 630 late requests count as nothing.",
+      "lo": [
+        "LO4"
+      ],
+      "day": "day4",
+      "session": 1,
+      "slide": "goodput-counts-what-arrived-in-time",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-routing-02",
+      "type": "single",
+      "prompt": "Round robin sends 900 requests to each of five identical replicas in an hour. Replica 4 has 210 late requests and replica 1 has 60. What is the most likely cause?",
+      "options": [
+        "Equal counts of requests were unequal work",
+        "Replica 4 runs on a slower device",
+        "Round robin sent more of the hour's requests to replica 4",
+        "The prefix cache of replica 4 was full"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A replica that draws long requests queues while its neighbour has free slots. Round robin counts requests, and the unit of work is the token.",
+      "misconceptions": [
+        "",
+        "Looks for a hardware cause although the replicas are identical",
+        "Doubts the counts, which are equal by construction",
+        "Blames the cache: a full cache costs a prefill, not hundreds of late requests"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day4",
+      "session": 1,
+      "slide": "equal-counts-are-unequal-work",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-routing-03",
+      "type": "single",
+      "prompt": "A sweep of the prefix-affinity weight gives: weight 0.1, 95% of requests within the objective and 90% prefix hits; weight 2.0, 91% within the objective and 99% hits. A colleague wants 2.0 for the cache hits. What do you reply?",
+      "options": [
+        "Use 2.0: more hits mean less work for each request",
+        "Use 2.0 and add a replica to recover the 4%",
+        "Remove affinity: hits do not change goodput",
+        "Keep 0.1: more requests are served in time"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The measure is requests served in time. A heavy weight follows the cache into a queue.",
+      "misconceptions": [
+        "Optimises the cache and loses sight of the objective",
+        "Buys hardware to pay for a routing choice",
+        "Throws away a cheap gain in the typical wait",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day4",
+      "session": 1,
+      "slide": "affinity-is-a-weight-not-a-rule",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-shed-01",
+      "type": "single",
+      "prompt": "During overload a gateway gives interactive requests priority over batch requests. Interactive requests improve and most are still late. Why?",
+      "options": [
+        "Batch requests ignore the priority setting",
+        "Priority orders the queue; the slots stay occupied",
+        "The picker sends interactive requests to the replica that is fullest"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A request at the head of the queue still waits for a slot. Only admitting less work frees slots sooner.",
+      "misconceptions": [
+        "Assumes the mechanism failed: the queue is ordered as asked",
+        "",
+        "Blames routing when every replica is full"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day4",
+      "session": 2,
+      "slide": "priority-orders-the-queue-and-frees-no-slot",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-shed-02",
+      "type": "single",
+      "prompt": "A sweep of the shedding threshold for batch requests (waiting requests per replica) gives goodput of 1.20 requests a second at 0, 0.75 at 2 and 0.49 at 8. Which threshold do you choose, and what does a refused client receive?",
+      "options": [
+        "8: it refuses the fewest batch requests; the client receives nothing",
+        "2: a compromise between the tenants; the client receives a late answer",
+        "0: it has the highest goodput; the client is told when to retry"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Refusing a request costs one request; admitting it to a long queue costs several. A refusal should say when to come back.",
+      "misconceptions": [
+        "Counts refusals and not served requests: admitted requests arrive late and delay others",
+        "Splits the difference although goodput falls for both kinds",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day4",
+      "session": 2,
+      "slide": "refusing-early-serves-more",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-shed-03",
+      "type": "numeric",
+      "prompt": "Three tenants have 0.9, 0.9 and 0.3 of their requests served within the objective. What is Jain's index of these shares, to two decimals?",
+      "answer": 0.86,
+      "tolerance": 0.01,
+      "unit": "",
+      "explanation": "(0.9 + 0.9 + 0.3)² / (3 × (0.81 + 0.81 + 0.09)) = 4.41 / 5.13 = 0.86.",
+      "lo": [
+        "LO4"
+      ],
+      "day": "day4",
+      "session": 2,
+      "slide": "fairness-between-tenants-is-a-number",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-capacity-01",
+      "type": "numeric",
+      "prompt": "A model has 12 billion parameters stored at 2 bytes each. How much memory do its weights take, in GiB (1 GiB = 2^30 bytes)? Give one decimal.",
+      "answer": 22.4,
+      "tolerance": 0.3,
+      "unit": "GiB",
+      "explanation": "12 × 10⁹ × 2 = 24 × 10⁹ bytes; divided by 2^30 that is 22.4 GiB.",
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 3,
+      "slide": "weights-once-cache-per-sequence",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-capacity-02",
+      "type": "numeric",
+      "prompt": "A model has 24 layers, 8 key-value heads of dimension 128, and stores each value in 2 bytes. How many bytes of key-value cache does one token take?",
+      "answer": 98304,
+      "tolerance": 0,
+      "unit": "bytes",
+      "explanation": "2 × 24 × 8 × 128 × 2 = 98,304 bytes: one key and one value vector per key-value head in every layer.",
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 3,
+      "slide": "weights-once-cache-per-sequence",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-capacity-03",
+      "type": "numeric",
+      "prompt": "A service expects a peak of 2.4 requests a second. A request stays 25 seconds. A replica serves 10 sequences within the objective, and the plan fills replicas to 80% at the peak. How many replicas does the peak need?",
+      "answer": 8,
+      "tolerance": 0,
+      "unit": "replicas",
+      "explanation": "In flight: 2.4 × 25 = 60. Per replica: 10 × 0.8 = 8. 60 / 8 = 7.5, rounded up to 8.",
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 3,
+      "slide": "replicas-follow-from-requests-in-flight",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-cost-01",
+      "type": "numeric",
+      "prompt": "A server with 4 accelerators costs 480,000 SAR and is amortised over 48 months. Maintenance is 10% of the purchase price a year. With no other cost, what is the fixed cost per accelerator and month, in SAR?",
+      "answer": 3500,
+      "tolerance": 5,
+      "unit": "SAR",
+      "explanation": "Amortisation 480,000 / 48 = 10,000 a month; maintenance 48,000 / 12 = 4,000 a month; 14,000 / 4 = 3,500 SAR.",
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 4,
+      "slide": "an-owned-accelerator-costs-the-same-idle-or-busy",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-cost-02",
+      "type": "numeric",
+      "prompt": "An owned accelerator costs 5,000 SAR a month whatever its use. Renting one on demand costs 12 SAR an hour, and a month has 730 hours. Above which utilisation, in percent, is owning cheaper?",
+      "answer": 57.1,
+      "tolerance": 0.5,
+      "unit": "%",
+      "explanation": "12 × 730 = 8,760 SAR for a full month. 5,000 / 8,760 = 0.571, that is 57.1%.",
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 4,
+      "slide": "utilisation-decides-between-owning-and-renting",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-hosting-01",
+      "type": "single",
+      "prompt": "An authority's register permits data classified Secret in its own data centre only. A team plans a service on Secret data at 15% utilisation and proposes the provider inside the Kingdom on demand, the cheapest option it found. What do you decide?",
+      "options": [
+        "The provider inside the Kingdom on demand: it is cheapest at 15%",
+        "The authority's own data centre: no other zone is permitted",
+        "A global cloud region, with the data encrypted in transit",
+        "The provider inside the Kingdom with a monthly commitment"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Classification removes options before price compares them. For this data only one zone is left.",
+      "misconceptions": [
+        "Applies the rule for Restricted data to Secret data, and lets price decide",
+        "",
+        "Assumes encryption changes where the data is processed",
+        "Changes the price model and keeps the forbidden zone"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 4,
+      "slide": "classification-removes-options-before-price-does",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-hosting-02",
+      "type": "single",
+      "prompt": "In a conformance audit file a requirement is marked \"Implemented\" and its evidence says \"see the design document\". In the review, the test for that requirement fails. How should the line read after the review?",
+      "options": [
+        "Implemented, since the design is correct",
+        "Implemented, with a note that says the test is unreliable on this cluster",
+        "Not Implemented, with the failing output as evidence"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The audit records what the cluster shows. An honest status with its evidence is worth more than a claim that a test contradicts.",
+      "misconceptions": [
+        "Takes a design for a behaviour: the test shows the cluster does not do it",
+        "Explains away the evidence in place of recording it",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 4,
+      "slide": "classification-removes-options-before-price-does",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    }
+  ]
+}

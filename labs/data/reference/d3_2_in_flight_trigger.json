@@ -1,0 +1,1 @@
+"  - type: prometheus\n    metadata:\n      serverAddress: http://prometheus.monitoring:9090\n      query: sum(engine_requests_waiting{namespace=\"khitab\"}) + sum(engine_requests_running{namespace=\"khitab\"})\n      threshold: \"9\"\n"

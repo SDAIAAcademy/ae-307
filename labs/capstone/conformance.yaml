@@ -1,0 +1,79 @@
+# Conformance audit of the Mihwar capstone cluster.
+#
+# The ten requirements below are the ones of the Kubernetes AI Conformance checklist for
+# v1.37 that a simulated cluster can demonstrate; ids and levels are the checklist's. Fill
+# status (Implemented, Partially Implemented, Not Implemented), evidence (paths of committed
+# files, such as results/gang_scheduling.txt) and notes for each. The last entry is the
+# course's own requirement and is not part of the public checklist.
+#
+# Source: https://github.com/cncf/k8s-ai-conformance (docs/AIConformance-1.37.yaml)
+
+metadata:
+  kubernetesVersion: v1.37
+  platformName: "Mihwar (emulated lab cluster)"
+  repoUrl: ""            # your public repository
+  pair: []               # the two names
+
+spec:
+  accelerators:
+    - id: gpu_sharing
+      level: SHOULD
+      status: ""
+      evidence: []
+      notes: ""
+  networking:
+    - id: ai_inference
+      level: MUST
+      status: ""
+      evidence: []
+      notes: ""
+    - id: advanced_inference_ingress
+      level: SHOULD
+      status: ""
+      evidence: []
+      notes: ""
+  schedulingOrchestration:
+    - id: gang_scheduling
+      level: MUST
+      status: ""
+      evidence: []
+      notes: ""
+    - id: cluster_autoscaling
+      level: MUST
+      status: ""
+      evidence: []
+      notes: ""
+    - id: pod_autoscaling
+      level: MUST
+      status: ""
+      evidence: []
+      notes: ""
+  observability:
+    - id: accelerator_metrics
+      level: MUST
+      status: ""
+      evidence: []
+      notes: ""
+    - id: ai_service_metrics
+      level: MUST
+      status: ""
+      evidence: []
+      notes: ""
+  security:
+    - id: secure_accelerator_access
+      level: MUST
+      status: ""
+      evidence: []
+      notes: ""
+  operator:
+    - id: robust_controller
+      level: MUST
+      status: ""
+      evidence: []
+      notes: ""
+  course:
+    - id: restricted_placement
+      level: COURSE
+      status: ""
+      evidence: []
+      notes: ""      # name the classification level, the permitted zones and the transfer rule you applied

@@ -1,0 +1,30 @@
+{
+ "_note": "Synthetic price sheets in Saudi riyals (SAR) for teaching. Not a quotation and not a market price.",
+ "hours_per_month": 730,
+ "cloud": {
+  "zone": "global-cloud",
+  "label": "A global cloud region outside the Kingdom",
+  "on_demand_per_accelerator_hour": 9.8,
+  "reserved_one_year_per_accelerator_hour": 6.4
+ },
+ "sovereign": {
+  "zone": "sovereign-cloud",
+  "label": "A licensed provider inside the Kingdom",
+  "committed_per_accelerator_month": 7900.0,
+  "on_demand_per_accelerator_hour": 14.5
+ },
+ "on_premises": {
+  "zone": "authority-dc",
+  "label": "The authority's own data centre",
+  "server_capex": 520000.0,
+  "accelerators_per_server": 4,
+  "amortisation_months": 48,
+  "maintenance_share_of_capex_per_year": 0.12,
+  "server_power_kw_full": 2.6,
+  "server_power_kw_idle": 0.9,
+  "pue": 1.4,
+  "electricity_per_kwh": 0.3,
+  "staff_fte_per_server": 0.125,
+  "staff_cost_per_fte_month": 28000.0
+ }
+}

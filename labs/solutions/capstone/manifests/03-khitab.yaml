@@ -1,0 +1,58 @@
+# Khitab: weights pinned by digest (lab 3.1), replicas in the authority's data centre (lab 2.4),
+# an inference pool for the gateway (lab 4.1) and autoscaling on requests in flight (lab 3.2).
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: khitab
+  namespace: khitab
+spec:
+  predictor:
+    minReplicas: 2
+    nodeSelector:
+      mihwar.example/hosting-zone: authority-dc
+    resourceClaims:
+    - name: accelerator
+      resourceClaimTemplateName: large-accelerator
+    model:
+      modelFormat:
+        name: huggingface
+      storageUri: oci://registry.mihwar.example/models/khitab-s@sha256:6fd609770def72bc99d9ae64e97d09abd6d21c313f23750f012833a57d8688cb
+      resources:
+        requests:
+          cpu: "4"
+          memory: 24Gi
+        claims:
+        - name: accelerator
+---
+apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: khitab
+  namespace: khitab
+spec:
+  selector:
+    matchLabels:
+      app: khitab-predictor
+  targetPorts:
+  - number: 8000
+  endpointPickerRef:
+    name: khitab-epp
+    port:
+      number: 9002
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: khitab
+  namespace: khitab
+spec:
+  scaleTargetRef:
+    name: khitab-predictor
+  minReplicaCount: 2
+  maxReplicaCount: 8
+  triggers:
+  - type: prometheus
+    metadata:
+      serverAddress: http://prometheus.monitoring:9090
+      query: sum(engine_requests_waiting{namespace="khitab"}) + sum(engine_requests_running{namespace="khitab"})
+      threshold: "9"

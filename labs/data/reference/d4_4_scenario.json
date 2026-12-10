@@ -1,0 +1,5 @@
+{
+ "option": "sovereign provider, on demand",
+ "utilisation_assumed": 0.23,
+ "reason": "At 23% utilisation renting by the hour inside the Kingdom costs about half of owning; revisit when utilisation passes the break-even of 47%."
+}

@@ -1,0 +1,7 @@
+check: cluster_autoscaling (MUST)
+run: 2026-11-15T15:01:55Z
+result: pass
+
+FLEET                               ACCELERATOR_HOURS_PAID   IDLE_ACCELERATOR_HOURS   PENDING_DEVICE_MINUTES   NODES_OF_THE_WRONG_TYPE   SCALE_UPS
+fixed, sized for the peak           432.0                    288.3                    0                        0                         0
+autoscaled with policies.expander   190.0                    47.0                     42                       0                         4
