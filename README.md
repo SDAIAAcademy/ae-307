@@ -1,7 +1,7 @@
 <!-- academy:title -->
 # Container Orchestration and Cloud Infrastructure for AI Workloads
 
-تنسيق الحاويات والبنية السحابية لأحمال عمل الذكاء الاصطناعي
+تنسيق الحاويات والبنية السحابية لأحمال الذكاء الاصطناعي
 
 AI Engineering Track · SDAIA Academy · AE-307 · Level 300
 

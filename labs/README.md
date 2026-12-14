@@ -1,7 +1,7 @@
 # Container Orchestration and Cloud Infrastructure for AI Workloads: labs
 
 Hands-on notebooks for the SDAIA Academy course **AE-307 Container Orchestration and Cloud Infrastructure for AI Workloads
-(تنسيق الحاويات والبنية السحابية لأحمال عمل الذكاء الاصطناعي)**. Every lab works on the shared AI platform
+(تنسيق الحاويات والبنية السحابية لأحمال الذكاء الاصطناعي)**. Every lab works on the shared AI platform
 of a fictional **regional public health authority (هيئة صحية إقليمية عامة)**, the case organisation: eight accelerators,
 a letter-drafting assistant (the letter assistant), an imaging training team and a nightly indexing job.
 
