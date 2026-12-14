@@ -1,0 +1,11 @@
+# Changes
+
+## 2027.2.0 (2026-12-14)
+
+- Replaced: day 4, session 2 "Priority and load shedding" is now "Priority and preemption between tenants". Shedding requests at the service is taught in AE-403; this course keeps the cluster's side: priority classes, preemption, the victims' grace period and a quota that limits the top class. Removed slides: `routing-cannot-create-capacity`, `priority-orders-the-queue-and-frees-no-slot`, `refusing-early-serves-more`, `fairness-between-tenants-is-a-number`, `check-priority-and-shedding`. Added slides: `every-device-is-held-when-the-clinics-open`, `a-priority-class-is-a-number-and-a-policy`, `ordering-the-queue-frees-no-device`, `preemption-evicted-the-job-with-a-deadline`, `a-class-for-work-with-a-deadline`, `the-grace-period-decides-what-eviction-costs`, `who-may-use-the-top-class`, `check-priority-and-preemption`.
+- Lab 4.2 replaced: `D4_2_priority_preemption.ipynb` (with its solution) replays a morning on five held devices with no classes, two and three priority classes, sweeps the grace period and writes a quota scoped by priority class. `D4_2_give_interactive_traffic.ipynb` and its references are removed.
+- Renamed: day 4, session 1 "Load-aware inference gateways"; day 4, session 3 "Accelerator capacity per device" (lab 4.3 "Memory, sequences per device and devices for the forecast"). Jain's index moves to the goodput slide of session 1.
+- Outcomes: LO2 adds priority classes with preemption and a morning of serving demand; LO4 measures the share of each tenant served within the objective in place of "fairness between tenants".
+- Questions: `q-shed-01` and `q-shed-02` removed; `q-shed-03` moves to session 1. Added 21 practice items (`q-devices-04`, `q-claims-04`, `q-sharing-04`, `q-metrics-04`, `q-metrics-05`, `q-queues-04`, `q-borrow-04`, `q-gang-04`, `q-placement-04`, `q-serving-04`, `q-autoscale-04`, `q-coldstart-04`, `q-nodes-04`, `q-routing-04`, `q-priority-01` to `q-priority-03`, `q-capacity-04`, `q-capacity-05`, `q-hosting-03`, `q-cost-03`). `q-devices-02` and `q-sharing-02` get a fourth option.
+- Data and scripts: `labs/mihwar/priority.py` (priority and preemption model, PriorityClass checks, quota scope check); `labs/prepare_data.py` writes `labs/data/morning_devices.json`.
+- Sources: Kubernetes, Pod Priority and Preemption; Kubernetes, Resource Quotas.
