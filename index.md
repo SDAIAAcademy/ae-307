@@ -9,7 +9,7 @@ source: "https://sdaiaacademy.github.io/ae-307/index.html"
 
 # Container Orchestration and Cloud Infrastructure for AI Workloads
 
-تنسيق الحاويات والبنية السحابية لأحمال عمل الذكاء الاصطناعي
+تنسيق الحاويات والبنية السحابية لأحمال الذكاء الاصطناعي
 
 AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 300
 
@@ -224,4 +224,4 @@ In pairs, harden a provided cluster for a training and an inference tenant; subm
 
 SDAIA Academy · AI Engineering Track · Container Orchestration and Cloud Infrastructure for AI Workloads
 
-Course version 2027.1.0 · engine 1.0.2 · built 2026-12-14 · commit b82331f
+Course version 2027.1.0 · engine 1.0.2 · built 2026-12-14 · commit 5b67781

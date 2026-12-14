@@ -1,7 +1,7 @@
 # Container Orchestration and Cloud Infrastructure for AI Workloads: labs
 
 Hands-on notebooks for the SDAIA Academy course **AE-307 Container Orchestration and Cloud Infrastructure for AI Workloads
-(تنسيق الحاويات والبنية السحابية لأحمال عمل الذكاء الاصطناعي)**. Every lab works on **Mihwar (محور)**, the shared AI
+(تنسيق الحاويات والبنية السحابية لأحمال الذكاء الاصطناعي)**. Every lab works on **Mihwar (محور)**, the shared AI
 platform of the fictional **Rawasi Regional Health Authority (هيئة رواسي الصحية الإقليمية)**: eight accelerators, a
 letter-drafting assistant called Khitab, an imaging training team and a nightly indexing job.
 
