@@ -1,0 +1,1 @@
+"\napiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: serving\nvalue: 100000\nglobalDefault: false\ndescription: \"Replicas of interactive services. May evict batch pods.\"\n---\napiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: batch\nvalue: 1000\nglobalDefault: false\ndescription: \"Batch and training jobs.\"\n"

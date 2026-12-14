@@ -51,10 +51,11 @@ matter and a run is reproducible. You may read `audit.py`; you do not need to ch
    with a note that says why: an honest "Not Implemented" scores above an unsupported "Implemented".
 2. **Scheduling and quotas.** A queue for the imaging team that admits distributed jobs all or nothing, and a short
    replay report: wait per team under your quotas for the recorded week (`M.queues.replay`), with the policy on
-   borrowing and reclaim you chose and what it cost.
+   borrowing and reclaim you chose and what it cost, and the priority classes, grace period and scoped quota of lab 4.2
+   with the evictions and work lost they produce on the recorded morning (`M.priority.simulate`).
 3. **Autoscaling and routing measurements.** Your `ScaledObject` replayed against the recorded morning (minutes over
    objective and replica-hours, before and after), and your picker against round robin on the mixed hour (goodput,
-   latency, fairness between tenants). The audit produces both tables; your README interprets them.
+   latency, share of each tenant within the objective with Jain's index). The audit produces both tables; your README interprets them.
 4. **Capacity and cost plan.** `PLAN.md`: memory, concurrency and replicas now and in twelve months; the hosting option
    you chose in lab 4.4 with its utilisation assumption; monthly cost, energy per thousand tokens, and the
    classification and transfer rules you applied to reach the choice.

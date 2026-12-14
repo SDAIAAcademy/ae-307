@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Lab 4.1 · Round robin against an aware picker
 #
-# Day 4 · Session 1 (Inference-aware gateways) · 25 min.
+# Day 4 · Session 1 (Load-aware inference gateways) · 25 min.
 #
 # One recorded hour of mixed traffic: clinicians drafting letters (interactive) and the records
 # office re-summarising files in bulk (batch), 5,066 requests against six replicas of Khitab.
@@ -218,5 +218,5 @@ assert rec["picker"] == "queue- and prefix-aware" and M.close(rec["goodput_gain"
 #
 # ## Carry forward
 #
-# The goodput table and the recommendation go into the capstone under "routing". Lab 4.2 keeps
-# the aware picker and takes one replica away.
+# The goodput table and the recommendation go into the capstone under "routing". Lab 4.2 leaves the
+# gateway: when a replica has no device at all, the cluster decides who gets one.

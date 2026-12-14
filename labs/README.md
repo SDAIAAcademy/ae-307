@@ -42,9 +42,9 @@ Run `00_setup_check.ipynb` once before Day 1.
 | Day 3 | Session 2 · Why processor load is the wrong signal | [`D3_2_autoscale_processor_load.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_2_autoscale_processor_load.ipynb) |
 | Day 3 | Session 3 · Scale to zero and cold start | [`D3_3_measure_cold_start.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb) |
 | Day 3 | Session 4 · Node scaling by accelerator type | [`D3_4_simulate_node_scale.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_4_simulate_node_scale.ipynb) |
-| Day 4 | Session 1 · Inference-aware gateways | [`D4_1_replay_trace_through.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb) |
-| Day 4 | Session 2 · Priority and load shedding | [`D4_2_give_interactive_traffic.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_give_interactive_traffic.ipynb) |
-| Day 4 | Session 3 · Capacity from first principles | [`D4_3_compute_memory_concurrency.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb) |
+| Day 4 | Session 1 · Load-aware inference gateways | [`D4_1_replay_trace_through.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb) |
+| Day 4 | Session 2 · Priority and preemption between tenants | [`D4_2_priority_preemption.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb) |
+| Day 4 | Session 3 · Accelerator capacity per device | [`D4_3_compute_memory_concurrency.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb) |
 | Day 4 | Session 4 · Cloud, on-premises or sovereign | [`D4_4_fill_cost_model.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb) |
 
 The capstone kit is in [`capstone/`](capstone/README.md).
@@ -66,8 +66,8 @@ The capstone kit is in [`capstone/`](capstone/README.md).
 
 `mihwar.Cluster` is a model written for this course. It stores objects, validates the fields the labs use, schedules
 pods, allocates devices to claims, evaluates a subset of CEL for selectors and admission policies, admits jobs through
-queues, and emulates one serving operator. `mihwar.serving`, `mihwar.queues` and `mihwar.nodes` are deterministic
-simulators for traffic, the job week and node groups. The numbers they produce are properties of synthetic data and
+queues, and emulates one serving operator. `mihwar.serving`, `mihwar.queues`, `mihwar.nodes` and `mihwar.priority` are
+deterministic simulators for traffic, the job week, node groups and pod priority with preemption. The numbers they produce are properties of synthetic data and
 synthetic profiles: they show the shape of a trade-off and are not measurements of any product.
 
 [`cluster/README.md`](cluster/README.md) describes the route to a real local cluster with simulated accelerators, for
@@ -77,7 +77,7 @@ trainers. That route was not run when the course was built.
 
 Everything under `data/` is synthetic and is written by `prepare_data.py` (seed 307) and `_tools/make_states.py`:
 a day of 33,646 letter requests, a mixed hour of 5,066, a week of 420 jobs, 96 metric scrapes, a classification
-register, node groups and a day of device demand, a model card with a traffic forecast, and price sheets in Saudi
+register, node groups and a day of device demand, a morning on five held devices, a model card with a traffic forecast, and price sheets in Saudi
 riyals that are not quotations. No real person, organisation, price or measurement appears in it.
 
 ## For authors

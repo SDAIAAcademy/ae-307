@@ -3,14 +3,14 @@
   "engine": "1",
   "id": "ae-307",
   "code": "AE-307",
-  "version": "2027.1.0",
+  "version": "2027.2.0",
   "lang": "en",
   "title": {
     "en": "Container Orchestration and Cloud Infrastructure for AI Workloads",
     "ar": "تنسيق الحاويات والبنية السحابية لأحمال عمل الذكاء الاصطناعي"
   },
   "tagline": "Run a shared accelerator cluster for training, inference and batch tenants: allocate, queue, scale, route, place and cost it, with evidence",
-  "description": "Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests through an inference-aware gateway, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.",
+  "description": "Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests by replica load through an inference-aware gateway, decide with priority classes which tenant may evict which, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.",
   "track": "ai-engineering",
   "level": 300,
   "badge": {
@@ -37,9 +37,9 @@
     },
     {
       "id": "LO2",
-      "text": "Configure queues, quotas, borrowing and all-or-nothing admission for three teams, given a recorded week of training and batch job submissions",
+      "text": "Configure queues, quotas, borrowing, all-or-nothing admission and priority classes with preemption for three tenants, given a recorded week of job submissions and a morning of serving demand",
       "level": "Applied",
-      "evidence": "a replay report with wait time per team and no distributed job left partly placed"
+      "evidence": "a replay report with wait time per team, work lost to eviction and no distributed job left partly placed"
     },
     {
       "id": "LO3",
@@ -49,7 +49,7 @@
     },
     {
       "id": "LO4",
-      "text": "Evaluate an inference-aware gateway against round-robin routing for goodput, latency and fairness between tenants, given a mixed interactive and batch trace replayed against several replicas",
+      "text": "Evaluate an inference-aware gateway against round-robin routing for goodput, latency and the share of each tenant served within the objective, given a mixed interactive and batch trace replayed against several replicas",
       "level": "Performance",
       "evidence": "a measured goodput table and a routing recommendation"
     },
@@ -619,7 +619,7 @@
       "deck": "slides/day4.html",
       "sessions": [
         {
-          "title": "Inference-aware gateways",
+          "title": "Load-aware inference gateways",
           "outcomes": [
             "Explain what an endpoint picker reads that a load balancer does not",
             "Write a picker that scores queue depth and prefix-cache state",
@@ -658,63 +658,63 @@
             ],
             "stretch": "A picker that follows the prefix and ignores the queue"
           },
-          "summary": "A gateway that knows each replica's queue and cached prefixes sends a request where it will start soonest"
+          "summary": "A gateway that reads each replica's queue and cached prefixes sends a request where it starts soonest"
         },
         {
-          "title": "Priority and load shedding",
+          "title": "Priority and preemption between tenants",
           "outcomes": [
-            "Give interactive requests priority over batch at the gateway",
-            "Shed load at a threshold chosen from a goodput sweep",
-            "Measure fairness between tenants before and after"
+            "Write priority classes that rank serving, deadline batch and training work",
+            "Replay a morning peak and read who was evicted and what work was lost",
+            "Choose a grace period from the work lost and the serving replicas kept waiting"
           ],
           "lo": [
-            "LO4"
+            "LO2"
           ],
           "lab": {
             "id": "4.2",
-            "title": "Priority and shedding at the gateway",
+            "title": "Priority classes and a morning of preemption",
             "minutes": 25,
-            "summary": "Replay an overloaded hour, give interactive traffic priority over batch, shed batch at a queue threshold chosen by a sweep, and measure goodput per kind and fairness between tenants.",
-            "href": "D4_2_give_interactive_traffic.ipynb",
+            "summary": "Replay the morning ramp on five held devices with no classes, with two and with three priority classes, sweep the victims' grace period, and limit the top class to Khitab's namespace with a scoped quota.",
+            "href": "D4_2_priority_preemption.ipynb",
             "steps": [
               {
-                "text": "Replay the overloaded hour and read goodput per kind",
+                "text": "Replay the morning with no priority classes",
                 "minutes": 4
               },
               {
-                "text": "Give interactive requests priority in the queues",
+                "text": "Write two priority classes and replay with preemption",
+                "minutes": 6
+              },
+              {
+                "text": "Add a class for the job with a deadline",
                 "minutes": 5
               },
               {
-                "text": "Shed batch requests above a queue threshold",
+                "text": "Sweep the grace period and choose it",
                 "minutes": 6
               },
               {
-                "text": "Sweep the threshold and choose it by goodput",
-                "minutes": 6
-              },
-              {
-                "text": "Measure fairness between the tenants",
+                "text": "Limit the top class to Khitab's namespace",
                 "minutes": 4
               }
             ],
-            "stretch": "A retry-after answer for the batch client"
+            "stretch": "One replica more than the pool holds"
           },
-          "summary": "When demand exceeds capacity the platform chooses who waits and who is refused; goodput and fairness measure the choice"
+          "summary": "When serving needs a device that batch work holds, priority classes decide who is evicted and the grace period what it costs"
         },
         {
-          "title": "Capacity from first principles",
+          "title": "Accelerator capacity per device",
           "outcomes": [
             "Compute memory for weights and for the key-value cache of one sequence",
-            "Derive concurrency per accelerator from memory and from the engine's limit",
-            "Compute replicas for a target request rate with headroom"
+            "Derive sequences per accelerator from memory and from the engine's limit",
+            "Compute the devices a forecast peak needs, one replica per device, with headroom"
           ],
           "lo": [
             "LO5"
           ],
           "lab": {
             "id": "4.3",
-            "title": "Memory, concurrency and replicas",
+            "title": "Memory, sequences per device and devices for the forecast",
             "minutes": 25,
             "summary": "Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas Khitab needs now and in twelve months, within 10% of the reference figures.",
             "href": "D4_3_compute_memory_concurrency.ipynb",
@@ -742,7 +742,7 @@
             ],
             "stretch": "The same arithmetic at twice the context length"
           },
-          "summary": "Weights, the key-value cache per sequence, sequences per accelerator and replicas for a rate: arithmetic before any quote"
+          "summary": "Weights and the cache per sequence fill a device; the engine's limit and a forecast give the devices to buy"
         },
         {
           "title": "Cloud, on-premises or sovereign",
@@ -788,7 +788,7 @@
           "summary": "Owned, rented and sovereign capacity cost differently with utilisation; classification removes options before price does"
         }
       ],
-      "subtitle": "Inference-aware routing, shedding, capacity arithmetic and three hosting options"
+      "subtitle": "Load-aware routing, priority and preemption, accelerator capacity and three hosting options"
     },
     {
       "id": "capstone",
@@ -960,6 +960,14 @@
         {
           "title": "Kubernetes: Gang scheduling",
           "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/"
+        },
+        {
+          "title": "Kubernetes: Pod Priority and Preemption",
+          "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/"
+        },
+        {
+          "title": "Kubernetes: Resource Quotas (PriorityClass scope; limiting priority class consumption)",
+          "url": "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
         }
       ]
     },

@@ -1,5 +1,6 @@
 """Helpers of the AE-307 labs: the Mihwar lab cluster (an emulator), the job replay, the serving
-and gateway simulators, and the small functions every notebook uses.
+and gateway simulators, the priority and preemption model of lab 4.2, and the small functions
+every notebook uses.
 
     import mihwar as M
     K = M.Cluster.load("1.2")        # a supplied state
@@ -18,7 +19,7 @@ import sys
 from pathlib import Path
 
 from .cel import CelError, Quantity, evaluate as cel, parse_quantity
-from . import nodes, queues, serving
+from . import nodes, priority, queues, serving
 from .cluster import DRIVER, PLUGIN_RESOURCE, ApplyError, Cluster, Forbidden, fmt_gi, table
 
 if "ipykernel" not in sys.modules:
@@ -38,7 +39,7 @@ STRICT = os.environ.get("MIHWAR_STRICT", "0") == "1"
 _WRITE_REF = os.environ.get("MIHWAR_WRITE_REF", "0") == "1"
 
 __all__ = [
-    "serving", "queues", "nodes", "Cluster", "ApplyError", "Forbidden", "CelError", "Quantity", "cel", "parse_quantity", "table", "fmt_gi",
+    "serving", "queues", "nodes", "priority", "Cluster", "ApplyError", "Forbidden", "CelError", "Quantity", "cel", "parse_quantity", "table", "fmt_gi",
     "DRIVER", "PLUGIN_RESOURCE", "DATA", "QUICK", "pick", "attempt", "reference", "load_json", "load_jsonl",
     "read_text", "parse_exposition", "STRICT", "expect_refused", "show", "pct", "close",
 ]

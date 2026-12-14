@@ -316,6 +316,32 @@ NODE_GROUPS = {
 }
 
 
+# ----------------------------------------------------------------------------- the morning of lab 4.2
+def morning_devices():
+    """The morning ramp on the five 48 GiB devices: Khitab's wanted replicas minute by minute,
+    the last job of the nightly run and two imaging training jobs. Designed, not sampled."""
+    wanted = []
+    for m in range(240):
+        wanted.append(1 if m < 10 else 2 if m < 20 else 3 if m < 35 else 4 if m < 50 else 5 if m < 180 else 4 if m < 195 else 3 if m < 210 else 2)
+    return {
+        "_note": "Synthetic morning on Mihwar's five 48 GiB devices, minute 0 when the first clinics open. Not a measurement.",
+        "devices": 5,
+        "minutes": 240,
+        "cold_start_s": 45,
+        "checkpoint_write_s": 75,
+        "khitab_start_replicas": 1,
+        "khitab_desired": wanted,
+        "jobs": [
+            {"name": "fihris-night-4", "tenant": "records", "devices": 2, "work_min": 100, "done_min": 72, "checkpoint_every_min": 30,
+             "started_min": -72, "submitted_min": -72, "running_at_start": True, "deadline_min": 45},
+            {"name": "imaging-train-17", "tenant": "imaging", "devices": 2, "work_min": 480, "done_min": 190, "checkpoint_every_min": 30,
+             "started_min": -190, "submitted_min": -190, "running_at_start": True},
+            {"name": "imaging-train-18", "tenant": "imaging", "devices": 2, "work_min": 90, "done_min": 0, "checkpoint_every_min": 30,
+             "submitted_min": -20},
+        ],
+    }
+
+
 def main():
     DATA.mkdir(exist_ok=True)
     (DATA / "reference").mkdir(exist_ok=True)
@@ -332,6 +358,7 @@ def main():
     dump("sizing_inputs.json", SIZING)
     dump("node_groups.json", NODE_GROUPS)
     dump_jsonl("node_demand_day.jsonl", node_demand())
+    dump("morning_devices.json", morning_devices())
     dump("reference/sizing.json", sizing_reference())
     dump("reference/cost.json", cost_reference())
     print("wrote", ", ".join(sorted(p.name for p in DATA.iterdir() if p.is_file())))

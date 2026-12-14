@@ -1,6 +1,6 @@
 [project]
 name = "ae-307-labs"
-version = "2027.1.0"
+version = "2027.2.0"
 description = "Labs of AE-307: the Mihwar lab cluster emulator, replays and notebooks"
 requires-python = ">=3.11"
 dependencies = [

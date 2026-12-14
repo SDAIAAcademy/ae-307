@@ -1,7 +1,7 @@
 # %% [markdown]
-# # Lab 4.3 · Memory, concurrency and replicas
+# # Lab 4.3 · Memory, sequences per device and devices for the forecast
 #
-# Day 4 · Session 3 (Capacity from first principles) · 25 min.
+# Day 4 · Session 3 (Accelerator capacity per device) · 25 min.
 #
 # Before any quotation, a platform engineer should be able to say how many accelerators a
 # service needs from four facts: the size of the model, the context length, the engine's

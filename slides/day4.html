@@ -78,7 +78,7 @@ spec:
   <div class="cols cols-3 gap-s">
     <div class="card c-navy"><h4>Throughput</h4><p class="small mb0">Requests completed per second. Rises with load until the queue is full of late answers.</p></div>
     <div class="card c-teal"><h4>Goodput</h4><p class="small mb0">Requests per second whose first token came within <b>2 seconds</b>. A late answer counts as nothing.</p></div>
-    <div class="card c-purple"><h4>Fairness</h4><p class="small mb0">How evenly that share is spread over tenants. Session 2 measures it.</p></div>
+    <div class="card c-purple"><h4>Fairness</h4><p class="small mb0">How evenly that share is spread over tenants. Jain's index: 1 when equal, 1/n when one takes all.</p></div>
   </div>
   <div class="callout tip mt"><b>Compare routing policies on the same trace, the same replicas, the same objective.</b> Anything else compares hardware.</div>
   <aside class="notes"><p>Under overload, throughput can look healthy while almost nobody is served in time: every slot is busy producing answers that arrive too late. Goodput is the number that matches what the owner of the objective promised. Both the gateway extension's documentation and the benchmarking literature use the term this way.</p></aside>
@@ -135,89 +135,163 @@ spec:
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" data-label="Overload" id="routing-cannot-create-capacity" data-lo="LO4">
-  <div class="kicker">The same hour with five replicas</div>
-  <h2>Routing cannot create capacity: one replica fewer, and three in four clinicians wait</h2>
+<section class="slide" data-label="Held devices" id="every-device-is-held-when-the-clinics-open" data-lo="LO2">
+  <div class="kicker">Mihwar's five 48 GiB devices, minute 0 of the morning</div>
+  <h2>Every device is held when the clinics open, and Khitab will want four more</h2>
   <div class="cols cols-2 mid">
-    <div class="stack">
-      <div class="stat center"><div class="big">23.4%</div><div class="lbl">of interactive requests within 2 seconds, with the best picker of session 1</div></div>
-      <div class="stat center"><div class="big">200 s</div><div class="lbl">95th percentile, time to first token</div></div>
-    </div>
+    <table class="t small">
+      <tr><th class="num">Devices</th><th>Held by</th><th>State</th></tr>
+      <tr><td class="num">1</td><td>Khitab, one replica</td><td>serving</td></tr>
+      <tr class="hl"><td class="num">2</td><td>nightly run, last job</td><td>28 min left, deadline minute 45</td></tr>
+      <tr><td class="num">2</td><td>imaging training</td><td>about 5 h left, checkpoint every 30 min</td></tr>
+      <tr><td class="num">0</td><td>imaging training, a second job</td><td>waiting, wants 2</td></tr>
+    </table>
     <ul class="bullets">
-      <li>Demand is a little above what five replicas can serve.</li>
-      <li>The excess does not disappear: it <b>queues</b>, and the queue delays everyone.</li>
-      <li>A clinician waits behind bulk summaries nobody reads before tomorrow.</li>
+      <li>The autoscaler wants <b>2</b> replicas at minute 10 and <b>5</b> from minute 50.</li>
+      <li>A replica needs one whole device and is ready <b>45 s</b> after it gets one.</li>
+      <li>A replica with no device serves nobody.</li>
     </ul>
   </div>
-  <div class="callout note mt"><b>When demand exceeds capacity, somebody waits or is refused.</b> If the platform does not choose who, order of arrival does.</div>
-  <aside class="notes"><p>Lab 4.2, step 1. Six replicas served 95% in time; five serve under a quarter. Overload is a cliff, not a slope, because a queue that grows faster than it drains delays every later request. The same sentence as Day 2: with no policy, order of arrival is the policy.</p></aside>
+  <div class="callout note mt"><b>The service decides which requests to refuse; the cluster decides which pod gets a device.</b> This session is the second.</div>
+  <aside class="notes"><p>Lab 4.2, the setting. Refusing requests at the service, against the service's own capacity, is admission and load shedding, taught in AE-403; here we work one level down, where the unit is a device and the decision is eviction. The nightly run needs 100 device-minutes per device and has done 72; the training job has done 190 of 480. Ask the room who should give up a device at minute 10, before showing anything else, and write the answers on the board.</p></aside>
 </section>
 
-<section class="slide" data-label="Priority" id="priority-orders-the-queue-and-frees-no-slot" data-lo="LO4">
-  <div class="kicker">Interactive requests leave the queue first</div>
-  <h2>Priority orders the queue; it does not free a slot</h2>
-  <table class="t">
-    <tr><th>Policy</th><th class="num">Goodput, req/s</th><th class="num">Interactive in time</th><th class="num">Interactive, 95th</th><th class="num">Batch in time</th></tr>
-    <tr><td>first come, first served</td><td class="num">0.230</td><td class="num">23.4%</td><td class="num">200 s</td><td class="num">4.1%</td></tr>
-    <tr class="hl"><td>interactive first</td><td class="num">0.410</td><td class="num">43.4%</td><td class="num">12 s</td><td class="num">4.1%</td></tr>
-  </table>
-  <div class="callout warn mt"><b>Better, and still failing.</b> A request that jumps the queue waits for a slot, and every slot is held for half a minute by a sequence already decoding.</div>
-  <aside class="notes"><p>Lab 4.2, step 2. The tail fell from 200 to 12 seconds, which shows that priority works as designed; the objective is 2. Nothing was refused, so the same amount of work is still admitted. Stopping a running batch sequence to free a slot is possible in some engines and wastes the tokens already generated; the cheaper tool is to admit less.</p></aside>
-</section>
-
-<section class="slide" data-label="Shedding" id="refusing-early-serves-more" data-lo="LO4">
-  <div class="kicker">Refuse batch requests when requests are waiting</div>
-  <h2>The earlier batch is refused, the more batch is served in time</h2>
-  <table class="t small">
-    <tr><th class="num">Shed batch above, waiting per replica</th><th class="num">Goodput, req/s</th><th class="num">Interactive in time</th><th class="num">Batch in time</th><th class="num">Batch refused</th></tr>
-    <tr class="hl"><td class="num">0</td><td class="num">1.229</td><td class="num">96.2%</td><td class="num">72.0%</td><td class="num">469</td></tr>
-    <tr><td class="num">1</td><td class="num">0.987</td><td class="num">76.9%</td><td class="num">58.4%</td><td class="num">326</td></tr>
-    <tr><td class="num">4</td><td class="num">0.558</td><td class="num">56.0%</td><td class="num">11.1%</td><td class="num">260</td></tr>
-    <tr><td class="num">16</td><td class="num">0.488</td><td class="num">52.2%</td><td class="num">4.1%</td><td class="num">198</td></tr>
-  </table>
-  <div class="callout tip mt"><b>Refusing a request costs one request. Admitting it to a long queue costs several.</b> 469 refused of 1,842, and the hour is served.</div>
-  <aside class="notes"><p>Lab 4.2, steps 3 and 4, with priority on. The sweep chooses the threshold by goodput: shed batch as soon as anything waits. A refused request should carry an answer the client can act on, a status that means "busy" and a time to retry; the stretch task brings the refused requests back half an hour later, in the quiet part of the hour. Who chooses the threshold: the owners of the two workloads, with this table in front of them.</p></aside>
-</section>
-
-<section class="slide" data-label="Fairness" id="fairness-between-tenants-is-a-number" data-lo="LO4">
-  <div class="kicker">Share of each tenant's requests served in time</div>
-  <h2>Priority alone made the hour less fair; shedding made it fairer</h2>
-  <table class="t">
-    <tr><th>Policy</th><th class="num">discharge</th><th class="num">outpatient</th><th class="num">records-batch</th><th class="num">Jain's index</th></tr>
-    <tr><td>first come, first served</td><td class="num">23.5%</td><td class="num">23.2%</td><td class="num">4.1%</td><td class="num">0.777</td></tr>
-    <tr><td>interactive first</td><td class="num">42.4%</td><td class="num">44.0%</td><td class="num">4.1%</td><td class="num">0.728</td></tr>
-    <tr class="hl"><td>interactive first, shed batch</td><td class="num">96.1%</td><td class="num">96.2%</td><td class="num">72.0%</td><td class="num">0.984</td></tr>
-  </table>
-  <div class="callout note mt"><b>Jain's index:</b> 1.0 when all shares are equal, 1/n when one tenant takes everything. Report it beside the refusals: the index does not show them.</div>
-  <aside class="notes"><p>Lab 4.2, step 5. Participants compute the index: the square of the sum of shares over n times the sum of squares. The honest limit of the number: the records office had 469 requests refused, and a share of "served in time" is silent about that. A fair report has three columns: served in time, served late, refused.</p></aside>
-</section>
-
-<section class="slide" id="check-priority-and-shedding" data-lo="LO4">
-  <div class="kicker">Checkpoint</div>
-  <h2>Interactive first, and still late</h2>
-  <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">A gateway gives interactive requests priority over batch. During overload, interactive time to first token falls from minutes to about 12 seconds and stays there; the objective is 2. All replicas are full. What do you add?</p>
-    <div class="opts">
-      <div class="opt" data-why="Reorders a queue that is already ordered: the wait is for a slot, not for a place in line">A second, higher priority class for urgent interactive requests</div>
-      <div class="opt" data-why="Improves which replica is chosen when every replica is full: there is no better replica to find">A heavier prefix-affinity weight in the picker</div>
-      <div class="opt" data-ok>Shedding of batch requests at a queue threshold chosen from a goodput sweep</div>
-      <div class="opt" data-why="Lets the queue grow longer before anything is refused: more late answers, not fewer">A longer request timeout at the gateway</div>
-    </div>
-    <div class="callout tip why"><b>Why.</b> Slots are held by sequences already admitted. Only admitting less work shortens the wait for a slot.</div>
+<section class="slide" data-label="The class" id="a-priority-class-is-a-number-and-a-policy" data-lo="LO2">
+  <div class="kicker">scheduling.k8s.io/v1</div>
+  <h2>A priority class is a number and a policy, and pods name it</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="priority-classes.yaml"><code class="language-yaml">apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: serving
+value: 100000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+---
+# in the pod template of each Khitab replica
+spec:
+  priorityClassName: serving</code></pre>
+    <ul class="bullets">
+      <li><b>value</b>: pending pods are tried highest first. At most one billion; higher values belong to the system's own classes.</li>
+      <li><b>preemptionPolicy</b>: <code>PreemptLowerPriority</code> may evict pods of a lower value; <code>Never</code> only moves ahead in the queue.</li>
+      <li>A pod that names no class gets the <b>global default</b>, or 0 when there is none.</li>
+    </ul>
   </div>
-  <aside class="notes"><p>Answer: the third option. Someone will say "add replicas", which is right and was not offered: the autoscaler of Day 3 is doing that in parallel, and it needs minutes. Shedding is what protects users during those minutes.</p></aside>
+  <aside class="notes"><p>From the Kubernetes documentation, Pod Priority and Preemption. The two built-in classes, system-cluster-critical and system-node-critical, sit above two billion so that no user class can evict the cluster's own components; names starting with "system-" are reserved. Only one class may be the global default, and changing it does not change pods that already exist. The priority of Kueue workloads on Day 2 ordered jobs inside queues; this class acts on pods at the scheduler, and serving replicas are pods that no queue admits.</p></aside>
+</section>
+
+<section class="slide" data-label="Order is not enough" id="ordering-the-queue-frees-no-device" data-lo="LO2">
+  <div class="kicker">The same morning, replayed three ways</div>
+  <h2>Ordering the queue frees no device: Khitab needs the right to evict</h2>
+  <table class="t">
+    <tr><th>Policy</th><th class="num">Khitab replica-minutes short</th><th class="num">Evictions</th><th class="num">Batch work lost, device-min</th></tr>
+    <tr><td>no classes</td><td class="num">497</td><td class="num">0</td><td class="num">0</td></tr>
+    <tr><td>serving first, <code>Never</code> evicts</td><td class="num">317</td><td class="num">0</td><td class="num">0</td></tr>
+    <tr class="hl"><td>serving over batch, may evict</td><td class="num">4</td><td class="num">2</td><td class="num">74</td></tr>
+  </table>
+  <div class="callout warn mt"><b>With no classes, the waiting training job took the nightly run's devices at minute 28.</b> It was first in line; Khitab ran on one replica until that job ended at minute 118.</div>
+  <aside class="notes"><p>Lab 4.2, steps 1 and 2. Replica-minutes short adds up, minute by minute, the replicas the autoscaler wanted and did not have ready. With <code>Never</code>, Khitab goes first when the nightly run ends at minute 28 and then waits, because nothing else ends within the four hours replayed. Non-preempting priority is right for work that should go first and must not destroy anyone's progress, such as a high-priority training job; it is wrong for a service with users at the door.</p></aside>
+</section>
+
+<section class="slide" data-label="The victim" id="preemption-evicted-the-job-with-a-deadline" data-lo="LO2">
+  <div class="kicker">Two classes: serving 100000, batch 1000</div>
+  <h2>Preemption took the job with a deadline, because the classes did not know it had one</h2>
+  <table class="t small">
+    <tr><th class="num">Minute</th><th>Victim</th><th class="num">Devices</th><th class="num">Work lost, device-min</th></tr>
+    <tr class="hl"><td class="num">10</td><td>nightly run, last job</td><td class="num">2</td><td class="num">44</td></tr>
+    <tr><td class="num">35</td><td>imaging training</td><td class="num">2</td><td class="num">30</td></tr>
+  </table>
+  <ul class="bullets mt-s">
+    <li>The scheduler evicts pods of the <b>lowest</b> value that frees enough room.</li>
+    <li>Both jobs had value 1000; among equals the replay takes the job that <b>started last</b>.</li>
+    <li>The nightly run went back in the queue behind training and missed its deadline by hours.</li>
+  </ul>
+  <div class="callout note mt"><b>Do not design around an order among equals.</b> Write the difference into the classes.</div>
+  <aside class="notes"><p>Lab 4.2, step 2. Taking the job that started last loses the least work on average, which is why the replay and Day 2's reclaim do it; the real scheduler has further rules, such as preferring the fewest victims and respecting disruption budgets on a best-effort basis, and they can change the choice. Each eviction cost the work since the last checkpoint, because the 30-second default grace period is shorter than a checkpoint write.</p></aside>
+</section>
+
+<section class="slide" data-label="Three classes" id="a-class-for-work-with-a-deadline" data-lo="LO2">
+  <div class="kicker">serving 100000 · batch-deadline 10000 · batch 1000</div>
+  <h2>A class for work with a deadline puts the loss where the owners agreed</h2>
+  <table class="t">
+    <tr><th>Policy</th><th class="num">Khitab replica-minutes short</th><th class="num">Nightly run late, min</th><th class="num">Batch work lost, device-min</th></tr>
+    <tr><td>serving over batch</td><td class="num">4</td><td class="num">over 195</td><td class="num">74</td></tr>
+    <tr class="hl"><td>serving, deadline batch, training</td><td class="num">4</td><td class="num">0</td><td class="num">54</td></tr>
+  </table>
+  <div class="cols cols-3 gap-s mt">
+    <div class="card c-teal"><h4>Serving</h4><p class="small mb0">Users are waiting now. Evicts anything below it.</p></div>
+    <div class="card c-navy"><h4>Batch with a deadline</h4><p class="small mb0">Finishes by a stated time. Evicts training when it must restart.</p></div>
+    <div class="card c-purple"><h4>Training</h4><p class="small mb0">Checkpoints and resumes. Pays for the morning peak.</p></div>
+  </div>
+  <aside class="notes"><p>Lab 4.2, step 3. The training job was evicted twice and nobody else was. The values are a statement about whose work may be lost; the imaging team lead, the records data engineer and the patient communications lead sign it, and the platform enforces it. Keep the gaps between values wide, so that a later class fits between two without renumbering.</p></aside>
+</section>
+
+<section class="slide" data-label="Grace period" id="the-grace-period-decides-what-eviction-costs" data-lo="LO2">
+  <div class="kicker">terminationGracePeriodSeconds on the training pods; a checkpoint takes 75 s</div>
+  <h2>The grace period decides what an eviction costs, and the replica pays for it</h2>
+  <table class="t small">
+    <tr><th class="num">Grace period, s</th><th class="num">Khitab replica-minutes short</th><th class="num">Training work lost, device-min</th></tr>
+    <tr><td class="num">0</td><td class="num">3.2</td><td class="num">54.3</td></tr>
+    <tr><td class="num">30, the default</td><td class="num">4.0</td><td class="num">54.3</td></tr>
+    <tr class="hl"><td class="num">90</td><td class="num">6.0</td><td class="num">0</td></tr>
+    <tr><td class="num">300</td><td class="num">13.0</td><td class="num">0</td></tr>
+  </table>
+  <div class="callout tip mt"><b>Set it from the checkpoint write, with a margin, on the pods that are evicted.</b> Two replica-minutes buy back 54 device-minutes.</div>
+  <aside class="notes"><p>Lab 4.2, step 4. The victim keeps its device until its grace period ends, then it is killed; the evicting pod is nominated for the device and waits. This only works if the job writes a checkpoint when it receives the termination signal: Day 2's checkpoints at a fixed interval are what remains when it does not. The documentation also suggests the opposite setting, a short period on low-priority pods, when the gap matters more than the work: a choice to make per class, with this table.</p></aside>
+</section>
+
+<section class="slide" data-label="The top class" id="who-may-use-the-top-class" data-lo="LO2">
+  <div class="kicker">A ResourceQuota scoped by priority class</div>
+  <h2>If any team may name the top class, every team will</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="serving-pods.yaml"><code class="language-yaml">apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: serving-pods
+  namespace: khitab
+spec:
+  hard:
+    pods: "6"
+  scopeSelector:
+    matchExpressions:
+    - scopeName: PriorityClass
+      operator: In
+      values: ["serving"]</code></pre>
+    <ul class="bullets">
+      <li>The API server lists <code>serving</code> as a <b>limited</b> class in its admission configuration.</li>
+      <li>A pod naming it is admitted only where a quota with this scope exists.</li>
+      <li>The quota also caps the class: six pods, one above today's peak.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Lab 4.2, step 5. The cluster setting is the ResourceQuota admission plugin's <code>limitedResources</code>, with a match on the PriorityClass scope; the documentation's page on resource quotas shows it. Without it, the imaging team could name <code>serving</code> in a training pod and evict Khitab. The quota of six is a decision about the most the top class can take from batch work at any moment.</p></aside>
+</section>
+
+<section class="slide" id="check-priority-and-preemption" data-lo="LO2">
+  <div class="kicker">Checkpoint</div>
+  <h2>The wrong job evicted</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">Serving pods have priority 100000 and all batch pods 1000. At the morning peak a serving replica evicts the nightly indexing job, which then misses its deadline, while a long training job keeps running. What do you change?</p>
+    <div class="opts">
+      <div class="opt" data-why="Stops all eviction and leaves the replica waiting for a device until some job ends">Set the serving class's preemption policy to Never</div>
+      <div class="opt" data-why="Saves the job's work at each eviction and does not change which job is chosen">Raise the nightly job's grace period to five minutes</div>
+      <div class="opt" data-ok>Give the deadline job its own class, valued between serving and training</div>
+      <div class="opt" data-why="Puts a batch job level with serving, so no replica can evict it, and empties the top class of meaning">Let the nightly job use the serving class</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The scheduler evicts the lowest value first. A deadline counts only once it is written into the values.</div>
+  </div>
+  <aside class="notes"><p>Answer: the third option. Someone may say "start the nightly run earlier": right, and outside the platform's control; the classes protect the deadline on the nights the run is late.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-2" data-auto="lab" data-lab="4.2">
-  <aside class="notes"><p>The sweep runs six replays, about twenty seconds in all. Typical problems: a shedding rule that refuses interactive requests too (the check cell catches it); a threshold compared with at-least where the task says above. In step 5, ask each pair to say aloud what the index hides before they read the last check-yourself answer.</p></aside>
+  <aside class="notes"><p>Each replay takes under a second. Typical problems: <code>value</code> placed under a <code>spec</code> key (a PriorityClass has none; the simulator says so, as the API server would); a value above one billion; two classes both marked as global default. In step 3, ask each pair which owner would sign their values, before they run the replay.</p></aside>
 </section>
 
 <!-- ======================= SESSION 3 ======================= -->
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" data-label="Four facts" id="capacity-starts-from-four-facts" data-lo="LO5">
-  <div class="kicker">Before any quotation</div>
-  <h2>Capacity starts from four facts and a few lines of arithmetic</h2>
+  <div class="kicker">Before any quotation or load test</div>
+  <h2>Accelerator capacity starts from four facts and a few lines of arithmetic</h2>
   <div class="cols cols-4 gap-s">
     <div class="card c-navy"><h4>The model</h4><p class="small mb0">Parameters, bytes each, layers, heads.</p></div>
     <div class="card c-purple"><h4>The context</h4><p class="small mb0">Tokens a sequence may hold.</p></div>
@@ -225,7 +299,7 @@ spec:
     <div class="card c-coral"><h4>The forecast</h4><p class="small mb0">Peak requests a second, now and in a year.</p></div>
   </div>
   <div class="callout note mt"><b>This lab is done without AI assistance.</b> In the design review you will be asked to redo one line of it.</div>
-  <aside class="notes"><p>The catalog entry marks this arithmetic as AI-off: it is the skill an assessor checks by hand. Everything this week that looked like tuning sits on these numbers: the autoscaler's target of 9, the fleet of lab 3.4, the bill of the next session. A calculator or plain Python is fine; an assistant is not.</p></aside>
+  <aside class="notes"><p>The catalog entry marks this arithmetic as AI-off: it is the skill an assessor checks by hand. Everything this week that looked like tuning sits on these numbers: the autoscaler's target of 9, the fleet of lab 3.4, the bill of the next session. A calculator or plain Python is fine; an assistant is not. In AE-205 participants sized a fleet from a load test of a service that already ran; this session predicts the devices before the service exists, from memory per device and the engine's limit, and the load test later checks the prediction.</p></aside>
 </section>
 
 <section class="slide" data-label="Memory" id="weights-once-cache-per-sequence" data-lo="LO5">
@@ -388,7 +462,7 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )</code></pr
   <h2>Three things to keep</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-teal"><h4>Count what arrived in time</h4><p class="small mb0">Goodput on the same trace, replicas and objective. Queue first, cache second.</p></div>
-    <div class="card c-coral"><h4>Choose who waits</h4><p class="small mb0">Priority orders the queue; shedding protects it. Report fairness beside the refusals.</p></div>
+    <div class="card c-coral"><h4>Choose who is evicted</h4><p class="small mb0">Values that the owners sign, a class for deadlines, a grace period set from the checkpoint.</p></div>
     <div class="card c-purple"><h4>Arithmetic, then price</h4><p class="small mb0">Memory, concurrency, replicas; the register before the price sheet; utilisation decides.</p></div>
   </div>
   <aside class="notes"><p>Ask each pair which number from the week they trust least, and why. Good answers name an input: the engine's concurrency within the objective, the forecast, the synthetic prices. That is the list of things to measure again on a real cluster.</p></aside>

@@ -7,7 +7,7 @@ AI Engineering Track · SDAIA Academy · AE-307 · Level 300
 
 Run a shared accelerator cluster for training, inference and batch tenants: allocate, queue, scale, route, place and cost it, with evidence
 
-Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests through an inference-aware gateway, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.
+Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests by replica load through an inference-aware gateway, decide with priority classes which tenant may evict which, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -19,9 +19,9 @@ Participants run the shared AI platform of a fictional regional health authority
 | | Outcomes | Level | Evidence |
 |---|---|---|---|
 | LO1 | Configure accelerator allocation, sharing and health tainting for two tenants on a container cluster, given a single-node cluster with simulated accelerators and a device driver that reports faults | Applied | manifests and a test run showing allocation, sharing and the eviction of a pod from a tainted device |
-| LO2 | Configure queues, quotas, borrowing and all-or-nothing admission for three teams, given a recorded week of training and batch job submissions | Applied | a replay report with wait time per team and no distributed job left partly placed |
+| LO2 | Configure queues, quotas, borrowing, all-or-nothing admission and priority classes with preemption for three tenants, given a recorded week of job submissions and a morning of serving demand | Applied | a replay report with wait time per team, work lost to eviction and no distributed job left partly placed |
 | LO3 | Optimise autoscaling of an inference service on a queue or service-objective metric, including scale to zero and cold start, given a recorded traffic trace and a time-to-first-token objective | Performance | a before-and-after comparison of minutes over objective and replica-hours |
-| LO4 | Evaluate an inference-aware gateway against round-robin routing for goodput, latency and fairness between tenants, given a mixed interactive and batch trace replayed against several replicas | Performance | a measured goodput table and a routing recommendation |
+| LO4 | Evaluate an inference-aware gateway against round-robin routing for goodput, latency and the share of each tenant served within the objective, given a mixed interactive and batch trace replayed against several replicas | Performance | a measured goodput table and a routing recommendation |
 | LO5 | Compute memory, concurrency, replica count, power and monthly cost for a serving workload under cloud, on-premises and sovereign-provider options, given model size, context length, a traffic forecast and price sheets | Applied | a capacity and cost model that reproduces the reference figures within 10% |
 | LO6 | Design a placement policy driven by data classification and audit the cluster against the conformance checklist, given the authority's classification register and a provided cluster | Performance | policy tests that reject a violating deployment and a conformance audit with automated evidence, defended in a design review |
 
@@ -33,7 +33,7 @@ Participants run the shared AI platform of a fictional regional health authority
 | Day 1 | Accelerators on a shared cluster | Why AI workloads strain a cluster; Requesting devices through resource claims; Sharing and isolating devices; Accelerator metrics | [`slides/day1.html`](slides/day1.html) |
 | Day 2 | Queues, quotas and placement | Admission before scheduling; Borrowing and preemption; Gang and topology-aware placement; Placement under data rules | [`slides/day2.html`](slides/day2.html) |
 | Day 3 | Serve and scale on the right signal | Serving operators and weights as artefacts; Why processor load is the wrong signal; Scale to zero and cold start; Node scaling by accelerator type | [`slides/day3.html`](slides/day3.html) |
-| Day 4 | Route, size and cost | Inference-aware gateways; Priority and load shedding; Capacity from first principles; Cloud, on-premises or sovereign | [`slides/day4.html`](slides/day4.html) |
+| Day 4 | Route, size and cost | Load-aware inference gateways; Priority and preemption between tenants; Accelerator capacity per device; Cloud, on-premises or sovereign | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: a hardened cluster and its design review |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->
 
@@ -89,8 +89,8 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 | 3.3 | Day 3 · Session 3 | Cold start and the minimum replica count | [`D3_3_measure_cold_start.ipynb`](labs/D3_3_measure_cold_start.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb) |
 | 3.4 | Day 3 · Session 4 | Node scale-up by accelerator type | [`D3_4_simulate_node_scale.ipynb`](labs/D3_4_simulate_node_scale.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_4_simulate_node_scale.ipynb) |
 | 4.1 | Day 4 · Session 1 | Round robin against an aware picker | [`D4_1_replay_trace_through.ipynb`](labs/D4_1_replay_trace_through.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb) |
-| 4.2 | Day 4 · Session 2 | Priority and shedding at the gateway | [`D4_2_give_interactive_traffic.ipynb`](labs/D4_2_give_interactive_traffic.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_give_interactive_traffic.ipynb) |
-| 4.3 | Day 4 · Session 3 | Memory, concurrency and replicas | [`D4_3_compute_memory_concurrency.ipynb`](labs/D4_3_compute_memory_concurrency.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb) |
+| 4.2 | Day 4 · Session 2 | Priority classes and a morning of preemption | [`D4_2_priority_preemption.ipynb`](labs/D4_2_priority_preemption.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb) |
+| 4.3 | Day 4 · Session 3 | Memory, sequences per device and devices for the forecast | [`D4_3_compute_memory_concurrency.ipynb`](labs/D4_3_compute_memory_concurrency.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb) |
 | 4.4 | Day 4 · Session 4 | Three hosting options and the bill | [`D4_4_fill_cost_model.ipynb`](labs/D4_4_fill_cost_model.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb) |
 <!-- /academy:labs -->
 
@@ -178,6 +178,8 @@ Each line is a capability; the examples are interchangeable.
 - [Kueue: Topology Aware Scheduling](https://kueue.sigs.k8s.io/docs/concepts/topology_aware_scheduling/)
 - [Kueue: Setup all-or-nothing with ready Pods](https://kueue.sigs.k8s.io/docs/tasks/manage/setup_wait_for_pods_ready/)
 - [Kubernetes: Gang scheduling](https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/)
+- [Kubernetes: Pod Priority and Preemption](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)
+- [Kubernetes: Resource Quotas (PriorityClass scope; limiting priority class consumption)](https://kubernetes.io/docs/concepts/policy/resource-quotas/)
 
 ### Serving, autoscaling and gateways
 
