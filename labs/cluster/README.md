@@ -1,6 +1,6 @@
 # The same objects on a real local cluster (for trainers)
 
-The labs run on an emulator, `labs/mihwar/`, so that every participant can work on a laptop processor or in Colab with
+The labs run on an emulator, `labs/labcluster/`, so that every participant can work on a laptop processor or in Colab with
 two Python packages. The emulator accepts manifests of the real APIs and refuses what the real API server would refuse
 for the fields the labs use. It is a teaching model, not a conformant cluster.
 
@@ -16,7 +16,7 @@ This page describes how a trainer can show the same objects on a real single-nod
   Kubernetes v1.37 so that the `resource.k8s.io/v1` API and device taints are served.
 - The [dynamic resource allocation example driver](https://github.com/kubernetes-sigs/dra-example-driver): it publishes
   simulated devices in `ResourceSlice` objects and needs no hardware. This replaces the emulator's driver
-  `gpu.sim.mihwar.example`; device names, attributes and the driver name in selectors will differ.
+  `gpu.sim.platform.example`; device names, attributes and the driver name in selectors will differ.
 - [Kueue](https://kueue.sigs.k8s.io/) (v0.20.6 read) for Day 2.
 - [KServe](https://kserve.github.io/website/) (v0.21.0 read) and [KEDA](https://keda.sh/) (v2.21.0 read) for Day 3.
 - An implementation of the [Gateway API Inference Extension](https://github.com/kubernetes-sigs/gateway-api-inference-extension)
@@ -27,8 +27,8 @@ This page describes how a trainer can show the same objects on a real single-nod
 
 | Lab | Carries over as written | Changes on a real cluster |
 |---|---|---|
-| 1.2, 1.3 | `DeviceClass`, `ResourceClaim`, `ResourceClaimTemplate`, `DeviceTaintRule` | The driver name and the attribute names in CEL selectors; the emulator's memory annotations (`sim.mihwar.example/device-memory`) have no real counterpart: a real engine simply runs out of device memory |
-| 2.1 to 2.3 | `ResourceFlavor`, `ClusterQueue`, `LocalQueue`, the queue label on a job, the topology annotation | The covered resource: the labs' queues count `sim.mihwar.example/gpu`; with claims, Kueue counts device classes and needs its own configuration for that. The week's replay stays in Python |
+| 1.2, 1.3 | `DeviceClass`, `ResourceClaim`, `ResourceClaimTemplate`, `DeviceTaintRule` | The driver name and the attribute names in CEL selectors; the emulator's memory annotations (`sim.platform.example/device-memory`) have no real counterpart: a real engine simply runs out of device memory |
+| 2.1 to 2.3 | `ResourceFlavor`, `ClusterQueue`, `LocalQueue`, the queue label on a job, the topology annotation | The covered resource: the labs' queues count `sim.platform.example/gpu`; with claims, Kueue counts device classes and needs its own configuration for that. The week's replay stays in Python |
 | 2.4 | `ValidatingAdmissionPolicy` and its binding, the tests | Nothing in the manifests. The emulator evaluates a subset of CEL; test the expression on the real API server |
 | 3.1 | `InferenceService` with an `oci://` storage address | A real registry and a real, small model artefact; the cluster must be configured for model images. Rehearse this one first |
 | 3.2, 3.3 | `ScaledObject` | A metrics server, and an engine that publishes waiting and running requests under its own metric names |

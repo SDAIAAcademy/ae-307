@@ -3,7 +3,7 @@
 import io
 from contextlib import redirect_stdout
 
-import mihwar as M
+import labcluster as M
 
 
 def _table(rows) -> str:
@@ -36,7 +36,7 @@ def ai_service_metrics(K):
     written, lines = [], ["# TYPE engine_requests_waiting gauge", "# TYPE engine_replicas gauge"]
     for m in result.minutes:
         for name, value in (("engine_requests_waiting", m["queue_total"]), ("engine_replicas", m["replicas"])):
-            lines.append(f'{name}{{namespace="khitab",minute="{m["minute"]}"}} {float(value)}')
+            lines.append(f'{name}{{namespace="letters",minute="{m["minute"]}"}} {float(value)}')
             written.append((name, str(m["minute"]), float(value)))
     text = "\n".join(lines)
     read = [(s["name"], s["labels"]["minute"], s["value"]) for s in M.parse_exposition(text)]

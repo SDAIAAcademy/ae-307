@@ -3,7 +3,7 @@
 #
 # Day 1 · Session 4 (Accelerator metrics) · 25 min.
 #
-# The platform lead, who owns Mihwar, is told every week that the platform is full. You scrape
+# The platform lead, who owns the platform, is told every week that the platform is full. You scrape
 # the simulated accelerator exporter for one day, parse its text format yourself, and build a
 # panel per tenant. It shows who holds devices and who uses them, and it turns up one label
 # that must never leave the cluster.
@@ -34,7 +34,7 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import re
-import mihwar as M
+import labcluster as M
 
 scrapes = M.load_jsonl("metrics_day.jsonl.gz")   # 96 scrapes, one every 15 minutes
 print(len(scrapes), "scrapes;", "the first lines of scrape 40:\n")
@@ -128,7 +128,7 @@ def panel_per_tenant(day) -> dict:
 # %%
 panel = M.attempt("d1_4_panel", panel_per_tenant, day)
 M.table([{"tenant": ns, "device-hours held": r["device_hours_held"], "utilisation while held": M.pct(r["utilisation_while_held"])} for ns, r in panel.items()])
-assert panel["imaging-train"]["device_hours_held"] == 62.0 and panel["khitab"]["device_hours_held"] == 48.0, panel
+assert panel["imaging-train"]["device_hours_held"] == 62.0 and panel["letters"]["device_hours_held"] == 48.0, panel
 total_held = sum(r["device_hours_held"] for r in panel.values())
 print(f"\nheld: {total_held:.0f} of {8 * 24} device-hours ({M.pct(total_held / 192)})")
 

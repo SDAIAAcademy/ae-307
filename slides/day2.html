@@ -9,7 +9,7 @@
   <div class="kicker">Review of day 1</div>
   <h2>A faulty device, three running pods</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">The driver has published a taint with effect <code>None</code> on a device that three Khitab pods share. You must empty the device today. What do you apply?</p>
+    <p class="lead">The driver has published a taint with effect <code>None</code> on a device that three letter-assistant pods share. You must empty the device today. What do you apply?</p>
     <div class="opts">
       <div class="opt" data-why="Treats the pods as the problem: the deployment recreates them, and they may land on the same device">Delete the three pods and let the deployment recreate them</div>
       <div class="opt" data-ok>A DeviceTaintRule for that device with effect <code>NoExecute</code></div>
@@ -62,17 +62,17 @@ metadata:
 spec:
   namespaceSelector: {}
   resourceGroups:
-  - coveredResources: ["sim.mihwar.example/gpu"]
+  - coveredResources: ["sim.platform.example/gpu"]
     flavors:
     - name: default
       resources:
-      - name: sim.mihwar.example/gpu
+      - name: sim.platform.example/gpu
         nominalQuota: 3</code></pre>
     <ul class="bullets">
       <li><b>Nominal quota:</b> what the team is entitled to.</li>
       <li>A job is admitted when its <b>whole</b> request fits the unused quota.</li>
-      <li>Six devices for batch on Mihwar; two serve Khitab.</li>
-      <li>First proposal: imaging 3, khitab-dev 1, records 2.</li>
+      <li>Six devices for batch on the platform; two serve the letter assistant.</li>
+      <li>First proposal: imaging 3, letters-dev 1, records 2.</li>
     </ul>
   </div>
   <aside class="notes"><p>Walk the YAML once: the resource group lists what the queue governs; the flavour carries the number. Participants write three of these in the lab. The platform lead's proposal of 3, 1 and 2 is deliberately reasonable and deliberately wrong in two ways the replay will show.</p></aside>
@@ -84,7 +84,7 @@ spec:
   <table class="t">
     <tr><th>Team</th><th class="num">Jobs</th><th>Typical job</th><th class="num">Median wait</th><th class="num">90th percentile</th></tr>
     <tr><td>imaging</td><td class="num">150</td><td>30 to 210 min, up to 4 devices</td><td class="num">154 min</td><td class="num">552 min</td></tr>
-    <tr class="hl"><td>khitab-dev</td><td class="num">180</td><td>5 to 20 min, 1 device</td><td class="num">93 min</td><td class="num">341 min</td></tr>
+    <tr class="hl"><td>letters-dev</td><td class="num">180</td><td>5 to 20 min, 1 device</td><td class="num">93 min</td><td class="num">341 min</td></tr>
     <tr><td>records</td><td class="num">90</td><td>nightly run, plus re-indexing</td><td class="num">59 min</td><td class="num">402 min</td></tr>
   </table>
   <p class="xsmall muted mt-s">Lab 2.1: replay of 420 synthetic jobs on six devices. Utilisation 53.6%; the nightly run was on time on all 7 nights.</p>
@@ -98,7 +98,7 @@ spec:
     <table class="t small">
       <tr><th>Team</th><th class="num">Median wait before</th><th class="num">After</th></tr>
       <tr><td>imaging</td><td class="num">154</td><td class="num">282</td></tr>
-      <tr class="hl"><td>khitab-dev</td><td class="num">93</td><td class="num">12</td></tr>
+      <tr class="hl"><td>letters-dev</td><td class="num">93</td><td class="num">12</td></tr>
       <tr><td>records</td><td class="num">59</td><td class="num">1</td></tr>
     </table>
     <div class="stack">
@@ -114,7 +114,7 @@ spec:
   <div class="kicker">Packing versus fairness</div>
   <h2>No fixed split fits a team that needs four devices at night and none by day</h2>
   <table class="t">
-    <tr><th>Quotas (imaging / khitab-dev / records)</th><th class="num">Nights late</th><th class="num">Jobs never admitted</th><th class="num">Utilisation</th></tr>
+    <tr><th>Quotas (imaging / letters-dev / records)</th><th class="num">Nights late</th><th class="num">Jobs never admitted</th><th class="num">Utilisation</th></tr>
     <tr><td>none</td><td class="num">0</td><td class="num">0</td><td class="num">53.6%</td></tr>
     <tr><td>3 / 1 / 2</td><td class="num">7</td><td class="num">21</td><td class="num">42.1%</td></tr>
     <tr><td>1 / 1 / 4</td><td class="num">0</td><td class="num">60</td><td class="num">28.9%</td></tr>
@@ -152,7 +152,7 @@ spec:
   <div class="cols cols-2 mid">
     <div class="bars">
       <div class="row"><span>imaging, quota 3</span><div class="bar c-coral" style="--w:83%"></div><span class="val">uses 5</span></div>
-      <div class="row"><span>khitab-dev, quota 1</span><div class="bar c-teal" style="--w:17%"></div><span class="val">uses 1</span></div>
+      <div class="row"><span>letters-dev, quota 1</span><div class="bar c-teal" style="--w:17%"></div><span class="val">uses 1</span></div>
       <div class="row"><span>records, quota 2</span><div class="bar c-purple" style="--w:1%"></div><span class="val">uses 0</span></div>
     </div>
     <ul class="bullets">
@@ -172,7 +172,7 @@ spec:
   <table class="t">
     <tr><th>Median wait (min)</th><th class="num">Fixed quotas</th><th class="num">Borrowing</th><th class="num">No queues at all</th></tr>
     <tr><td>imaging</td><td class="num">282</td><td class="num">154</td><td class="num">154</td></tr>
-    <tr class="hl"><td>khitab-dev</td><td class="num">12</td><td class="num">93</td><td class="num">93</td></tr>
+    <tr class="hl"><td>letters-dev</td><td class="num">12</td><td class="num">93</td><td class="num">93</td></tr>
     <tr class="hl"><td>records</td><td class="num">1</td><td class="num">59</td><td class="num">59</td></tr>
   </table>
   <div class="callout warn mt"><b>A lender that cannot take its quota back has lent it for as long as the borrower likes.</b> Unlimited borrowing with no reclaim is first come, first served with more YAML.</div>
@@ -184,7 +184,7 @@ spec:
   <h2>Reclaim takes lent quota back by evicting the borrower</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="ClusterQueue (part)"><code class="language-yaml">spec:
-  cohortName: mihwar
+  cohortName: platform
   preemption:
     reclaimWithinCohort: Any
     withinClusterQueue: LowerPriority</code></pre>
@@ -204,7 +204,7 @@ spec:
   <div class="kicker">The measured comparison</div>
   <h2>Borrowing with reclaim kept the guarantees and the utilisation</h2>
   <table class="t small">
-    <tr><th>Policy</th><th class="num">khitab-dev median wait</th><th class="num">imaging median wait</th><th class="num">Nights late</th><th class="num">Utilisation</th><th class="num">Work lost</th></tr>
+    <tr><th>Policy</th><th class="num">letters-dev median wait</th><th class="num">imaging median wait</th><th class="num">Nights late</th><th class="num">Utilisation</th><th class="num">Work lost</th></tr>
     <tr><td>No queues</td><td class="num">93 min</td><td class="num">154 min</td><td class="num">0</td><td class="num">53.6%</td><td class="num">0</td></tr>
     <tr><td>Fixed quotas</td><td class="num">12 min</td><td class="num">282 min</td><td class="num">7</td><td class="num">42.1%</td><td class="num">0</td></tr>
     <tr class="hl"><td>Borrowing and reclaim</td><td class="num">2 min</td><td class="num">188 min</td><td class="num">0</td><td class="num">55.7%</td><td class="num">21.2 device-hours</td></tr>
@@ -237,7 +237,7 @@ spec:
       <div class="opt" data-ok>Imaging jobs holding borrowed devices are evicted until 2 are free</div>
       <div class="opt" data-why="Assumes reclaim means waiting politely: that is the behaviour of Never, and it made the nightly run late">The nightly run waits until an imaging job finishes</div>
       <div class="opt" data-why="Assumes eviction can reach inside a quota: imaging keeps the 3 devices of its own nominal quota">All five imaging jobs are evicted and queued again</div>
-      <div class="opt" data-why="Confuses reclaim with borrowing: records is inside its own quota and borrows nothing">The nightly run borrows two devices from khitab-dev</div>
+      <div class="opt" data-why="Confuses reclaim with borrowing: records is inside its own quota and borrows nothing">The nightly run borrows two devices from letters-dev</div>
     </div>
     <div class="callout tip why"><b>Why.</b> Records is inside its nominal quota and imaging is two above its own. Reclaim evicts borrowers, most recent first, only until the lender's request fits.</div>
   </div>
@@ -374,8 +374,8 @@ segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more
     <div class="card c-purple"><h4>sovereign-cloud</h4><p class="small mb0">A licensed provider inside the Kingdom. <code>sov-node-1</code>.</p></div>
     <div class="card c-coral"><h4>global-cloud</h4><p class="small mb0">A region outside the Kingdom. <code>gc-node-1</code>.</p></div>
   </div>
-  <pre class="code s mt-s" data-file="the two labels a policy can read"><code class="language-yaml">node:       mihwar.example/hosting-zone: sovereign-cloud
-namespace:  mihwar.example/data-classification: restricted</code></pre>
+  <pre class="code s mt-s" data-file="the two labels a policy can read"><code class="language-yaml">node:       platform.example/hosting-zone: sovereign-cloud
+namespace:  platform.example/data-classification: restricted</code></pre>
   <aside class="notes"><p>Two labels carry the whole control: what the data in this namespace is, and what this node is. Both must be true for the control to mean anything, so who may write them is part of the design: tenants do not label nodes or their own namespace's classification.</p></aside>
 </section>
 
@@ -383,8 +383,8 @@ namespace:  mihwar.example/data-classification: restricted</code></pre>
   <div class="kicker">Lab 2.4, before any rule</div>
   <h2>With no rule, patient letters were drafted outside the Kingdom</h2>
   <div class="cols cols-2 mid">
-    <pre class="code s" data-file="kubectl get pods -n khitab"><code class="language-text">NAME           STATUS    NODE
-khitab-lntmf   Running   gc-node-1</code></pre>
+    <pre class="code s" data-file="kubectl get pods -n letters"><code class="language-text">NAME            STATUS    NODE
+letters-ksfmj   Running   gc-node-1</code></pre>
     <ul class="bullets">
       <li>The deployment said nothing about placement.</li>
       <li><code>gc-node-1</code> had room.</li>
@@ -392,7 +392,7 @@ khitab-lntmf   Running   gc-node-1</code></pre>
     </ul>
   </div>
   <div class="callout warn mt"><b>A placement rule nobody enforces is a wish.</b> The honest tenant forgets a selector; the cluster must refuse.</div>
-  <aside class="notes"><p>From lab 2.4, step 3. Make the point without drama: this is not an attack, it is a default. The Khitab team did nothing wrong by their own lights. The platform's job is to make the wrong placement impossible to request.</p></aside>
+  <aside class="notes"><p>From lab 2.4, step 3. Make the point without drama: this is not an attack, it is a default. The letter-assistant team did nothing wrong by their own lights. The platform's job is to make the wrong placement impossible to request.</p></aside>
 </section>
 
 <section class="slide" data-label="Where to enforce" id="where-to-enforce-placement" data-lo="LO6">
@@ -415,13 +415,13 @@ khitab-lntmf   Running   gc-node-1</code></pre>
     <pre class="code s" data-file="ValidatingAdmissionPolicy (part)"><code class="language-yaml">validations:
 - expression: >-
     has(object.spec.template.spec.nodeSelector) &amp;&amp;
-    "mihwar.example/hosting-zone" in
+    "platform.example/hosting-zone" in
       object.spec.template.spec.nodeSelector &amp;&amp;
     object.spec.template.spec.nodeSelector[
-      "mihwar.example/hosting-zone"]
+      "platform.example/hosting-zone"]
       in ["authority-dc", "sovereign-cloud"]
   message: "Restricted data: set nodeSelector
-    mihwar.example/hosting-zone to
+    platform.example/hosting-zone to
     authority-dc or sovereign-cloud"</code></pre>
     <pre class="code s" data-file="ValidatingAdmissionPolicyBinding (part)"><code class="language-yaml">spec:
   policyName: restricted-placement
@@ -429,7 +429,7 @@ khitab-lntmf   Running   gc-node-1</code></pre>
   matchResources:
     namespaceSelector:
       matchLabels:
-        mihwar.example/data-classification:
+        platform.example/data-classification:
           restricted</code></pre>
   </div>
   <div class="callout warn small mt"><b>Audit is not Deny.</b> With <code>validationActions: ["Audit"]</code> the violation is recorded and allowed. Good for a first week; a finding if it stays.</div>
@@ -454,7 +454,7 @@ khitab-lntmf   Running   gc-node-1</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>The policy is applied and the violation still gets in</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
-    <p class="lead">A placement policy for Restricted namespaces exists and its expression is correct. A deployment with no hosting zone is still accepted in the <code>khitab</code> namespace. What do you check first?</p>
+    <p class="lead">A placement policy for Restricted namespaces exists and its expression is correct. A deployment with no hosting zone is still accepted in the <code>letters</code> namespace. What do you check first?</p>
     <div class="opts">
       <div class="opt" data-why="Looks at the scheduler for an admission question: the request was accepted before any node was considered">Whether the nodes carry the hosting-zone label</div>
       <div class="opt" data-ok>The binding: its actions and the namespaces it selects</div>
@@ -485,6 +485,6 @@ khitab-lntmf   Running   gc-node-1</code></pre>
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-serving">
   <div class="kicker">Tomorrow · Day 3</div>
   <h2>Serve and scale on the signal users feel</h2>
-  <p class="lead">Khitab held two devices all day at 30% utilisation and still made clerks wait at the peak. Tomorrow you deploy it through a serving operator with weights from a registry, autoscale it on the wrong signal and then the right one, measure its cold start, and scale nodes by accelerator type.</p>
+  <p class="lead">The letter assistant held two devices all day at 30% utilisation and still made clerks wait at the peak. Tomorrow you deploy it through a serving operator with weights from a registry, autoscale it on the wrong signal and then the right one, measure its cold start, and scale nodes by accelerator type.</p>
   <aside class="notes"><p>Nothing to prepare. Tomorrow's labs replay a recorded day of about 33,600 letter requests against a simulated engine; each starts from its own supplied state.</p></aside>
 </section>

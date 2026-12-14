@@ -35,7 +35,7 @@ sys.path.insert(0, os.getcwd())
 
 import copy
 import yaml
-import mihwar as M
+import labcluster as M
 
 def worker_job(name: str, workers: int = 4) -> dict:
     """A distributed training job: `workers` pods, one device each. It trains only when all run."""
@@ -55,16 +55,16 @@ spec:
       restartPolicy: Never
       containers:
       - name: worker
-        image: registry.mihwar.example/imaging/trainer:3.2
+        image: registry.platform.example/imaging/trainer:3.2
         resources:
           requests: {{cpu: "2", memory: 8Gi}}
-          limits: {{sim.mihwar.example/gpu: 1}}
+          limits: {{sim.platform.example/gpu: 1}}
 """)
 
 # %% [markdown]
 # ## 1 · Two jobs, six devices
 #
-# The supplied state has two rack nodes of four devices. Khitab holds two devices of rack B, so
+# The supplied state has two rack nodes of four devices. The letter assistant holds two devices of rack B, so
 # six are free. Two four-worker jobs are submitted in the same minute.
 
 # %%
@@ -86,7 +86,7 @@ print("\nSix devices held, eight asked, no worker training. Neither job will eve
 #
 # ✏️ **Exercise** · Return three manifests separated by `---` (API `kueue.x-k8s.io/v1beta2`):
 # a `ResourceFlavor` named `default`; a `ClusterQueue` named `imaging` with `namespaceSelector: {}`
-# and a `nominalQuota` of 6 for `sim.mihwar.example/gpu` in the flavour `default`; and a
+# and a `nominalQuota` of 6 for `sim.platform.example/gpu` in the flavour `default`; and a
 # `LocalQueue` named `imaging` in the namespace `imaging-train` whose `clusterQueue` is `imaging`.
 
 # %%
@@ -105,11 +105,11 @@ metadata:
 spec:
   namespaceSelector: {}
   resourceGroups:
-  - coveredResources: ["sim.mihwar.example/gpu"]
+  - coveredResources: ["sim.platform.example/gpu"]
     flavors:
     - name: default
       resources:
-      - name: sim.mihwar.example/gpu
+      - name: sim.platform.example/gpu
         nominalQuota: 6
 ---
 apiVersion: kueue.x-k8s.io/v1beta2
@@ -178,7 +178,7 @@ print("\n✅ both jobs trained, one after the other. Before, neither did.")
 # Workers of one job exchange gradients all the time; across racks the link is slower. A new
 # state: three devices free in each rack. A queued job may ask for one rack with the annotation
 # `kueue.x-k8s.io/podset-required-topology` on its pod template; the value is the node label
-# that defines the level, here `mihwar.example/rack`.
+# that defines the level, here `platform.example/rack`.
 #
 # ✏️ **Exercise** · Return a copy of `job` whose pod template carries that annotation.
 
@@ -186,7 +186,7 @@ print("\n✅ both jobs trained, one after the other. Before, neither did.")
 def in_one_rack(job: dict) -> dict:
     job = copy.deepcopy(job)
     # BEGIN SOLUTION
-    job["spec"]["template"]["metadata"].setdefault("annotations", {})["kueue.x-k8s.io/podset-required-topology"] = "mihwar.example/rack"
+    job["spec"]["template"]["metadata"].setdefault("annotations", {})["kueue.x-k8s.io/podset-required-topology"] = "platform.example/rack"
     # END SOLUTION
     return job
 
@@ -218,7 +218,7 @@ print("\nWithout the annotation the job ran at once, spread over two racks.")
 print("With it the job waits: no rack has four free devices, though six are free in total.")
 
 # %% [markdown]
-# **Look at** the choice. Required: wait until Khitab frees a device in one rack. Preferred
+# **Look at** the choice. Required: wait until the letter assistant frees a device in one rack. Preferred
 # (`podset-preferred-topology`): start now across racks and train more slowly. Which is right
 # depends on how long the wait is and how much the slower link costs this job; the platform
 # offers both and the team that owns the job chooses.

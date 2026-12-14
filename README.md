@@ -39,17 +39,18 @@ Participants run the shared AI platform of a fictional regional health authority
 
 ## Case study
 
-**Rawasi Regional Health Authority (هيئة رواسي الصحية الإقليمية).** A fictional regional health authority whose shared AI
-platform, Mihwar (محور), has eight accelerators and three tenants: an imaging training team, Khitab (خطاب), the
-bilingual assistant that drafts patient letters, and Fihris (فهرس), the nightly embedding job over clinical records.
-Participants take the role of a platform engineer on the team that runs Mihwar.
+**A regional public health authority (هيئة صحية إقليمية عامة), the case organisation.** A fictional authority whose
+shared AI platform (منصة الذكاء الاصطناعي المشتركة) has eight accelerators and three tenants: an imaging training team,
+the letter assistant (مساعد خطابات المرضى), a bilingual assistant that drafts patient letters, and the indexing job
+(مهمة الفهرسة الليلية), the nightly embedding job over clinical records.
+Participants take the role of a platform engineer on the team that runs the platform.
 
 Every lab works on synthetic, seeded data: cluster states with simulated accelerators, a recorded week of 420 jobs, a
 day of 33,646 letter requests, a mixed one-hour trace, a classification register and price sheets in Saudi riyals.
 No real person, organisation, patient, price or measurement appears in it.
 
 **How the labs run.** The labs need no accelerator, no container runtime, no model download and no API key. They drive
-a deterministic emulator of a cluster ([labs/mihwar/](labs/mihwar/)) that accepts manifests of the real APIs, and they
+a deterministic emulator of a cluster ([labs/labcluster/](labs/labcluster/)) that accepts manifests of the real APIs, and they
 replay the recorded traffic against a synthetic latency profile of a serving engine; no lab runs or calls a model.
 [labs/cluster/README.md](labs/cluster/README.md) describes, for trainers, the route to a real local cluster with
 simulated accelerators. That route was not run when the course was built.
@@ -125,7 +126,7 @@ which the pair defends live.
 ```
 course.json    the course manifest: outcomes, days, sessions, labs, capstone, tools, sources
 slides/        one deck per day and the capstone deck; the engine builds them into the course site
-labs/          notebooks and their solutions, the emulator and simulators (mihwar/), the synthetic data (data/),
+labs/          notebooks and their solutions, the emulator and simulators (labcluster/), the synthetic data (data/),
                the capstone kit (capstone/) and the note on a real local cluster (cluster/)
 assessments/   the practice question bank
 ```

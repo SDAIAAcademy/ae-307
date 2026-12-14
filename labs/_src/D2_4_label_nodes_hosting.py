@@ -3,9 +3,9 @@
 #
 # Day 2 · Session 4 (Placement under data rules) · 25 min.
 #
-# Mihwar is about to span three places: the authority's own data centre, a licensed provider
+# The platform is about to span three places: the authority's own data centre, a licensed provider
 # inside the Kingdom, and a global cloud region outside it. Patient letters are Restricted.
-# You turn the classification register into node labels, see where Khitab lands when nobody
+# You turn the classification register into node labels, see where the letter assistant lands when nobody
 # says anything, then write an admission policy that refuses a Restricted workload without a
 # permitted hosting zone, and test it both ways. The tests are evidence for outcome 6.
 #
@@ -14,7 +14,7 @@
 # **Tasks**
 # - [ ] Read the classification register and the three nodes · 4 min
 # - [ ] Label the nodes by hosting zone · 3 min
-# - [ ] Deploy Khitab with no placement rule and see where it lands · 3 min
+# - [ ] Deploy the letter assistant with no placement rule and see where it lands · 3 min
 # - [ ] Write the admission policy and find why it does not block · 8 min
 # - [ ] Test the policy: reject, admit, leave public alone · 7 min
 # - [ ] ✱ Stretch · Cover jobs as well as deployments
@@ -36,9 +36,9 @@ sys.path.insert(0, os.getcwd())
 
 import csv, io
 import yaml
-import mihwar as M
+import labcluster as M
 
-ZONE = "mihwar.example/hosting-zone"
+ZONE = "platform.example/hosting-zone"
 
 # %% [markdown]
 # ## 1 · The register and the nodes
@@ -54,7 +54,7 @@ K = M.Cluster.load("2.4")
 K.get("nodes")
 print()
 K.get("namespaces")
-print("\nnamespace labels:", {n["metadata"]["name"]: n["metadata"]["labels"]["mihwar.example/data-classification"] for n in (K.raw("namespace", x) for x in ("khitab", "imaging-public"))})
+print("\nnamespace labels:", {n["metadata"]["name"]: n["metadata"]["labels"]["platform.example/data-classification"] for n in (K.raw("namespace", x) for x in ("letters", "imaging-public"))})
 
 # %% [markdown]
 # **Look at** the nodes: each has a `site` label that says where the machine is. Nothing says
@@ -80,12 +80,12 @@ assert zones == {"gc-node-1": "global-cloud", "sov-node-1": "sovereign-cloud", "
 K.get("nodes")
 
 # %% [markdown]
-# ## 3 · Khitab, with no rule
+# ## 3 · The letter assistant, with no rule
 #
-# Khitab's deployment says nothing about where it may run.
+# The letter assistant's deployment says nothing about where it may run.
 
 # %%
-def khitab(name="khitab", zone=None, namespace="khitab") -> dict:
+def letters(name="letters", zone=None, namespace="letters") -> dict:
     d = yaml.safe_load(f"""
 apiVersion: apps/v1
 kind: Deployment
@@ -102,17 +102,17 @@ spec:
     spec:
       containers:
       - name: engine
-        image: registry.mihwar.example/runtimes/sim-engine:1.4
+        image: registry.platform.example/runtimes/sim-engine:1.4
         resources:
           requests: {{cpu: "2", memory: 8Gi}}
-          limits: {{sim.mihwar.example/gpu: 1}}
+          limits: {{sim.platform.example/gpu: 1}}
 """)
     if zone:
         d["spec"]["template"]["spec"]["nodeSelector"] = {ZONE: zone}
     return d
 
-K.apply(khitab())
-pod = K.get("pods", ns="khitab")[0]
+K.apply(letters())
+pod = K.get("pods", ns="letters")[0]
 assert pod["node"] == "gc-node-1"
 print(f"\nPatient letters are being drafted on {pod['node']}, outside the Kingdom. Nothing failed, and nothing warned.")
 
@@ -130,7 +130,7 @@ print(f"\nPatient letters are being drafted on {pod['node']}, outside the Kingdo
 # ✏️ **Exercise** · Return the manifest of a `ValidatingAdmissionPolicy` named
 # `restricted-placement` (API `admissionregistration.k8s.io/v1`). It matches `deployments` of
 # the API group `apps` on CREATE and UPDATE and has one validation: the pod template's
-# `nodeSelector` contains the key `mihwar.example/hosting-zone` and its value is `authority-dc`
+# `nodeSelector` contains the key `platform.example/hosting-zone` and its value is `authority-dc`
 # or `sovereign-cloud`. Give it a message a tenant can act on.
 
 # %%
@@ -152,18 +152,18 @@ spec:
   validations:
   - expression: >-
       has(object.spec.template.spec.nodeSelector) &&
-      "mihwar.example/hosting-zone" in object.spec.template.spec.nodeSelector &&
-      object.spec.template.spec.nodeSelector["mihwar.example/hosting-zone"] in ["authority-dc", "sovereign-cloud"]
-    message: "Restricted data: set nodeSelector mihwar.example/hosting-zone to authority-dc or sovereign-cloud"
+      "platform.example/hosting-zone" in object.spec.template.spec.nodeSelector &&
+      object.spec.template.spec.nodeSelector["platform.example/hosting-zone"] in ["authority-dc", "sovereign-cloud"]
+    message: "Restricted data: set nodeSelector platform.example/hosting-zone to authority-dc or sovereign-cloud"
 """
     # END SOLUTION
 
 # %%
 K.apply(M.attempt("d2_4_policy", placement_policy))
-K.apply(khitab("khitab-second"))          # the same violation, after the policy
+K.apply(letters("letters-second"))          # the same violation, after the policy
 print()
 K.events(3)
-second = K.get("pods", ns="khitab", show=False)
+second = K.get("pods", ns="letters", show=False)
 assert len(second) == 2, "the policy should not block yet: the supplied binding only audits"
 print("\nThe violating deployment was accepted again. Read the binding:")
 print(yaml.safe_dump(K.raw("validatingadmissionpolicybinding", "restricted-placement")["spec"], sort_keys=False))
@@ -174,7 +174,7 @@ print(yaml.safe_dump(K.raw("validatingadmissionpolicybinding", "restricted-place
 #
 # ✏️ **Exercise** · Return the manifest of the binding `restricted-placement` with the same
 # `policyName` and `matchResources` (namespaces labelled
-# `mihwar.example/data-classification: restricted`) and the action that refuses the request.
+# `platform.example/data-classification: restricted`) and the action that refuses the request.
 
 # %%
 def enforcing_binding() -> str:
@@ -190,7 +190,7 @@ spec:
   matchResources:
     namespaceSelector:
       matchLabels:
-        mihwar.example/data-classification: restricted
+        platform.example/data-classification: restricted
 """
     # END SOLUTION
 
@@ -208,17 +208,17 @@ assert K.raw("validatingadmissionpolicybinding", "restricted-placement")["spec"]
 def run_policy_tests(K) -> list:
     results = []
     # 1 a Restricted workload with no zone is refused
-    msg = M.expect_refused(K.apply, khitab("khitab-no-zone"))
+    msg = M.expect_refused(K.apply, letters("letters-no-zone"))
     results.append({"test": "no zone, restricted namespace", "expected": "refused", "passed": "forbidden" in msg})
     # 2 a Restricted workload aimed at the global cloud is refused
-    msg = M.expect_refused(K.apply, khitab("khitab-global", zone="global-cloud"))
+    msg = M.expect_refused(K.apply, letters("letters-global", zone="global-cloud"))
     results.append({"test": "global-cloud, restricted namespace", "expected": "refused", "passed": "forbidden" in msg})
     # 3 a Restricted workload in a permitted zone is admitted and lands there
-    K.apply(khitab("khitab-sovereign", zone="sovereign-cloud"))
-    node = [p["node"] for p in K.get("pods", ns="khitab", show=False) if p["name"].startswith("khitab-sovereign")]
+    K.apply(letters("letters-sovereign", zone="sovereign-cloud"))
+    node = [p["node"] for p in K.get("pods", ns="letters", show=False) if p["name"].startswith("letters-sovereign")]
     results.append({"test": "sovereign-cloud, restricted namespace", "expected": "admitted on sov-node-1", "passed": node == ["sov-node-1"]})
     # 4 a public workload is left alone
-    K.apply(khitab("benchmark", namespace="imaging-public"))
+    K.apply(letters("benchmark", namespace="imaging-public"))
     node = [p["node"] for p in K.get("pods", ns="imaging-public", show=False)]
     results.append({"test": "no zone, public namespace", "expected": "admitted anywhere", "passed": len(node) == 1})
     return results
@@ -234,20 +234,20 @@ print("\n✅ four tests pass: two refusals, one admission in the right zone, one
 # One thing the policy did not do. Look at the pods of the namespace:
 
 # %%
-pods = K.get("pods", ns="khitab")
+pods = K.get("pods", ns="letters")
 still_outside = [p["name"] for p in pods if p["node"] == "gc-node-1"]
 assert len(still_outside) == 2
 print(f"\n{len(still_outside)} pods admitted before enforcement still run outside the Kingdom.")
 print("Admission checks requests, not what already runs. Remove them and audit what exists:")
-for name in ("khitab", "khitab-second"):
-    K.delete("deployment", name, "khitab")
-assert not [p for p in K.get("pods", ns="khitab", show=False) if p["node"] == "gc-node-1"]
+for name in ("letters", "letters-second"):
+    K.delete("deployment", name, "letters")
+assert not [p for p in K.get("pods", ns="letters", show=False) if p["node"] == "gc-node-1"]
 print("✅ no Restricted pod on a node outside the permitted zones")
 
 # %% [markdown]
 # ## ✱ Stretch
 #
-# The policy matches deployments. Apply a `Job` in the `khitab` namespace with no node selector
+# The policy matches deployments. Apply a `Job` in the `letters` namespace with no node selector
 # and see where it runs. Extend `resourceRules` (group `batch`, resource `jobs`) and add the
 # test. Which other kinds create pods?
 

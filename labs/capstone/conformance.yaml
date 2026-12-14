@@ -1,4 +1,4 @@
-# Conformance audit of the Mihwar capstone cluster.
+# Conformance audit of the platform capstone cluster.
 #
 # The ten requirements below are the ones of the Kubernetes AI Conformance checklist for
 # v1.37 that a simulated cluster can demonstrate; ids and levels are the checklist's. Fill
@@ -10,7 +10,7 @@
 
 metadata:
   kubernetesVersion: v1.37
-  platformName: "Mihwar (emulated lab cluster)"
+  platformName: "Shared AI platform (emulated lab cluster)"
   repoUrl: ""            # your public repository
   pair: []               # the two names
 

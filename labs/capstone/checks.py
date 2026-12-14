@@ -4,7 +4,7 @@ Each takes the cluster K and returns (passed, text): a boolean, and the text tha
 the evidence file. Keep the text free of pod names and of anything personal: tenants only.
 """
 
-import mihwar as M
+import labcluster as M
 
 
 def accelerator_metrics(K):

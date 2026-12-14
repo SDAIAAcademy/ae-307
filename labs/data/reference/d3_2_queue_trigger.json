@@ -1,1 +1,1 @@
-"  - type: prometheus\n    metadata:\n      serverAddress: http://prometheus.monitoring:9090\n      query: sum(engine_requests_waiting{namespace=\"khitab\"})\n      threshold: \"1\"\n"
+"  - type: prometheus\n    metadata:\n      serverAddress: http://prometheus.monitoring:9090\n      query: sum(engine_requests_waiting{namespace=\"letters\"})\n      threshold: \"1\"\n"

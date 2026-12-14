@@ -1,5 +1,5 @@
 check: pod_autoscaling (MUST)
-run: 2026-11-15T15:01:55Z
+run: 2026-12-14T20:45:47Z
 result: pass
 
 POLICY              MINUTES OVER OBJECTIVE   REPLICA-HOURS   REQUESTS WITHIN OBJECTIVE

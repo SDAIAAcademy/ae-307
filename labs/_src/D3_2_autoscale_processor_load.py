@@ -3,7 +3,7 @@
 #
 # Day 3 · Session 2 (Why processor load is the wrong signal) · 25 min.
 #
-# Khitab's recorded morning, 06:00 to 12:00, climbs from a handful of requests to 1.3 a second.
+# The letter assistant's recorded morning, 06:00 to 12:00, climbs from a handful of requests to 1.3 a second.
 # You replay it against a fixed pool, then against the same pool autoscaled on processor load,
 # on queue depth and on requests in flight, and compare each policy by two numbers: minutes over
 # the time-to-first-token objective of 2 seconds, and replica-hours paid. Those two numbers per
@@ -34,7 +34,7 @@ else:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import mihwar as M
+import labcluster as M
 
 S = M.serving
 day = M.load_jsonl("traffic_day.jsonl.gz")
@@ -104,11 +104,11 @@ def scaled_object(trigger: str, min_replicas: int = 2, max_replicas: int = 8, wi
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
 metadata:
-  name: khitab
-  namespace: khitab
+  name: letters
+  namespace: letters
 spec:
   scaleTargetRef:
-    name: khitab-predictor
+    name: letters-predictor
   minReplicaCount: {min_replicas}
   maxReplicaCount: {max_replicas}
   advanced:
@@ -154,7 +154,7 @@ assert results["processor load, target 40%"]["replica-hours"] > 40
 # ✏️ **Exercise** · Return the trigger block (the YAML under `triggers:`, indented as `CPU_60`
 # is) of a `prometheus` trigger. Its `metadata` has `serverAddress`
 # `http://prometheus.monitoring:9090`, the `query`
-# `sum(engine_requests_waiting{namespace="khitab"})` and the `threshold` `"1"`: one waiting
+# `sum(engine_requests_waiting{namespace="letters"})` and the `threshold` `"1"`: one waiting
 # request per replica.
 
 # %%
@@ -163,7 +163,7 @@ def queue_trigger() -> str:
     return """  - type: prometheus
     metadata:
       serverAddress: http://prometheus.monitoring:9090
-      query: sum(engine_requests_waiting{namespace="khitab"})
+      query: sum(engine_requests_waiting{namespace="letters"})
       threshold: "1"
 """
     # END SOLUTION
@@ -206,7 +206,7 @@ assert len(bad) > 60 and len(downs) > 10
 # replica needs.
 #
 # ✏️ **Exercise** · Return the trigger block as in step 3, with a query that adds the two gauges
-# (`sum(engine_requests_waiting{namespace="khitab"}) + sum(engine_requests_running{namespace="khitab"})`)
+# (`sum(engine_requests_waiting{namespace="letters"}) + sum(engine_requests_running{namespace="letters"})`)
 # and the threshold `"9"`.
 
 # %%
@@ -215,7 +215,7 @@ def in_flight_trigger() -> str:
     return """  - type: prometheus
     metadata:
       serverAddress: http://prometheus.monitoring:9090
-      query: sum(engine_requests_waiting{namespace="khitab"}) + sum(engine_requests_running{namespace="khitab"})
+      query: sum(engine_requests_waiting{namespace="letters"}) + sum(engine_requests_running{namespace="letters"})
       threshold: "9"
 """
     # END SOLUTION

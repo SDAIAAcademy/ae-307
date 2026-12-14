@@ -1,4 +1,4 @@
-"""Writes the synthetic data of the case study, Rawasi Regional Health Authority, into labs/data/.
+"""Writes the synthetic data of the case study, a regional public health authority, into labs/data/.
 
 Standard library only, fixed seed: every run writes the same bytes. Nothing here is real: no
 person, no organisation, no price and no measurement. The cluster states (data/states/*.yaml)
@@ -107,8 +107,8 @@ def trace_mixed():
 # ----------------------------------------------------------------------------- jobs
 def jobs_week():
     """A week of job submissions, in minutes from Sunday 00:00 (the working week is Sunday to
-    Thursday). Three teams: imaging (training), khitab-dev (short evaluations and adapter
-    tuning) and records (the nightly Fihris embedding run and ad hoc re-indexing)."""
+    Thursday). Three teams: imaging (training), letters-dev (short evaluations and adapter
+    tuning) and records (the nightly embedding run of the indexing job and ad hoc re-indexing)."""
     rng = random.Random(SEED + 2)
     jobs = []
 
@@ -129,19 +129,19 @@ def jobs_week():
             add("imaging", "imaging-train", minute, 1, 2, run, kind="training")
         else:
             add("imaging", "imaging-train", minute, 4, 1, run * 0.8, kind="distributed-training")
-    # khitab-dev: 180 short jobs in working hours
+    # letters-dev: 180 short jobs in working hours
     for _ in range(180):
         day = rng.choices(range(7), [0.22, 0.22, 0.2, 0.18, 0.16, 0.01, 0.01])[0]
-        add("khitab-dev", "khitab-dev", day * 1440 + rng.uniform(8 * 60, 17.5 * 60), 1, 1, rng.uniform(5, 20), kind="evaluation")
+        add("letters-dev", "letters-dev", day * 1440 + rng.uniform(8 * 60, 17.5 * 60), 1, 1, rng.uniform(5, 20), kind="evaluation")
     # records: the nightly run (four jobs of two devices, submitted an hour after midnight, due three and
     # a half hours later) and 62 ad hoc jobs
     for day in range(7):
         start = day * 1440 + 60
         for k in range(4):
-            add("records", "fihris", start + k, 1, 2, rng.uniform(55, 70), priority=100, kind="nightly-embedding", deadline=day * 1440 + 270)
+            add("records", "indexer", start + k, 1, 2, rng.uniform(55, 70), priority=100, kind="nightly-embedding", deadline=day * 1440 + 270)
     for _ in range(62):
         day = rng.choices(range(7), [0.2, 0.2, 0.2, 0.2, 0.18, 0.01, 0.01])[0]
-        add("records", "fihris", day * 1440 + rng.uniform(9 * 60, 16 * 60), 1, 1, rng.uniform(20, 60), kind="reindex")
+        add("records", "indexer", day * 1440 + rng.uniform(9 * 60, 16 * 60), 1, 1, rng.uniform(20, 60), kind="reindex")
     jobs.sort(key=lambda j: (j["submit_min"], j["team"], j["run_min"]))
     for i, j in enumerate(jobs):
         j["id"] = f"job-{i + 1:03d}"
@@ -150,14 +150,14 @@ def jobs_week():
 
 # ----------------------------------------------------------------------------- metrics
 ALLOCATION = {  # device -> (model, namespace, pod, hours allocated, behaviour)
-    "gpu-0": ("S24", "fihris", "fihris-embed-nightly-x7k2p", (1, 5), "busy"),
-    "gpu-1": ("S24", "khitab-dev", "eval-runner-m4d9s", (8, 17), "bursty"),
-    "gpu-2": ("L48", "khitab", "khitab-predictor-q8v2n", (0, 24), "traffic"),
-    "gpu-3": ("L48", "khitab", "khitab-predictor-t5k7w", (0, 24), "traffic"),
+    "gpu-0": ("S24", "indexer", "indexer-embed-nightly-x7k2p", (1, 5), "busy"),
+    "gpu-1": ("S24", "letters-dev", "eval-runner-m4d9s", (8, 17), "bursty"),
+    "gpu-2": ("L48", "letters", "letters-predictor-q8v2n", (0, 24), "traffic"),
+    "gpu-3": ("L48", "letters", "letters-predictor-t5k7w", (0, 24), "traffic"),
     "gpu-4": ("L48", "imaging-train", "segment-train-b6r4z", (8, 22), "busy"),
     "gpu-5": ("L48", "imaging-train", "notebook-imaging-0", (0, 24), "idle"),
     "gpu-6": ("L48", "imaging-train", "detect-train-h2n8c", (0, 24), "busy"),
-    "gpu-7": ("S24", "fihris", "fihris-embed-nightly-p3w6d", (1, 5), "busy"),
+    "gpu-7": ("S24", "indexer", "indexer-embed-nightly-p3w6d", (1, 5), "busy"),
 }
 MEM = {"S24": 24, "L48": 48}
 
@@ -191,7 +191,7 @@ def metrics_day():
             power = 60 + (290 if model == "L48" else 150) * util
             if dev == "gpu-3" and hour >= 14:
                 temp += 14
-            labels = f'device="{dev}",node="mihwar-lab-0",model="{model}",namespace="{ns_}",pod="{pod_}"'
+            labels = f'device="{dev}",node="platform-lab-0",model="{model}",namespace="{ns_}",pod="{pod_}"'
             rows.append((labels, round(max(0.0, util), 3), round(used * 2**30), MEM[model] * 2**30, round(power, 1), round(temp, 1)))
         lines += [f"accelerator_utilization_ratio{{{l}}} {u}" for l, u, *_ in rows]
         lines += ["# HELP accelerator_memory_used_bytes Device memory in use.", "# TYPE accelerator_memory_used_bytes gauge"]
@@ -205,12 +205,12 @@ def metrics_day():
         if hour >= 14:
             errors += rng.randrange(0, 4)
         lines += ["# HELP accelerator_memory_errors_total Uncorrectable memory errors since the driver started.", "# TYPE accelerator_memory_errors_total counter",
-                  f'accelerator_memory_errors_total{{device="gpu-3",node="mihwar-lab-0",model="L48"}} {errors}']
+                  f'accelerator_memory_errors_total{{device="gpu-3",node="platform-lab-0",model="L48"}} {errors}']
         lines += ["# HELP engine_requests_total Letters drafted, by clinic group.", "# TYPE engine_requests_total counter"]
         for _ in range(int(40 * HOURLY_RATE[int(hour)])):
             counts[rng.choice(mrns)] += 1
         for m in mrns[:6 + i % 5]:
-            lines.append(f'engine_requests_total{{namespace="khitab",pod="khitab-predictor-q8v2n",clinic="outpatient",patient_mrn="{m}"}} {counts[m]}')
+            lines.append(f'engine_requests_total{{namespace="letters",pod="letters-predictor-q8v2n",clinic="outpatient",patient_mrn="{m}"}} {counts[m]}')
         scrapes.append({"i": i, "minute": i * 15, "text": "\n".join(lines) + "\n"})
     return scrapes
 
@@ -218,11 +218,11 @@ def metrics_day():
 # ----------------------------------------------------------------------------- register, prices, sizing
 REGISTER = [
     # asset, owner, classification, personal data, namespace, permitted hosting zones
-    ("Patient letters and their source records", "Patient communications lead", "Restricted", "yes (health data)", "khitab", "authority-dc;sovereign-cloud"),
-    ("Khitab adapter-tuning and evaluation sets (de-identified letters)", "Patient communications lead", "Restricted", "yes (pseudonymised)", "khitab-dev", "authority-dc;sovereign-cloud"),
+    ("Patient letters and their source records", "Patient communications lead", "Restricted", "yes (health data)", "letters", "authority-dc;sovereign-cloud"),
+    ("Letter-assistant adapter-tuning and evaluation sets (de-identified letters)", "Patient communications lead", "Restricted", "yes (pseudonymised)", "letters-dev", "authority-dc;sovereign-cloud"),
     ("Imaging studies with patient identifiers", "Imaging team lead", "Restricted", "yes (health data)", "imaging-train", "authority-dc;sovereign-cloud"),
     ("Public imaging benchmark sets", "Imaging team lead", "Public", "no", "imaging-public", "authority-dc;sovereign-cloud;global-cloud"),
-    ("Clinical record index (Fihris embeddings)", "Records data engineer", "Restricted", "yes (health data)", "fihris", "authority-dc;sovereign-cloud"),
+    ("Clinical record index (embeddings of the indexing job)", "Records data engineer", "Restricted", "yes (health data)", "indexer", "authority-dc;sovereign-cloud"),
     ("Outbreak surveillance line lists", "Data protection officer", "Secret", "yes (health data)", "surveillance", "authority-dc"),
     ("Published service statistics", "Finance and capacity analyst", "Public", "no", "open-stats", "authority-dc;sovereign-cloud;global-cloud"),
 ]
@@ -241,8 +241,8 @@ PRICES = {
 }
 
 SIZING = {
-    "_note": "Synthetic model card and forecast for Khitab. The arithmetic of lab 4.3 starts here.",
-    "model": {"name": "khitab-s", "parameters": 8.0e9, "bytes_per_parameter": 2, "layers": 32, "kv_heads": 8, "head_dim": 128, "kv_bytes_per_value": 2},
+    "_note": "Synthetic model card and forecast for the letter assistant. The arithmetic of lab 4.3 starts here.",
+    "model": {"name": "letters-s", "parameters": 8.0e9, "bytes_per_parameter": 2, "layers": 32, "kv_heads": 8, "head_dim": 128, "kv_bytes_per_value": 2},
     "context_tokens": 8192,
     "device": {"model": "L48", "memory_gib": 48, "usable_fraction": 0.90, "engine_overhead_gib": 2.0, "power_watts_full": 350, "power_watts_idle": 60},
     "engine": {"max_concurrency_within_objective": 12, "mean_request_seconds_at_that_concurrency": 33.0, "output_tokens_per_second_at_that_concurrency": 294},
@@ -293,7 +293,7 @@ def cost_reference():
 
 # ----------------------------------------------------------------------------- node demand for lab 3.4
 def node_demand():
-    """Devices wanted over one day, every five minutes, by accelerator type: L48 for Khitab
+    """Devices wanted over one day, every five minutes, by accelerator type: L48 for the letter assistant
     replicas and imaging jobs, S24 for the embedding run and evaluations."""
     rng = random.Random(SEED + 3)
     rows = []
@@ -318,21 +318,21 @@ NODE_GROUPS = {
 
 # ----------------------------------------------------------------------------- the morning of lab 4.2
 def morning_devices():
-    """The morning ramp on the five 48 GiB devices: Khitab's wanted replicas minute by minute,
+    """The morning ramp on the five 48 GiB devices: the letter assistant's wanted replicas minute by minute,
     the last job of the nightly run and two imaging training jobs. Designed, not sampled."""
     wanted = []
     for m in range(240):
         wanted.append(1 if m < 10 else 2 if m < 20 else 3 if m < 35 else 4 if m < 50 else 5 if m < 180 else 4 if m < 195 else 3 if m < 210 else 2)
     return {
-        "_note": "Synthetic morning on Mihwar's five 48 GiB devices, minute 0 when the first clinics open. Not a measurement.",
+        "_note": "Synthetic morning on the platform's five 48 GiB devices, minute 0 when the first clinics open. Not a measurement.",
         "devices": 5,
         "minutes": 240,
         "cold_start_s": 45,
         "checkpoint_write_s": 75,
-        "khitab_start_replicas": 1,
-        "khitab_desired": wanted,
+        "letters_start_replicas": 1,
+        "letters_desired": wanted,
         "jobs": [
-            {"name": "fihris-night-4", "tenant": "records", "devices": 2, "work_min": 100, "done_min": 72, "checkpoint_every_min": 30,
+            {"name": "indexer-night-4", "tenant": "records", "devices": 2, "work_min": 100, "done_min": 72, "checkpoint_every_min": 30,
              "started_min": -72, "submitted_min": -72, "running_at_start": True, "deadline_min": 45},
             {"name": "imaging-train-17", "tenant": "imaging", "devices": 2, "work_min": 480, "done_min": 190, "checkpoint_every_min": 30,
              "started_min": -190, "submitted_min": -190, "running_at_start": True},

@@ -3,7 +3,7 @@
 #
 # Day 2 · Session 1 (Admission before scheduling) · 25 min.
 #
-# Mihwar leaves six of its eight devices to batch work; two serve Khitab. The recorded week has
+# The platform leaves six of its eight devices to batch work; two serve the letter assistant. The recorded week has
 # 420 jobs from three teams. You replay it once with no governance, then under one cluster queue
 # per team with a nominal quota, and read what the quotas gave each team and what they cost.
 # The replay report is the evidence of outcome 2: wait time per team, and no distributed job
@@ -34,7 +34,7 @@ else:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import mihwar as M
+import labcluster as M
 
 jobs = M.load_jsonl("jobs_week.jsonl")
 print(len(jobs), "jobs; the first of a nightly run, and the first distributed training job:")
@@ -55,7 +55,7 @@ ungoverned = M.queues.replay(jobs, capacity=6)
 base = ungoverned.table("no queues: first come, first served")
 
 # %% [markdown]
-# **Look at** `khitab-dev`: its jobs run 5 to 20 minutes. How long do they wait, and behind whom?
+# **Look at** `letters-dev`: its jobs run 5 to 20 minutes. How long do they wait, and behind whom?
 
 # %% [markdown]
 # ## 2 · One cluster queue per team
@@ -64,14 +64,14 @@ base = ungoverned.table("no queues: first come, first served")
 # unused quota of its queue; until then it is suspended and holds nothing. The local queues
 # (one per team namespace) and the resource flavour are supplied in `data/queues_local.yaml`.
 #
-# ✏️ **Exercise** · Return the manifests of three cluster queues named `imaging`, `khitab-dev`
+# ✏️ **Exercise** · Return the manifests of three cluster queues named `imaging`, `letters-dev`
 # and `records` (API `kueue.x-k8s.io/v1beta2`), separated by `---`. Each has
-# `namespaceSelector: {}` and one resource group covering `sim.mihwar.example/gpu` with one
+# `namespaceSelector: {}` and one resource group covering `sim.platform.example/gpu` with one
 # flavour named `default` whose `nominalQuota` is the argument for that team. The defaults are
 # the platform lead's first proposal: 3, 1 and 2.
 
 # %%
-def cluster_queues(imaging: int = 3, khitab_dev: int = 1, records: int = 2) -> str:
+def cluster_queues(imaging: int = 3, letters_dev: int = 1, records: int = 2) -> str:
     # BEGIN SOLUTION
     one = """
 apiVersion: kueue.x-k8s.io/v1beta2
@@ -81,14 +81,14 @@ metadata:
 spec:
   namespaceSelector: {{}}
   resourceGroups:
-  - coveredResources: ["sim.mihwar.example/gpu"]
+  - coveredResources: ["sim.platform.example/gpu"]
     flavors:
     - name: default
       resources:
-      - name: sim.mihwar.example/gpu
+      - name: sim.platform.example/gpu
         nominalQuota: {quota}
 """
-    return "---".join(one.format(name=n, quota=q) for n, q in (("imaging", imaging), ("khitab-dev", khitab_dev), ("records", records)))
+    return "---".join(one.format(name=n, quota=q) for n, q in (("imaging", imaging), ("letters-dev", letters_dev), ("records", records)))
     # END SOLUTION
 
 # %%
@@ -97,7 +97,7 @@ manifests = M.attempt("d2_1_cluster_queues", cluster_queues)
 parsed = M.queues.parse_queues([manifests, local_queues])
 quotas = {name: q["nominal"] for name, q in parsed["cluster_queues"].items()}
 print("nominal quotas:", quotas)
-assert quotas == {"imaging": 3, "khitab-dev": 1, "records": 2} and sum(quotas.values()) == 6
+assert quotas == {"imaging": 3, "letters-dev": 1, "records": 2} and sum(quotas.values()) == 6
 print("✅ three queues; the quotas add up to the six devices")
 
 # %% [markdown]
@@ -109,11 +109,11 @@ q = governed.table("quotas 3 / 1 / 2")
 print()
 M.table([{"team": t, "median wait before": base["wait"][t]["wait_median_min"], "after": q["wait"][t]["wait_median_min"],
           "p90 before": base["wait"][t]["wait_p90_min"], "after ": q["wait"][t]["wait_p90_min"]} for t in base["wait"]])
-assert q["wait"]["khitab-dev"]["wait_median_min"] < base["wait"]["khitab-dev"]["wait_median_min"] / 5
+assert q["wait"]["letters-dev"]["wait_median_min"] < base["wait"]["letters-dev"]["wait_median_min"] / 5
 assert q["deadline"]["missed"] == 7 and q["jobs_never_admitted"] == 21 and q["jobs_partly_placed"] == 0
 
 # %% [markdown]
-# **Look at** three things. The short jobs of `khitab-dev` no longer wait behind long ones. The
+# **Look at** three things. The short jobs of `letters-dev` no longer wait behind long ones. The
 # nightly run is now late every night: its four jobs need two devices each and the queue admits
 # one at a time, while four devices stand idle. And 21 imaging jobs were never admitted: they
 # need four devices and their queue will never have more than three.

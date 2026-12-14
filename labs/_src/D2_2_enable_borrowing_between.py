@@ -34,7 +34,7 @@ sys.path.insert(0, os.getcwd())
 
 import copy
 import yaml
-import mihwar as M
+import labcluster as M
 
 jobs = M.load_jsonl("jobs_week.jsonl")
 supplied = [d for d in yaml.safe_load_all(M.read_text("queues_three_teams.yaml")) if d]   # lab 2.1, finished
@@ -63,14 +63,14 @@ def in_cohort(docs: list, cohort: str) -> list:
 
 # %%
 def _cohort_check():
-    docs = in_cohort(supplied, "mihwar")
+    docs = in_cohort(supplied, "platform")
     if not any(d["spec"].get("cohortName") for d in docs if d["kind"] == "ClusterQueue"):
         raise NotImplementedError
     return docs
 
 lending = M.attempt("d2_2_in_cohort", _cohort_check)
 names = {q["name"]: q["cohort"] for q in M.queues.parse_queues(lending)["cluster_queues"].values()}
-assert names == {"imaging": "mihwar", "khitab-dev": "mihwar", "records": "mihwar"}, names
+assert names == {"imaging": "platform", "letters-dev": "platform", "records": "platform"}, names
 print("✅ three queues, one cohort:", names)
 
 # %% [markdown]
@@ -78,7 +78,7 @@ print("✅ three queues, one cohort:", names)
 
 # %%
 old = copy.deepcopy(supplied)
-old[0]["spec"]["cohort"] = "mihwar"
+old[0]["spec"]["cohort"] = "platform"
 M.expect_refused(M.queues.parse_queues, old)
 
 # %% [markdown]
@@ -111,7 +111,7 @@ def losers(fixed: dict, borrowed: dict) -> list:
 # %%
 lost_out = M.attempt("d2_2_losers", losers, fixed, borrowed)
 print("lost what the quota gave them:", lost_out)
-assert lost_out == ["khitab-dev", "records"]
+assert lost_out == ["letters-dev", "records"]
 same = all(borrowed["wait"][t] == ungoverned["wait"][t] for t in fixed["wait"])
 print("identical to the week with no queues at all:", same)
 assert same
@@ -149,7 +149,7 @@ reclaimed = M.queues.replay(jobs, queues=reclaiming).table("one cohort, borrowin
 print()
 M.table([{"team": t, "fixed": fixed["wait"][t]["wait_median_min"], "borrowing": borrowed["wait"][t]["wait_median_min"], "with reclaim": reclaimed["wait"][t]["wait_median_min"]} for t in fixed["wait"]],
         title="median wait in minutes")
-assert reclaimed["wait"]["khitab-dev"]["wait_median_min"] <= fixed["wait"]["khitab-dev"]["wait_median_min"]
+assert reclaimed["wait"]["letters-dev"]["wait_median_min"] <= fixed["wait"]["letters-dev"]["wait_median_min"]
 assert reclaimed["deadline"]["missed"] == 0 and reclaimed["evictions"] > 100
 
 # %% [markdown]
@@ -173,9 +173,9 @@ cost = M.attempt("d2_2_cost", eviction_cost, reclaimed, jobs)
 print(cost)
 assert cost["evictions"] == reclaimed["evictions"] and 0.01 < cost["lost_share"] < 0.10
 M.table([
-    {"policy": "no queues", "khitab-dev median wait": ungoverned["wait"]["khitab-dev"]["wait_median_min"], "imaging median wait": ungoverned["wait"]["imaging"]["wait_median_min"], "nights late": ungoverned["deadline"]["missed"], "utilisation": M.pct(ungoverned["utilisation"]), "work lost (device-h)": 0.0},
-    {"policy": "fixed quotas", "khitab-dev median wait": fixed["wait"]["khitab-dev"]["wait_median_min"], "imaging median wait": fixed["wait"]["imaging"]["wait_median_min"], "nights late": fixed["deadline"]["missed"], "utilisation": M.pct(fixed["utilisation"]), "work lost (device-h)": 0.0},
-    {"policy": "borrowing + reclaim", "khitab-dev median wait": reclaimed["wait"]["khitab-dev"]["wait_median_min"], "imaging median wait": reclaimed["wait"]["imaging"]["wait_median_min"], "nights late": reclaimed["deadline"]["missed"], "utilisation": M.pct(reclaimed["utilisation"]), "work lost (device-h)": reclaimed["lost_device_hours"]},
+    {"policy": "no queues", "letters-dev median wait": ungoverned["wait"]["letters-dev"]["wait_median_min"], "imaging median wait": ungoverned["wait"]["imaging"]["wait_median_min"], "nights late": ungoverned["deadline"]["missed"], "utilisation": M.pct(ungoverned["utilisation"]), "work lost (device-h)": 0.0},
+    {"policy": "fixed quotas", "letters-dev median wait": fixed["wait"]["letters-dev"]["wait_median_min"], "imaging median wait": fixed["wait"]["imaging"]["wait_median_min"], "nights late": fixed["deadline"]["missed"], "utilisation": M.pct(fixed["utilisation"]), "work lost (device-h)": 0.0},
+    {"policy": "borrowing + reclaim", "letters-dev median wait": reclaimed["wait"]["letters-dev"]["wait_median_min"], "imaging median wait": reclaimed["wait"]["imaging"]["wait_median_min"], "nights late": reclaimed["deadline"]["missed"], "utilisation": M.pct(reclaimed["utilisation"]), "work lost (device-h)": reclaimed["lost_device_hours"]},
 ])
 print(f"\nDecision for the platform lead: borrowing with reclaim. It costs {M.pct(cost['lost_share'])} of the week's work in restarts,")
 print("paid by the borrower, and the imaging team should checkpoint its jobs to pay less.")

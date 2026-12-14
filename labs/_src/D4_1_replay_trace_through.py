@@ -4,7 +4,7 @@
 # Day 4 · Session 1 (Load-aware inference gateways) · 25 min.
 #
 # One recorded hour of mixed traffic: clinicians drafting letters (interactive) and the records
-# office re-summarising files in bulk (batch), 5,066 requests against six replicas of Khitab.
+# office re-summarising files in bulk (batch), 5,066 requests against six replicas of the letter assistant.
 # You replay it through round robin, write a picker that reads each replica's queue, add
 # affinity for the replica that already holds a request's prompt prefix, and build the goodput
 # table that carries the routing recommendation. The table is the evidence of outcome 4.
@@ -34,7 +34,7 @@ else:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import mihwar as M
+import labcluster as M
 
 S = M.serving
 trace = M.load_jsonl("trace_mixed.jsonl.gz")
@@ -189,7 +189,7 @@ def recommendation(goodput: list) -> dict:
     # BEGIN SOLUTION
     best = max(goodput, key=lambda g: g["goodput_per_s"])
     return {"picker": best["picker"], "goodput_gain": round(best["goodput_per_s"] / goodput[0]["goodput_per_s"] - 1, 3),
-            "caveat": "One recorded hour on a synthetic engine profile with nine prefixes: repeat on Khitab's own traffic before fixing the weight."}
+            "caveat": "One recorded hour on a synthetic engine profile with nine prefixes: repeat on the letter assistant's own traffic before fixing the weight."}
     # END SOLUTION
 
 # %%

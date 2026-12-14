@@ -3,7 +3,7 @@
 #
 # Day 3 · Session 1 (Serving operators and weights as artefacts) · 25 min.
 #
-# Khitab moves from a hand-written deployment to a serving operator. You write one
+# The letter assistant moves from a hand-written deployment to a serving operator. You write one
 # `InferenceService` whose weights come from the artefact registry, read what the operator made
 # of it, watch a moved tag change what clinicians are served without anyone applying anything,
 # and pin the weights by digest. No model runs: the engine is a stand-in, the objects are real.
@@ -34,14 +34,14 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import yaml
-import mihwar as M
+import labcluster as M
 
-REPO = "registry.mihwar.example/models/khitab-s"
+REPO = "registry.platform.example/models/letters-s"
 
 # %% [markdown]
 # ## 1 · The registry
 #
-# The weights of Khitab's model are stored as an artefact in the same registry as the container
+# The weights of the letter assistant's model are stored as an artefact in the same registry as the container
 # images. A *tag* is a name somebody chose; a *digest* is the hash of the content.
 
 # %%
@@ -57,21 +57,21 @@ M.table([{"tag": t["tag"], "digest": t["digest"][:19], "size GB": t["size_gb"], 
 # ## 2 · One resource for the whole service
 #
 # ✏️ **Exercise** · Return the manifest of an `InferenceService` (API `serving.kserve.io/v1beta1`)
-# named `khitab` in the namespace `khitab`. Under `spec.predictor`: `minReplicas: 2`; a
+# named `letters` in the namespace `letters`. Under `spec.predictor`: `minReplicas: 2`; a
 # `resourceClaims` entry named `accelerator` that uses the supplied template
 # `large-accelerator`; and a `model` with `modelFormat.name: huggingface`, the `storageUri`
-# `oci://registry.mihwar.example/models/khitab-s:1.2`, and `resources` that request 4 CPUs and
+# `oci://registry.platform.example/models/letters-s:1.2`, and `resources` that request 4 CPUs and
 # 24Gi of memory and name the claim (`claims: [{name: accelerator}]`).
 
 # %%
-def inference_service(storage_uri: str = "oci://registry.mihwar.example/models/khitab-s:1.2") -> str:
+def inference_service(storage_uri: str = "oci://registry.platform.example/models/letters-s:1.2") -> str:
     # BEGIN SOLUTION
     return f"""
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
-  name: khitab
-  namespace: khitab
+  name: letters
+  namespace: letters
 spec:
   predictor:
     minReplicas: 2
@@ -95,7 +95,7 @@ spec:
 manifest = M.attempt("d3_1_isvc", inference_service)
 K.apply(manifest)
 print()
-isvc = K.get("inferenceservices", ns="khitab")[0]
+isvc = K.get("inferenceservices", ns="letters")[0]
 assert isvc["ready"] == "True" and isvc["pinned"].startswith("tag")
 print("\n✅ one resource applied; the service is ready")
 
@@ -105,12 +105,12 @@ print("\n✅ one resource applied; the service is ready")
 # You applied one object. Read what exists now.
 
 # %%
-status = K.raw("inferenceservice", "khitab", "khitab")["status"]
+status = K.raw("inferenceservice", "letters", "letters")["status"]
 print("created by the operator:", *status["created"], sep="\n  ")
 print()
-pods = K.get("pods", ns="khitab")
+pods = K.get("pods", ns="letters")
 print()
-deployment = K.raw("deployment", "khitab-predictor", "khitab")
+deployment = K.raw("deployment", "letters-predictor", "letters")
 tpl = deployment["spec"]["template"]["spec"]
 print("init container :", tpl["initContainers"][0]["name"], "->", tpl["initContainers"][0]["image"][:70] + "…")
 print("engine         :", tpl["containers"][0]["image"], tpl["containers"][0]["args"])
@@ -135,12 +135,12 @@ assert "@sha256:" in tpl["initContainers"][0]["image"]
 # %%
 nightly = next(t["digest"] for t in tags if t["tag"] == "latest")
 K.registry.retag(REPO, "1.2", nightly)                    # the pipeline's push
-K.delete("pod", pods[0]["name"], "khitab")                # an ordinary restart
+K.delete("pod", pods[0]["name"], "letters")                # an ordinary restart
 print()
 K.events(7)
 print()
-now = K.get("inferenceservices", ns="khitab")[0]
-served_second = K.raw("inferenceservice", "khitab", "khitab")["status"]["digest"]
+now = K.get("inferenceservices", ns="letters")[0]
+served_second = K.raw("inferenceservice", "letters", "letters")["status"]["digest"]
 assert served_second == nightly and served_second != served_first
 print("\nClinicians are now served weights that nobody evaluated. No manifest changed; no review saw it.")
 
@@ -167,12 +167,12 @@ doc = yaml.safe_load(manifest)
 doc["spec"]["predictor"]["model"]["storageUri"] = uri
 K.apply(doc)
 print()
-K.get("inferenceservices", ns="khitab")
+K.get("inferenceservices", ns="letters")
 
 # the proof: move the tag again, restart a replica, and nothing changes
 K.registry.retag(REPO, "1.2", nightly)
-K.delete("pod", K.get("pods", ns="khitab", show=False)[0]["name"], "khitab")
-after = K.raw("inferenceservice", "khitab", "khitab")["status"]
+K.delete("pod", K.get("pods", ns="letters", show=False)[0]["name"], "letters")
+after = K.raw("inferenceservice", "letters", "letters")["status"]
 assert after["digest"] == served_first and after["pinned"] == "digest"
 print("\n✅ pinned: the tag moved again, a replica restarted, and the service still serves the evaluated weights")
 
@@ -198,5 +198,5 @@ print("\n✅ pinned: the tag moved again, a replica restarted, and the service s
 #
 # ## Carry forward
 #
-# The capstone's provided cluster serves Khitab from a tag. Your pinned manifest is the fix, and
+# The capstone's provided cluster serves the letter assistant from a tag. Your pinned manifest is the fix, and
 # the two listings of this lab (before and after) are the evidence.

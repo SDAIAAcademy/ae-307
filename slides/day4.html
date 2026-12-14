@@ -52,15 +52,15 @@
     <pre class="code s" data-file="InferencePool"><code class="language-yaml">apiVersion: inference.networking.k8s.io/v1
 kind: InferencePool
 metadata:
-  name: khitab
+  name: letters
 spec:
   selector:
     matchLabels:
-      app: khitab-predictor
+      app: letters-predictor
   targetPorts:
   - number: 8000
   endpointPickerRef:
-    name: khitab-epp
+    name: letters-epp
     port:
       number: 9002</code></pre>
     <ul class="bullets">
@@ -116,12 +116,12 @@ spec:
   <div class="kicker">Checkpoint</div>
   <h2>Two routing policies, one claim</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">A vendor shows that its gateway completes 9% more requests per second than round robin. Khitab's objective is a first token within 2 seconds. Which evidence would let you recommend it?</p>
+    <p class="lead">A vendor shows that its gateway completes 9% more requests per second than round robin. The letter assistant's objective is a first token within 2 seconds. Which evidence would let you recommend it?</p>
     <div class="opts">
       <div class="opt" data-why="Counts answers regardless of when they arrived: late answers raise throughput and help no clinician">The same result on a longer run of the vendor's test</div>
       <div class="opt" data-why="Measures the cache and not the service: hits can rise while the tail gets longer">A higher share of prefix-cache hits than round robin</div>
       <div class="opt" data-why="Compares hardware, not routing: more replicas would improve any policy">The same throughput on fewer replicas of a faster device</div>
-      <div class="opt" data-ok>Goodput against the 2-second objective, on Khitab's own trace and replicas, for both policies</div>
+      <div class="opt" data-ok>Goodput against the 2-second objective, on the letter assistant's own trace and replicas, for both policies</div>
     </div>
     <div class="callout tip why"><b>Why.</b> A routing claim is tested by holding trace, replicas and objective fixed and counting only requests served in time.</div>
   </div>
@@ -136,12 +136,12 @@ spec:
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" data-label="Held devices" id="every-device-is-held-when-the-clinics-open" data-lo="LO2">
-  <div class="kicker">Mihwar's five 48 GiB devices, minute 0 of the morning</div>
-  <h2>Every device is held when the clinics open, and Khitab will want four more</h2>
+  <div class="kicker">Five 48 GiB devices, minute 0 of the morning</div>
+  <h2>Every device is held when the clinics open; the assistant will want four more</h2>
   <div class="cols cols-2 mid">
     <table class="t small">
       <tr><th class="num">Devices</th><th>Held by</th><th>State</th></tr>
-      <tr><td class="num">1</td><td>Khitab, one replica</td><td>serving</td></tr>
+      <tr><td class="num">1</td><td>letter assistant, one replica</td><td>serving</td></tr>
       <tr class="hl"><td class="num">2</td><td>nightly run, last job</td><td>28 min left, deadline minute 45</td></tr>
       <tr><td class="num">2</td><td>imaging training</td><td>about 5 h left, checkpoint every 30 min</td></tr>
       <tr><td class="num">0</td><td>imaging training, a second job</td><td>waiting, wants 2</td></tr>
@@ -168,7 +168,7 @@ value: 100000
 preemptionPolicy: PreemptLowerPriority
 globalDefault: false
 ---
-# in the pod template of each Khitab replica
+# in the pod template of each letter-assistant replica
 spec:
   priorityClassName: serving</code></pre>
     <ul class="bullets">
@@ -182,15 +182,15 @@ spec:
 
 <section class="slide" data-label="Order is not enough" id="ordering-the-queue-frees-no-device" data-lo="LO2">
   <div class="kicker">The same morning, replayed three ways</div>
-  <h2>Ordering the queue frees no device: Khitab needs the right to evict</h2>
+  <h2>Ordering the queue frees no device: the letter assistant needs the right to evict</h2>
   <table class="t">
-    <tr><th>Policy</th><th class="num">Khitab replica-minutes short</th><th class="num">Evictions</th><th class="num">Batch work lost, device-min</th></tr>
+    <tr><th>Policy</th><th class="num">Letter-assistant replica-minutes short</th><th class="num">Evictions</th><th class="num">Batch work lost, device-min</th></tr>
     <tr><td>no classes</td><td class="num">497</td><td class="num">0</td><td class="num">0</td></tr>
     <tr><td>serving first, <code>Never</code> evicts</td><td class="num">317</td><td class="num">0</td><td class="num">0</td></tr>
     <tr class="hl"><td>serving over batch, may evict</td><td class="num">4</td><td class="num">2</td><td class="num">74</td></tr>
   </table>
-  <div class="callout warn mt"><b>With no classes, the waiting training job took the nightly run's devices at minute 28.</b> It was first in line; Khitab ran on one replica until that job ended at minute 118.</div>
-  <aside class="notes"><p>Lab 4.2, steps 1 and 2. Replica-minutes short adds up, minute by minute, the replicas the autoscaler wanted and did not have ready. With <code>Never</code>, Khitab goes first when the nightly run ends at minute 28 and then waits, because nothing else ends within the four hours replayed. Non-preempting priority is right for work that should go first and must not destroy anyone's progress, such as a high-priority training job; it is wrong for a service with users at the door.</p></aside>
+  <div class="callout warn mt"><b>With no classes, the waiting training job took the nightly run's devices at minute 28.</b> It was first in line; the letter assistant ran on one replica until that job ended at minute 118.</div>
+  <aside class="notes"><p>Lab 4.2, steps 1 and 2. Replica-minutes short adds up, minute by minute, the replicas the autoscaler wanted and did not have ready. With <code>Never</code>, the letter assistant goes first when the nightly run ends at minute 28 and then waits, because nothing else ends within the four hours replayed. Non-preempting priority is right for work that should go first and must not destroy anyone's progress, such as a high-priority training job; it is wrong for a service with users at the door.</p></aside>
 </section>
 
 <section class="slide" data-label="The victim" id="preemption-evicted-the-job-with-a-deadline" data-lo="LO2">
@@ -214,7 +214,7 @@ spec:
   <div class="kicker">serving 100000 · batch-deadline 10000 · batch 1000</div>
   <h2>A class for work with a deadline puts the loss where the owners agreed</h2>
   <table class="t">
-    <tr><th>Policy</th><th class="num">Khitab replica-minutes short</th><th class="num">Nightly run late, min</th><th class="num">Batch work lost, device-min</th></tr>
+    <tr><th>Policy</th><th class="num">Letter-assistant replica-minutes short</th><th class="num">Nightly run late, min</th><th class="num">Batch work lost, device-min</th></tr>
     <tr><td>serving over batch</td><td class="num">4</td><td class="num">over 195</td><td class="num">74</td></tr>
     <tr class="hl"><td>serving, deadline batch, training</td><td class="num">4</td><td class="num">0</td><td class="num">54</td></tr>
   </table>
@@ -230,7 +230,7 @@ spec:
   <div class="kicker">terminationGracePeriodSeconds on the training pods; a checkpoint takes 75 s</div>
   <h2>The grace period decides what an eviction costs, and the replica pays for it</h2>
   <table class="t small">
-    <tr><th class="num">Grace period, s</th><th class="num">Khitab replica-minutes short</th><th class="num">Training work lost, device-min</th></tr>
+    <tr><th class="num">Grace period, s</th><th class="num">Letter-assistant replica-minutes short</th><th class="num">Training work lost, device-min</th></tr>
     <tr><td class="num">0</td><td class="num">3.2</td><td class="num">54.3</td></tr>
     <tr><td class="num">30, the default</td><td class="num">4.0</td><td class="num">54.3</td></tr>
     <tr class="hl"><td class="num">90</td><td class="num">6.0</td><td class="num">0</td></tr>
@@ -248,7 +248,7 @@ spec:
 kind: ResourceQuota
 metadata:
   name: serving-pods
-  namespace: khitab
+  namespace: letters
 spec:
   hard:
     pods: "6"
@@ -263,7 +263,7 @@ spec:
       <li>The quota also caps the class: six pods, one above today's peak.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Lab 4.2, step 5. The cluster setting is the ResourceQuota admission plugin's <code>limitedResources</code>, with a match on the PriorityClass scope; the documentation's page on resource quotas shows it. Without it, the imaging team could name <code>serving</code> in a training pod and evict Khitab. The quota of six is a decision about the most the top class can take from batch work at any moment.</p></aside>
+  <aside class="notes"><p>Lab 4.2, step 5. The cluster setting is the ResourceQuota admission plugin's <code>limitedResources</code>, with a match on the PriorityClass scope; the documentation's page on resource quotas shows it. Without it, the imaging team could name <code>serving</code> in a training pod and evict the letter assistant. The quota of six is a decision about the most the top class can take from batch work at any moment.</p></aside>
 </section>
 
 <section class="slide" id="check-priority-and-preemption" data-lo="LO2">
@@ -310,7 +310,7 @@ spec:
     <div class="card c-teal"><h4>Key-value cache</h4><p class="small">2 × layers × key-value heads × head dimension × bytes, per token</p><p class="small mb0">2 × 32 × 8 × 128 × 2 = 131,072 bytes a token<br>× 8,192 tokens = <b>1.0 GiB a sequence</b></p></div>
   </div>
   <div class="callout tip mt"><b>On a busy replica the cache, not the model, fills the device.</b> Doubling the context doubles it.</div>
-  <aside class="notes"><p>For every token read or written the engine keeps one key and one value vector per key-value head in every layer: that is the factor 2. With grouped-query attention there are fewer key-value heads than query heads, and only the key-value heads count; using the query heads overstates the cache several times. The figures are Khitab's synthetic model card: 8 billion parameters at 16 bits, 32 layers, 8 key-value heads of dimension 128. Participants sized a cache for one model on one laptop in AE-206; here the same line becomes a fleet. Work it on the board once; participants redo it in the lab from the inputs file.</p></aside>
+  <aside class="notes"><p>For every token read or written the engine keeps one key and one value vector per key-value head in every layer: that is the factor 2. With grouped-query attention there are fewer key-value heads than query heads, and only the key-value heads count; using the query heads overstates the cache several times. The figures are the letter assistant's synthetic model card: 8 billion parameters at 16 bits, 32 layers, 8 key-value heads of dimension 128. Participants sized a cache for one model on one laptop in AE-206; here the same line becomes a fleet. Work it on the board once; participants redo it in the lab from the inputs file.</p></aside>
 </section>
 
 <section class="slide" data-label="Which limit" id="memory-allows-26-the-objective-allows-12" data-lo="LO5">
@@ -370,7 +370,7 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )</code></pr
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" data-label="Classification first" id="classification-removes-options-before-price-does" data-lo="LO6">
-  <div class="kicker">Three places Khitab could run</div>
+  <div class="kicker">Three places the letter assistant could run</div>
   <h2>Classification removes options before price compares them</h2>
   <table class="t">
     <tr><th>Hosting option</th><th>Zone in the register</th><th>Patient letters (Restricted)</th><th>Public benchmark sets</th></tr>
@@ -414,11 +414,11 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )</code></pr
     <div class="stat center"><div class="big">47.4%</div><div class="lbl">above it, owning beats the sovereign provider on demand</div></div>
     <div class="stat center"><div class="big">70.5%</div><div class="lbl">above it, owning beats the global cloud on demand</div></div>
   </div>
-  <aside class="notes"><p>Lab 4.4, steps 2 and 3. On demand assumes the autoscaling of Day 3 works: the accelerator is paid for the hours it is on. Khitab's day uses 23% of five accelerators. Below the break-even, renting wins; a second tenant on the same fleet, such as the nightly run or training, is how an owned fleet climbs above it. That is the cost argument for everything Day 2 did about sharing.</p></aside>
+  <aside class="notes"><p>Lab 4.4, steps 2 and 3. On demand assumes the autoscaling of Day 3 works: the accelerator is paid for the hours it is on. The letter assistant's day uses 23% of five accelerators. Below the break-even, renting wins; a second tenant on the same fleet, such as the nightly run or training, is how an owned fleet climbs above it. That is the cost argument for everything Day 2 did about sharing.</p></aside>
 </section>
 
 <section class="slide" data-label="Showback" id="showback-and-energy-per-thousand-tokens" data-lo="LO5">
-  <div class="kicker">One day of Khitab on five owned accelerators</div>
+  <div class="kicker">One day of the letter assistant on five owned accelerators</div>
   <h2>Showback gives each tenant its share; idle hours ride on every token</h2>
   <div class="cols cols-2">
     <table class="t small">

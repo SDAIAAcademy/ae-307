@@ -1,14 +1,14 @@
-"""A deterministic model of pod priority and preemption on Mihwar's five 48 GiB devices during
+"""A deterministic model of pod priority and preemption on the platform's five 48 GiB devices during
 the morning ramp, in steps of five seconds.
 
-Khitab's autoscaler asks for more replicas as the clinics open (data/morning_devices.json); each
+The letter assistant's autoscaler asks for more replicas as the clinics open (data/morning_devices.json); each
 replica needs one whole device. Batch jobs hold the devices: the last job of the nightly
 embedding run and an imaging training job, with a second training job waiting. Which pod gets a
 device, and whom it may evict, follows the priority classes you write:
 
     classes = priority_classes(yaml_text)          # validated like the API server would
-    result = simulate(morning, classes, assign={"khitab": "serving", "records": "batch", ...})
-    result["khitab"]["replica_minutes_short"], result["evictions"], result["jobs"]
+    result = simulate(morning, classes, assign={"letters": "serving", "records": "batch", ...})
+    result["letters"]["replica_minutes_short"], result["evictions"], result["jobs"]
 
 The scheduler here keeps the rules of the real one that matter for the lab: pending pods are
 tried in order of priority, then of submission; a pod may evict only pods of lower priority;
@@ -90,12 +90,12 @@ def simulate(morning: dict, classes: dict | None = None, *, assign: dict | None 
     horizon = morning["minutes"] * 60
     cold = morning["cold_start_s"]
     write_s = morning["checkpoint_write_s"]
-    desired = morning["khitab_desired"]
+    desired = morning["letters_desired"]
 
     def prio(tenant):
         return _priority(classes, assign.get(tenant))
 
-    devices: list = [None] * n_dev      # None, ("khitab", id), ("job", name) or ("hold", free_at, reserved for)
+    devices: list = [None] * n_dev      # None, ("letters", id), ("job", name) or ("hold", free_at, reserved for)
     jobs = {}
     serial = [0]
     for j in morning["jobs"]:
@@ -111,10 +111,10 @@ def simulate(morning: dict, classes: dict | None = None, *, assign: dict | None 
                 devices[i] = ("job", job["name"])
             job.update(state="running", devices_held=free, started_s=j["started_min"] * 60)
     replicas = []                        # {"id", "device", "ready_s", "pending_since", "order"}
-    kp, kpol = prio("khitab")
-    for _ in range(morning["khitab_start_replicas"]):
+    kp, kpol = prio("letters")
+    for _ in range(morning["letters_start_replicas"]):
         i = devices.index(None)
-        devices[i] = ("khitab", len(replicas))
+        devices[i] = ("letters", len(replicas))
         replicas.append({"id": len(replicas), "device": i, "ready_s": -1, "order": -10**9})
     next_id = [len(replicas)]
     evictions, short, short_minutes, idle_device_s = [], 0.0, 0, 0.0
@@ -140,7 +140,7 @@ def simulate(morning: dict, classes: dict | None = None, *, assign: dict | None 
         job.update(state="pending", devices_held=[], order=job["order"])
 
     def bind_replica(rep, i, t):
-        devices[i] = ("khitab", rep["id"])
+        devices[i] = ("letters", rep["id"])
         rep["device"] = i
         rep["ready_s"] = t + cold
 
@@ -180,13 +180,13 @@ def simulate(morning: dict, classes: dict | None = None, *, assign: dict | None 
                         devices[i] = ("hold", d[1], None)
                 replicas.remove(rep)
         # scheduling: pending pods by priority, then by submission
-        pending = [("khitab", r, kp, kpol, 1, r["order"]) for r in replicas if r["device"] is None and not any(d and d[0] == "hold" and d[2] is r for d in devices)]
+        pending = [("letters", r, kp, kpol, 1, r["order"]) for r in replicas if r["device"] is None and not any(d and d[0] == "hold" and d[2] is r for d in devices)]
         pending += [("job", j, j["priority"], j["policy"], j["devices"], j["order"]) for j in jobs.values() if j["state"] == "pending"]
-        pending.sort(key=lambda x: (-x[2], x[5], x[1]["id"] if x[0] == "khitab" else 0))
+        pending.sort(key=lambda x: (-x[2], x[5], x[1]["id"] if x[0] == "letters" else 0))
         for kind, obj, p, pol, need, _ in pending:
             free = free_devices()
             if len(free) >= need:
-                if kind == "khitab":
+                if kind == "letters":
                     bind_replica(obj, free[0], t)
                 else:
                     start_job(obj, free[:need], t)
@@ -206,9 +206,9 @@ def simulate(morning: dict, classes: dict | None = None, *, assign: dict | None 
             if got < need:
                 continue
             for v in chosen:
-                evict(v, t, "khitab" if kind == "khitab" else obj["name"])
+                evict(v, t, "letters" if kind == "letters" else obj["name"])
             # the preemptor is nominated: one held device is reserved for it
-            if kind == "khitab":
+            if kind == "letters":
                 held = [i for i, d in enumerate(devices) if d and d[0] == "hold" and d[2] is None]
                 if free:
                     bind_replica(obj, free[0], t)
@@ -235,7 +235,7 @@ def simulate(morning: dict, classes: dict | None = None, *, assign: dict | None 
                 row["late by, min"] = f"> {morning['minutes'] - job['deadline_min']}"
         job_rows[job["name"]] = row
     return {
-        "khitab": {"replica_minutes_short": round(short, 1), "minutes_short": short_minutes,
+        "letters": {"replica_minutes_short": round(short, 1), "minutes_short": short_minutes,
                    "peak_ready": max(r["ready"] for r in per_minute)},
         "jobs": job_rows,
         "evictions": evictions,
@@ -245,11 +245,11 @@ def simulate(morning: dict, classes: dict | None = None, *, assign: dict | None 
     }
 
 
-def headline(result: dict, deadline_job: str = "fihris-night-4") -> dict:
+def headline(result: dict, deadline_job: str = "indexer-night-4") -> dict:
     """One row for a comparison table."""
     f = result["jobs"].get(deadline_job, {})
-    return {"Khitab replica-minutes short": result["khitab"]["replica_minutes_short"],
-            "minutes with too few replicas": result["khitab"]["minutes_short"],
+    return {"letter-assistant replica-minutes short": result["letters"]["replica_minutes_short"],
+            "minutes with too few replicas": result["letters"]["minutes_short"],
             "nightly run late by, min": f.get("late by, min"),
             "evictions": len(result["evictions"]),
             "batch work lost, device-min": result["work_lost_device_min"]}

@@ -1,6 +1,6 @@
 <!-- ======================= OPENING ======================= -->
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Open with yesterday's closing fact: Khitab held two devices all day at about 30% utilisation and still made clerks wait at the peak. Ask the room for one cause each. Collect "too few replicas at the peak" and "too many at night" and keep both on the board: today measures each.</p></aside>
+  <aside class="notes"><p>Open with yesterday's closing fact: the letter assistant held two devices all day at about 30% utilisation and still made clerks wait at the peak. Ask the room for one cause each. Collect "too few replicas at the peak" and "too many at night" and keep both on the board: today measures each.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -33,7 +33,7 @@
     <div class="card c-teal"><h4>Route</h4><p class="small mb0">The address clients call, attached to the gateway.</p></div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> Names, labels and ports are repeated in three files. One edit in one file, and the route points at nothing.</div>
-  <aside class="notes"><p>Days 1 and 2 deployed Khitab with a hand-written deployment because the subject was the device. From today it is a service. Ask who has debugged a selector that did not match its pods. An autoscaler and a monitor add a fourth and fifth object with the same names again.</p></aside>
+  <aside class="notes"><p>Days 1 and 2 deployed the letter assistant with a hand-written deployment because the subject was the device. From today it is a service. Ask who has debugged a selector that did not match its pods. An autoscaler and a monitor add a fourth and fifth object with the same names again.</p></aside>
 </section>
 
 <section class="slide" data-label="One resource" id="an-operator-derives-them-from-one-resource" data-lo="LO3">
@@ -43,8 +43,8 @@
     <pre class="code s" data-file="InferenceService"><code class="language-yaml">apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
-  name: khitab
-  namespace: khitab
+  name: letters
+  namespace: letters
 spec:
   predictor:
     minReplicas: 2
@@ -53,7 +53,7 @@ spec:
       resourceClaimTemplateName: large-accelerator
     model:
       modelFormat: {name: huggingface}
-      storageUri: oci://…/models/khitab-s:1.2</code></pre>
+      storageUri: oci://…/models/letters-s:1.2</code></pre>
     <ul class="bullets">
       <li>A <b>custom resource</b> states intent: this model, these replicas, this device.</li>
       <li>A <b>controller</b> creates the deployment, service and route, and repairs them when they drift.</li>
@@ -86,11 +86,11 @@ spec:
   <div class="kicker">Which weights, exactly</div>
   <h2>A tag is a name somebody can move; a digest is the content</h2>
   <pre class="code s" data-file="the registry, lab 3.1"><code class="language-text">TAG      DIGEST                SIGNED   EVALUATED   NOTE
-1.2      sha256:6fd609770def   True     True        release 1.2, evaluated on the letter sets
-latest   sha256:794e17bbd796   False    False       nightly build, not evaluated</code></pre>
+1.2      sha256:7b8f160a707f   True     True        release 1.2, evaluated on the letter sets
+latest   sha256:29f5af727354   False    False       nightly build, not evaluated</code></pre>
   <div class="cols cols-2 gap-s mt-s">
-    <div class="card c-coral flat"><h4>By tag</h4><p class="small mb0"><code>…/khitab-s:1.2</code> is resolved each time a pod starts. A push under the same tag changes the next replica.</p></div>
-    <div class="card c-teal flat"><h4>By digest</h4><p class="small mb0"><code>…/khitab-s@sha256:6fd6…</code> names the bytes that were evaluated and signed.</p></div>
+    <div class="card c-coral flat"><h4>By tag</h4><p class="small mb0"><code>…/letters-s:1.2</code> is resolved each time a pod starts. A push under the same tag changes the next replica.</p></div>
+    <div class="card c-teal flat"><h4>By digest</h4><p class="small mb0"><code>…/letters-s@sha256:7b8f…</code> names the bytes that were evaluated and signed.</p></div>
   </div>
   <aside class="notes"><p>In the lab a pipeline pushes a rebuilt model under the tag 1.2 and nobody touches the cluster. A replica restarts, as happens any week, and clinicians are served weights nobody evaluated. No manifest changed and no review saw it. With the digest, the evaluation report, the signature and the running service are tied to the same bytes. This is the supply-chain half of responsible deployment: you cannot answer "which model wrote this letter" from a tag.</p></aside>
 </section>
@@ -99,7 +99,7 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
   <div class="kicker">Checkpoint</div>
   <h2>Two replicas, two answers</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">Khitab runs two replicas from an inference service whose weights are given by tag. After a node drain, clinicians report that the same letter is drafted in two different styles. Nobody applied a change. What is the most likely cause?</p>
+    <p class="lead">The letter assistant runs two replicas from an inference service whose weights are given by tag. After a node drain, clinicians report that the same letter is drafted in two different styles. Nobody applied a change. What is the most likely cause?</p>
     <div class="opts">
       <div class="opt" data-ok>The tag was moved, and the restarted replica resolved it to new weights</div>
       <div class="opt" data-why="Blames the device: a different device changes speed, not which weights are loaded">The restarted replica was placed on a different device</div>
@@ -132,7 +132,7 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
 </section>
 
 <section class="slide" data-label="Flat signal" id="processor-load-stops-at-55-percent" data-lo="LO3">
-  <div class="kicker">Khitab's morning on two replicas</div>
+  <div class="kicker">The letter assistant's morning on two replicas</div>
   <h2>Processor load stops at 55% while 5,000 requests wait</h2>
   <table class="t">
     <tr><th>Through the morning</th><th class="num">Requests a minute</th><th class="num">Processor load</th><th class="num">Waiting</th><th class="num">95th percentile, time to first token</th></tr>
@@ -254,7 +254,7 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
   <div class="cols cols-2">
     <pre class="code s" data-file="ScaledObject (KEDA)"><code class="language-yaml">spec:
   scaleTargetRef:
-    name: khitab-predictor
+    name: letters-predictor
   minReplicaCount: 0
   maxReplicaCount: 8
   cooldownPeriod: 300</code></pre>
@@ -264,11 +264,11 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
       <li>The saving depends on how long the gaps between requests are.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The field names are KEDA's for the release checked; the cool-down default is 300 seconds. A request that arrives at zero replicas is held at the gateway or by an activator until a replica is ready. Ask the room: for which of Mihwar's workloads is a 45-second wait acceptable? The nightly indexing engine, yes. A clinician with a patient in the room, no.</p></aside>
+  <aside class="notes"><p>The field names are KEDA's for the release checked; the cool-down default is 300 seconds. A request that arrives at zero replicas is held at the gateway or by an activator until a replica is ready. Ask the room: for which of the platform's workloads is a 45-second wait acceptable? The nightly indexing engine, yes. A clinician with a patient in the room, no.</p></aside>
 </section>
 
-<section class="slide" data-label="The night" id="khitabs-night-is-never-idle-for-long" data-lo="LO3">
-  <div class="kicker">Khitab from midnight to morning: 279 requests in six hours</div>
+<section class="slide" data-label="The night" id="letters-night-is-never-idle-for-long" data-lo="LO3">
+  <div class="kicker">The letter assistant from midnight to morning: 279 requests in six hours</div>
   <h2>A service that is never idle for five minutes saves nothing at zero</h2>
   <table class="t">
     <tr><th>Policy</th><th class="num">Replica-hours</th><th class="num">Cold starts</th><th class="num">Requests that waited over 2 s</th><th class="num">Longest wait</th></tr>
@@ -276,7 +276,7 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
     <tr><td>scale to zero, cool-down 300 s</td><td class="num">5.87</td><td class="num">5</td><td class="num">8</td><td class="num">72.8 s</td></tr>
     <tr class="hl"><td>scale to zero, cool-down 60 s</td><td class="num">4.11</td><td class="num">78</td><td class="num">121</td><td class="num">75.4 s</td></tr>
   </table>
-  <div class="callout tip mt"><b>The decision for finance.</b> At best 1.89 of 6 replica-hours saved, and 121 of 279 clinicians wait about 45 seconds for a draft. Khitab keeps one warm replica.</div>
+  <div class="callout tip mt"><b>The decision for finance.</b> At best 1.89 of 6 replica-hours saved, and 121 of 279 clinicians wait about 45 seconds for a draft. The letter assistant keeps one warm replica.</div>
   <aside class="notes"><p>Lab 3.3, steps 3 to 5, with cached weights. A request arrives every 77 seconds on average, so five idle minutes are rare: the replica stayed nearly all night and eight users still met a cold start. Shortening the cool-down buys savings with users. The minimum replica count is a cost setting and a service-level setting at once; the patient communications lead owns the objective and the finance and capacity analyst sees the bill, and the engineer brings both numbers.</p></aside>
 </section>
 
@@ -297,7 +297,7 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
 </section>
 
 <section class="slide lab" id="lab-3-3" data-auto="lab" data-lab="3.3">
-  <aside class="notes"><p>Typical problems: the phase dict keyed by the wrong event (the duration belongs to the event that ends the phase); the autoscaler built with a minimum of 1 for both runs. Step 5 has a right answer for Khitab and no universal one: ask each pair for a workload at their own organisation where zero is right, and what they would need to measure first.</p></aside>
+  <aside class="notes"><p>Typical problems: the phase dict keyed by the wrong event (the duration belongs to the event that ends the phase); the autoscaler built with a minimum of 1 for both runs. Step 5 has a right answer for the letter assistant and no universal one: ask each pair for a workload at their own organisation where zero is right, and what they would need to measure first.</p></aside>
 </section>
 
 <!-- ======================= SESSION 4 ======================= -->
@@ -315,7 +315,7 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
     <div class="arrow">→</div>
     <div class="step c-teal"><b>New node</b>4 to 7 minutes, then the cold start</div>
   </div>
-  <div class="callout note mt"><b>A fixed fleet sized for the peak never waits.</b> On Mihwar's day it is idle for 288 of 432 accelerator-hours: two thirds.</div>
+  <div class="callout note mt"><b>A fixed fleet sized for the peak never waits.</b> On the platform's day it is idle for 288 of 432 accelerator-hours: two thirds.</div>
   <aside class="notes"><p>Two control loops stacked: the first counts replicas, the second counts nodes, and the second only reacts to pods the first has already created. Cluster Autoscaler and Karpenter are the usual node autoscalers; the conformance checklist requires that one of them can scale node groups by accelerator type, up and down. The 288 hours are from lab 3.4, step 2, where participants compute them by hand.</p></aside>
 </section>
 
@@ -330,7 +330,7 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
 423      scale up by 1   s24-x2
 424      node ready      s24-x2</code></pre>
     <ul class="bullets">
-      <li>Khitab's replicas need the <b>large</b> device.</li>
+      <li>The letter assistant's replicas need the <b>large</b> device.</li>
       <li>The expander counted devices and grew the group with the <b>smallest</b> node.</li>
       <li>The replicas stayed pending: a small device cannot hold them.</li>
     </ul>
@@ -402,6 +402,6 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-routing-and-cost">
   <div class="kicker">Tomorrow · Day 4</div>
   <h2>Route, size and cost</h2>
-  <p class="lead">Enough replicas are not enough if requests go to the wrong one. Tomorrow you compare round robin with a gateway that reads each replica's queue and cache, decide which tenant gives up a device at the morning peak, then size Khitab's accelerators from memory and price them three ways.</p>
+  <p class="lead">Enough replicas are not enough if requests go to the wrong one. Tomorrow you compare round robin with a gateway that reads each replica's queue and cache, decide which tenant gives up a device at the morning peak, then size the letter assistant's accelerators from memory and price them three ways.</p>
   <aside class="notes"><p>Tomorrow's third lab is done without AI assistance: arithmetic on paper or in plain Python, checked against reference figures within 10%. Say so today.</p></aside>
 </section>

@@ -1,9 +1,9 @@
 check: robust_controller (MUST)
-run: 2026-11-15T15:01:55Z
+run: 2026-12-14T20:45:47Z
 result: pass
 
-NAMESPACE   NAME     READY   WEIGHTS               PINNED   URL
-khitab      khitab   True    sha256:6fd609770def   digest   http://khitab.khitab.mihwar.example
+NAMESPACE   NAME      READY   WEIGHTS               PINNED   URL
+letters     letters   True    sha256:7b8f160a707f   digest   http://letters.letters.platform.example
 
-deleted khitab-predictor-hpgmt; replicas after repair: 2 of 2 running
+deleted letters-predictor-rgbkb; replicas after repair: 2 of 2 running
 weights pinned by digest: True

@@ -3,14 +3,14 @@
 #
 # Day 4 · Session 2 (Priority and preemption between tenants) · 25 min.
 #
-# The clinics open. Khitab's autoscaler asks for a second replica after ten minutes and a fifth
-# after fifty, and every one of the five 48 GiB devices is held: one by Khitab, two by the last
+# The clinics open. The letter assistant's autoscaler asks for a second replica after ten minutes and a fifth
+# after fifty, and every one of the five 48 GiB devices is held: one by the letter assistant, two by the last
 # job of the nightly run, two by an imaging training job, with a second training job waiting.
 # Routing cannot help and the service's own admission limit cannot help: a replica that has no
 # device serves nobody. You decide, with priority classes, which pod may take a device from
 # which, and with a grace period, what an eviction costs.
 #
-# The replay is a model of the scheduler (`mihwar.priority`), not a cluster: it keeps the rules
+# The replay is a model of the scheduler (`labcluster.priority`), not a cluster: it keeps the rules
 # of the real scheduler that matter here and states the ones it leaves out.
 #
 # AI policy: an assistant may explain an idea or an error; it does not write the classes.
@@ -20,7 +20,7 @@
 # - [ ] Write two priority classes and replay with preemption · 6 min
 # - [ ] Add a class for the job with a deadline · 5 min
 # - [ ] Sweep the grace period and choose it · 6 min
-# - [ ] Limit the top class to Khitab's namespace · 4 min
+# - [ ] Limit the top class to the letter assistant's namespace · 4 min
 # - [ ] ✱ Stretch · One replica more than the pool holds
 
 # %%
@@ -39,13 +39,13 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import yaml
-import mihwar as M
+import labcluster as M
 
 P = M.priority
 morning = M.load_json("morning_devices.json")
 M.table([{k: j.get(k, "") for k in ("name", "tenant", "devices", "work_min", "done_min", "checkpoint_every_min", "deadline_min")} for j in morning["jobs"]],
         title="jobs at minute 0 (work in device-minutes per device; the last one is waiting)")
-print(f"\nKhitab wants 1 replica at minute 0, {morning['khitab_desired'][10]} at minute 10 and {max(morning['khitab_desired'])} from minute 50;"
+print(f"\nThe letter assistant wants 1 replica at minute 0, {morning['letters_desired'][10]} at minute 10 and {max(morning['letters_desired'])} from minute 50;"
       f" a new replica is ready {morning['cold_start_s']} s after it gets a device. Writing a checkpoint takes {morning['checkpoint_write_s']} s.")
 
 # %% [markdown]
@@ -59,12 +59,12 @@ table = []
 none = P.simulate(morning)
 table.append({"policy": "no classes", **P.headline(none)})
 M.table(table)
-assert none["khitab"]["replica_minutes_short"] > 400
+assert none["letters"]["replica_minutes_short"] > 400
 
 # %% [markdown]
 # **Look at** where the nightly run's two devices went when it finished at minute 28: to the
 # training job that had been waiting since before the clinics opened. It was first in the
-# queue. Khitab ran on one replica until that job finished, for most of the morning.
+# queue. The letter assistant ran on one replica until that job finished, for most of the morning.
 
 # %% [markdown]
 # ## 2 · Two priority classes
@@ -102,7 +102,7 @@ description: "Batch and training jobs."
 # %%
 two = P.priority_classes(M.attempt("d4_2_two_classes", two_classes))
 assert two["serving"]["value"] > two["batch"]["value"] and two["serving"]["preemptionPolicy"] == "PreemptLowerPriority"
-ASSIGN_TWO = {"khitab": "serving", "records": "batch", "imaging": "batch"}
+ASSIGN_TWO = {"letters": "serving", "records": "batch", "imaging": "batch"}
 two_run = P.simulate(morning, two, assign=ASSIGN_TWO)
 table.append({"policy": "serving over batch", **P.headline(two_run)})
 
@@ -112,12 +112,12 @@ never_run = P.simulate(morning, never, assign=ASSIGN_TWO)
 table.insert(1, {"policy": "serving first, never evicts", **P.headline(never_run)})
 M.table(table)
 M.table(two_run["evictions"], title="\nevictions with two classes")
-assert two_run["jobs"]["fihris-night-4"]["evicted"] == 1
+assert two_run["jobs"]["indexer-night-4"]["evicted"] == 1
 
 # %% [markdown]
-# **Look at** three rows. Without eviction (`preemptionPolicy: Never`), Khitab goes first in the
+# **Look at** three rows. Without eviction (`preemptionPolicy: Never`), the letter assistant goes first in the
 # queue and still waits for a device to come free: the nightly run's two at minute 28, nothing
-# else all morning. With eviction, Khitab is short for a few replica-minutes only. And the first
+# else all morning. With eviction, the letter assistant is short for a few replica-minutes only. And the first
 # victim was the nightly run: both batch jobs had the same value, and the one that started last
 # went first. Its index is now hours late.
 
@@ -126,7 +126,7 @@ assert two_run["jobs"]["fihris-night-4"]["evicted"] == 1
 #
 # ✏️ **Exercise** · Return a dict with two keys. `classes`: the YAML text of three classes, your
 # two and `batch-deadline` with a value between them. `assign`: which class each tenant's pods
-# name (`khitab`, `records`, `imaging`).
+# name (`letters`, `records`, `imaging`).
 
 # %%
 def three_classes() -> dict:
@@ -141,7 +141,7 @@ value: 10000
 globalDefault: false
 description: "Batch work that must finish by a stated time, such as the nightly run."
 """
-    return {"classes": text, "assign": {"khitab": "serving", "records": "batch-deadline", "imaging": "batch"}}
+    return {"classes": text, "assign": {"letters": "serving", "records": "batch-deadline", "imaging": "batch"}}
     # END SOLUTION
 
 # %%
@@ -151,7 +151,7 @@ three_run = P.simulate(morning, three, assign=ASSIGN_THREE)
 table.append({"policy": "serving, deadline batch, training", **P.headline(three_run)})
 M.table(table)
 M.table(three_run["evictions"], title="\nevictions with three classes")
-assert three_run["jobs"]["fihris-night-4"]["late by, min"] == 0 and three_run["khitab"]["replica_minutes_short"] < 10
+assert three_run["jobs"]["indexer-night-4"]["late by, min"] == 0 and three_run["letters"]["replica_minutes_short"] < 10
 
 # %% [markdown]
 # **Look at** who pays now: the training job, twice, and nobody else. The nightly run finishes at
@@ -186,10 +186,10 @@ row = next(r for r in sweep if r["grace_s"] == grace)
 base = next(r for r in sweep if r["grace_s"] == 30)
 assert grace == 90
 print(f"\nAt {grace} s the training job keeps all its work ({base['batch work lost, device-min']} device-minutes saved);"
-      f" Khitab is short {row['Khitab replica-minutes short']} replica-minutes instead of {base['Khitab replica-minutes short']}.")
+      f" the letter assistant is short {row['letter-assistant replica-minutes short']} replica-minutes instead of {base['letter-assistant replica-minutes short']}.")
 
 # %% [markdown]
-# **Look at** the price of the longer grace period: two replica-minutes of Khitab over the whole
+# **Look at** the price of the longer grace period: two replica-minutes of the letter assistant over the whole
 # morning, against 54 device-minutes of training. The period belongs on the batch pods, not the
 # serving ones, and it is set from the time a checkpoint takes, with a margin.
 
@@ -201,7 +201,7 @@ print(f"\nAt {grace} s the training job keeps all its work ({base['batch work lo
 # ResourceQuota has a matching `scopeSelector`.
 #
 # ✏️ **Exercise** · Return the YAML text of a ResourceQuota (`v1`) named `serving-pods` in the
-# namespace `khitab`, with `hard: {pods: "6"}` and a `scopeSelector` whose one match expression
+# namespace `letters`, with `hard: {pods: "6"}` and a `scopeSelector` whose one match expression
 # has `scopeName: PriorityClass`, `operator: In` and `values: ["serving"]`.
 
 # %%
@@ -212,7 +212,7 @@ apiVersion: v1
 kind: ResourceQuota
 metadata:
   name: serving-pods
-  namespace: khitab
+  namespace: letters
 spec:
   hard:
     pods: "6"
@@ -226,10 +226,10 @@ spec:
 
 # %%
 quotas = [d for d in yaml.safe_load_all(M.attempt("d4_2_quota", serving_quota)) if d]
-for ns, cls in (("khitab", "serving"), ("imaging-train", "serving"), ("imaging-train", "batch")):
+for ns, cls in (("letters", "serving"), ("imaging-train", "serving"), ("imaging-train", "batch")):
     ok, why = P.admit(ns, cls, quotas)
     print(f"{ns:14} {cls:8} -> {why}")
-assert P.admit("khitab", "serving", quotas)[0] and not P.admit("imaging-train", "serving", quotas)[0]
+assert P.admit("letters", "serving", quotas)[0] and not P.admit("imaging-train", "serving", quotas)[0]
 
 # %% [markdown]
 # On a real cluster the limit is switched on in the API server's admission configuration
@@ -240,16 +240,16 @@ assert P.admit("khitab", "serving", quotas)[0] and not P.admit("imaging-train", 
 # %% [markdown]
 # ## ✱ Stretch · One replica more than the pool holds
 #
-# Replay `three` with Khitab wanting one replica more from minute 50
-# (`dict(morning, khitab_desired=[d + 1 if 50 <= m < 180 else d for m, d in enumerate(morning["khitab_desired"])])`).
-# Read who is evicted and what Khitab is short. What does priority do when the top class alone
+# Replay `three` with the letter assistant wanting one replica more from minute 50
+# (`dict(morning, letters_desired=[d + 1 if 50 <= m < 180 else d for m, d in enumerate(morning["letters_desired"])])`).
+# Read who is evicted and what the letter assistant is short. What does priority do when the top class alone
 # needs more devices than the pool has?
 
 # %% [markdown]
 # ## Check yourself
 #
-# 1. Why did `preemptionPolicy: Never` leave Khitab short for most of the morning?
-# <details><summary>Answer</summary>It orders the queue and evicts nobody. Khitab went first when two devices came free at minute 28, and no other device came free until the training job ended.</details>
+# 1. Why did `preemptionPolicy: Never` leave the letter assistant short for most of the morning?
+# <details><summary>Answer</summary>It orders the queue and evicts nobody. The letter assistant went first when two devices came free at minute 28, and no other device came free until the training job ended.</details>
 #
 # 2. With two classes, why was the nightly run evicted and not the training job?
 # <details><summary>Answer</summary>Both had the same value, and among equals the job that started last went first. A deadline that is not written into the classes does not exist for the scheduler.</details>

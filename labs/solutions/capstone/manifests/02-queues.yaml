@@ -11,11 +11,11 @@ metadata:
 spec:
   namespaceSelector: {}
   resourceGroups:
-  - coveredResources: ["sim.mihwar.example/gpu"]
+  - coveredResources: ["sim.platform.example/gpu"]
     flavors:
     - name: default
       resources:
-      - name: sim.mihwar.example/gpu
+      - name: sim.platform.example/gpu
         nominalQuota: 6
 ---
 apiVersion: kueue.x-k8s.io/v1beta2

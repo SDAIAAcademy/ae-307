@@ -1,19 +1,19 @@
-# Supplied state 2.3 of the Mihwar lab cluster. Written by labs/_tools/make_states.py.
+# Supplied state 2.3 of the platform lab cluster. Written by labs/_tools/make_states.py.
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: khitab
+  name: letters
   labels:
-    mihwar.example/tenant: khitab
-    mihwar.example/data-classification: restricted
+    platform.example/tenant: letters
+    platform.example/data-classification: restricted
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: imaging-train
   labels:
-    mihwar.example/tenant: imaging
-    mihwar.example/data-classification: restricted
+    platform.example/tenant: imaging
+    platform.example/data-classification: restricted
 ---
 apiVersion: v1
 kind: Node
@@ -21,12 +21,12 @@ metadata:
   name: rack-a-node
   labels:
     kubernetes.io/hostname: rack-a-node
-    mihwar.example/rack: rack-a
+    platform.example/rack: rack-a
 status:
   allocatable:
     cpu: '32'
     memory: 128Gi
-    sim.mihwar.example/gpu: 4
+    sim.platform.example/gpu: 4
 ---
 apiVersion: v1
 kind: Node
@@ -34,19 +34,19 @@ metadata:
   name: rack-b-node
   labels:
     kubernetes.io/hostname: rack-b-node
-    mihwar.example/rack: rack-b
+    platform.example/rack: rack-b
 status:
   allocatable:
     cpu: '32'
     memory: 128Gi
-    sim.mihwar.example/gpu: 4
+    sim.platform.example/gpu: 4
 ---
 apiVersion: resource.k8s.io/v1
 kind: ResourceSlice
 metadata:
-  name: rack-a-node-gpu.sim.mihwar.example
+  name: rack-a-node-gpu.sim.platform.example
 spec:
-  driver: gpu.sim.mihwar.example
+  driver: gpu.sim.platform.example
   nodeName: rack-a-node
   pool:
     name: rack-a-node
@@ -93,9 +93,9 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceSlice
 metadata:
-  name: rack-b-node-gpu.sim.mihwar.example
+  name: rack-b-node-gpu.sim.platform.example
 spec:
-  driver: gpu.sim.mihwar.example
+  driver: gpu.sim.platform.example
   nodeName: rack-b-node
   pool:
     name: rack-b-node
@@ -142,29 +142,29 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: khitab-b
-  namespace: khitab
+  name: letters-b
+  namespace: letters
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: khitab-b
+      app: letters-b
   template:
     metadata:
       labels:
-        app: khitab-b
+        app: letters-b
       annotations:
-        sim.mihwar.example/device-memory: 20Gi
+        sim.platform.example/device-memory: 20Gi
     spec:
       containers:
       - name: engine
-        image: registry.mihwar.example/runtimes/sim-engine:1.4
+        image: registry.platform.example/runtimes/sim-engine:1.4
         resources:
           requests:
             cpu: '2'
             memory: 8Gi
           limits:
             memory: 8Gi
-            sim.mihwar.example/gpu: 1
+            sim.platform.example/gpu: 1
       nodeSelector:
         kubernetes.io/hostname: rack-b-node

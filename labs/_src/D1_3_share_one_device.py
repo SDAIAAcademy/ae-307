@@ -3,7 +3,7 @@
 #
 # Day 1 · Session 3 (Sharing and isolating devices) · 25 min.
 #
-# Two Khitab replicas of 14 GiB each fit one 48 GiB device. You share the device through one
+# Two letter-assistant replicas of 14 GiB each fit one 48 GiB device. You share the device through one
 # claim, find out what sharing does not protect, and then handle a fault: the driver reports a
 # failing device, you taint it, and the pods move. The run you save at the end is the evidence
 # of outcome 1: allocation, sharing, and the eviction of a pod from a tainted device.
@@ -11,7 +11,7 @@
 # AI policy: an assistant may explain a manifest or an error; it does not write the configuration.
 #
 # **Tasks**
-# - [ ] Share one device between two Khitab pods through one claim · 7 min
+# - [ ] Share one device between two letter-assistant pods through one claim · 7 min
 # - [ ] Scale to four replicas and see which pod pays · 5 min
 # - [ ] Let the driver report a fault and see what does not happen · 4 min
 # - [ ] Taint the device with a rule and watch the pods move · 6 min
@@ -34,9 +34,9 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import yaml
-import mihwar as M
+import labcluster as M
 
-K = M.Cluster.load("1.3")   # the node, eight devices, the device class accelerator.mihwar.example
+K = M.Cluster.load("1.3")   # the node, eight devices, the device class accelerator.platform.example
 
 # %% [markdown]
 # ## 1 · One claim, two pods
@@ -44,8 +44,8 @@ K = M.Cluster.load("1.3")   # the node, eight devices, the device class accelera
 # A claim written by hand exists once. Every pod that names it in `resourceClaimName` gets the
 # same device.
 #
-# ✏️ **Exercise** · Return the manifest of a `ResourceClaim` named `khitab-shared` in the
-# namespace `khitab`: one request named `accelerator`, class `accelerator.mihwar.example`, with
+# ✏️ **Exercise** · Return the manifest of a `ResourceClaim` named `letters-shared` in the
+# namespace `letters`: one request named `accelerator`, class `accelerator.platform.example`, with
 # the 40Gi memory selector of lab 1.2.
 
 # %%
@@ -55,54 +55,54 @@ def shared_claim() -> str:
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaim
 metadata:
-  name: khitab-shared
-  namespace: khitab
+  name: letters-shared
+  namespace: letters
 spec:
   devices:
     requests:
     - name: accelerator
       exactly:
-        deviceClassName: accelerator.mihwar.example
+        deviceClassName: accelerator.platform.example
         selectors:
         - cel:
-            expression: device.capacity["gpu.sim.mihwar.example"].memory.compareTo(quantity("40Gi")) >= 0
+            expression: device.capacity["gpu.sim.platform.example"].memory.compareTo(quantity("40Gi")) >= 0
 """
     # END SOLUTION
 
 # %%
-khitab = """
+letters = """
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: khitab
-  namespace: khitab
+  name: letters
+  namespace: letters
 spec:
   replicas: 2
   selector:
-    matchLabels: {app: khitab}
+    matchLabels: {app: letters}
   template:
     metadata:
-      labels: {app: khitab}
+      labels: {app: letters}
       annotations:
-        sim.mihwar.example/device-memory: 14Gi          # weights and cache of one replica
-        sim.mihwar.example/device-memory-lazy: "true"   # the cache is taken when requests arrive
+        sim.platform.example/device-memory: 14Gi          # weights and cache of one replica
+        sim.platform.example/device-memory-lazy: "true"   # the cache is taken when requests arrive
     spec:
       resourceClaims:
       - name: accelerator
-        resourceClaimName: khitab-shared
+        resourceClaimName: letters-shared
       containers:
       - name: engine
-        image: registry.mihwar.example/runtimes/sim-engine:1.4
+        image: registry.platform.example/runtimes/sim-engine:1.4
         resources:
           requests: {cpu: "2", memory: 8Gi}
           claims:
           - name: accelerator
 """
 K.apply(M.attempt("d1_3_shared_claim", shared_claim))
-K.apply(khitab)
-pods = K.get("pods", ns="khitab")
+K.apply(letters)
+pods = K.get("pods", ns="letters")
 print()
-K.get("resourceclaims", ns="khitab")
+K.get("resourceclaims", ns="letters")
 assert len(pods) == 2 and {p["devices"] for p in pods} == {"gpu-2"} and all(p["status"] == "Running" for p in pods)
 print("\n✅ two pods, one claim, one device: gpu-2 holds 28 GiB of its 48")
 
@@ -114,12 +114,12 @@ print("\n✅ two pods, one claim, one device: gpu-2 holds 28 GiB of its 48")
 
 # %%
 def scale(K, replicas):
-    d = K.raw("deployment", "khitab", "khitab")
+    d = K.raw("deployment", "letters", "letters")
     d["spec"]["replicas"] = replicas
     K.apply(d)
 
 scale(K, 4)
-pods = K.get("pods", ns="khitab")
+pods = K.get("pods", ns="letters")
 crashed = [p for p in pods if p["status"] != "Running"]
 assert len(crashed) == 1 and "out of memory" in crashed[0]["message"]
 print(f"\n4 x 14 GiB = 56 GiB asked of a 48 GiB device. The pod that failed, {crashed[0]['name']}, is one of the first two:")
@@ -131,7 +131,7 @@ print("it was serving, it asked for its cache last, and its neighbours had taken
 
 # %%
 scale(K, 3)
-assert all(p["status"] == "Running" for p in K.get("pods", ns="khitab"))
+assert all(p["status"] == "Running" for p in K.get("pods", ns="letters"))
 
 # %% [markdown]
 # ## 3 · The driver reports a fault
@@ -142,7 +142,7 @@ assert all(p["status"] == "Running" for p in K.get("pods", ns="khitab"))
 # %%
 K.driver.report_fault("gpu-2", "uncorrectable-memory-errors")
 K.get("devices")
-still_there = [p for p in K.get("pods", ns="khitab", show=False) if p["devices"] == "gpu-2"]
+still_there = [p for p in K.get("pods", ns="letters", show=False) if p["devices"] == "gpu-2"]
 assert len(still_there) == 3
 print(f"\n{len(still_there)} pods still serve patient letters from a device with memory errors. A report evicts nobody.")
 
@@ -150,8 +150,8 @@ print(f"\n{len(still_there)} pods still serve patient letters from a device with
 # ## 4 · A taint that acts
 #
 # ✏️ **Exercise** · Return the manifest of a `DeviceTaintRule` named `evict-gpu-2` (API
-# `resource.k8s.io/v1`). Its `deviceSelector` names the driver `gpu.sim.mihwar.example`, the pool
-# `mihwar-lab-0` and the device `gpu-2`; its `taint` has the key `mihwar.example/faulty`, the
+# `resource.k8s.io/v1`). Its `deviceSelector` names the driver `gpu.sim.platform.example`, the pool
+# `platform-lab-0` and the device `gpu-2`; its `taint` has the key `platform.example/faulty`, the
 # value `memory-errors` and the effect that evicts running pods.
 
 # %%
@@ -164,20 +164,20 @@ metadata:
   name: evict-gpu-2
 spec:
   deviceSelector:
-    driver: gpu.sim.mihwar.example
-    pool: mihwar-lab-0
+    driver: gpu.sim.platform.example
+    pool: platform-lab-0
     device: gpu-2
   taint:
-    key: mihwar.example/faulty
+    key: platform.example/faulty
     value: memory-errors
     effect: NoExecute
 """
     # END SOLUTION
 
 # %%
-before = {p["name"] for p in K.get("pods", ns="khitab", show=False)}
+before = {p["name"] for p in K.get("pods", ns="letters", show=False)}
 K.apply(M.attempt("d1_3_taint_rule", taint_rule))
-pods = K.get("pods", ns="khitab")
+pods = K.get("pods", ns="letters")
 print()
 K.get("devicetaintrules")
 after = {p["name"] for p in pods}
@@ -202,7 +202,7 @@ print("\n✅ allocation, sharing, the neighbour's failure, the fault, the evicti
 # ## ✱ Stretch
 #
 # The imaging team wants to open `gpu-2` to read its error counters. Write a claim whose request
-# carries `tolerations: [{key: mihwar.example/faulty, operator: Exists, effect: NoExecute}]`
+# carries `tolerations: [{key: platform.example/faulty, operator: Exists, effect: NoExecute}]`
 # under `exactly`, and a pod that uses it. Does it get `gpu-2`? Should a tenant be allowed to
 # write that toleration?
 

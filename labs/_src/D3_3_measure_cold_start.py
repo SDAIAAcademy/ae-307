@@ -3,7 +3,7 @@
 #
 # Day 3 · Session 3 (Scale to zero and cold start) · 25 min.
 #
-# The finance and capacity analyst asks why Khitab keeps replicas through the night. You measure what
+# The finance and capacity analyst asks why the letter assistant keeps replicas through the night. You measure what
 # a cold start is made of, with the weights pulled from the registry and with the weights
 # already on the node, replay the night with scale to zero and with one warm replica, and choose
 # the minimum replica count with a reason he can read.
@@ -33,7 +33,7 @@ else:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import mihwar as M
+import labcluster as M
 
 S = M.serving
 day = M.load_jsonl("traffic_day.jsonl.gz")
@@ -93,7 +93,7 @@ assert total_warm < total_cold / 3 and warm_phases["Loaded"] == cold_phases["Loa
 # %% [markdown]
 # ## 3 · The night with scale to zero
 #
-# At night Khitab gets a request every minute or two. With `minReplicaCount: 0` the last replica
+# At night the letter assistant gets a request every minute or two. With `minReplicaCount: 0` the last replica
 # goes after a cool-down with no request in flight, and the next request waits a cold start.
 #
 # ✏️ **Exercise** · Return an autoscaler for the night: `S.Autoscaler` on the metric
@@ -169,7 +169,7 @@ print(choice)
 assert choice["min_replicas"] == 1 and choice["clinicians_who_wait"] == eager["waited over 2 s"]
 assert M.close(choice["replica_hours_saved_by_zero"], one_warm["replica-hours"] - eager["replica-hours"], 0.01)
 print(f"\nFor the finance analyst: at best scale to zero saves {choice['replica_hours_saved_by_zero']} of 6 replica-hours a night, and "
-      f"{choice['clinicians_who_wait']} of {eager['requests']} requests wait about {round(total_warm)} s for a draft. Khitab keeps one warm replica.")
+      f"{choice['clinicians_who_wait']} of {eager['requests']} requests wait about {round(total_warm)} s for a draft. The letter assistant keeps one warm replica.")
 print("Scale to zero suits a service with hours between requests and a user who can wait: the nightly indexing engine, not a clinician.")
 
 # %% [markdown]

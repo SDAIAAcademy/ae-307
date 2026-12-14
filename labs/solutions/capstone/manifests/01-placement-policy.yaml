@@ -14,9 +14,9 @@ spec:
   validations:
   - expression: >-
       has(object.spec.template.spec.nodeSelector) &&
-      "mihwar.example/hosting-zone" in object.spec.template.spec.nodeSelector &&
-      object.spec.template.spec.nodeSelector["mihwar.example/hosting-zone"] in ["authority-dc", "sovereign-cloud"]
-    message: "Restricted data: set nodeSelector mihwar.example/hosting-zone to authority-dc or sovereign-cloud"
+      "platform.example/hosting-zone" in object.spec.template.spec.nodeSelector &&
+      object.spec.template.spec.nodeSelector["platform.example/hosting-zone"] in ["authority-dc", "sovereign-cloud"]
+    message: "Restricted data: set nodeSelector platform.example/hosting-zone to authority-dc or sovereign-cloud"
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding
@@ -28,4 +28,4 @@ spec:
   matchResources:
     namespaceSelector:
       matchLabels:
-        mihwar.example/data-classification: restricted
+        platform.example/data-classification: restricted

@@ -1,13 +1,13 @@
 # Container Orchestration and Cloud Infrastructure for AI Workloads: labs
 
 Hands-on notebooks for the SDAIA Academy course **AE-307 Container Orchestration and Cloud Infrastructure for AI Workloads
-(تنسيق الحاويات والبنية السحابية لأحمال عمل الذكاء الاصطناعي)**. Every lab works on **Mihwar (محور)**, the shared AI
-platform of the fictional **Rawasi Regional Health Authority (هيئة رواسي الصحية الإقليمية)**: eight accelerators, a
-letter-drafting assistant called Khitab, an imaging training team and a nightly indexing job.
+(تنسيق الحاويات والبنية السحابية لأحمال عمل الذكاء الاصطناعي)**. Every lab works on the shared AI platform
+of a fictional **regional public health authority (هيئة صحية إقليمية عامة)**, the case organisation: eight accelerators,
+a letter-drafting assistant (the letter assistant), an imaging training team and a nightly indexing job.
 
 **Nothing here needs an accelerator, a container runtime, a model download or an API key.** The labs run on a laptop
 processor or a Colab CPU runtime with two Python packages. They drive a deterministic emulator of a cluster
-(`labs/mihwar/`) that accepts manifests of the real APIs, and replay recorded, synthetic traffic against a synthetic
+(`labs/labcluster/`) that accepts manifests of the real APIs, and replay recorded, synthetic traffic against a synthetic
 latency profile of a serving engine. No lab runs or calls a model.
 
 ## Quick start
@@ -56,7 +56,7 @@ The capstone kit is in [`capstone/`](capstone/README.md).
 - **Exercises.** A cell marked ✏️ holds a function that raises `NotImplementedError` until you write it. The cell after
   it checks your result.
 - **A safety net.** If an exercise is not written, the check says so and continues with the reference result from
-  `data/reference/`, so every later cell still runs. `MIHWAR_STRICT=1` turns the net off.
+  `data/reference/`, so every later cell still runs. `LAB_STRICT=1` turns the net off.
 - **Solutions.** The finished notebooks are in `solutions/`. The capstone has a trainer's reference in
   `solutions/capstone/`, with the evidence files of its audit run.
 - **AI policy.** In the labs an assistant may explain a manifest or an error; it does not write the configuration.
@@ -64,9 +64,9 @@ The capstone kit is in [`capstone/`](capstone/README.md).
 
 ## The emulator, plainly
 
-`mihwar.Cluster` is a model written for this course. It stores objects, validates the fields the labs use, schedules
+`labcluster.Cluster` is a model written for this course. It stores objects, validates the fields the labs use, schedules
 pods, allocates devices to claims, evaluates a subset of CEL for selectors and admission policies, admits jobs through
-queues, and emulates one serving operator. `mihwar.serving`, `mihwar.queues`, `mihwar.nodes` and `mihwar.priority` are
+queues, and emulates one serving operator. `labcluster.serving`, `labcluster.queues`, `labcluster.nodes` and `labcluster.priority` are
 deterministic simulators for traffic, the job week, node groups and pod priority with preemption. The numbers they produce are properties of synthetic data and
 synthetic profiles: they show the shape of a trade-off and are not measurements of any product.
 
@@ -85,4 +85,4 @@ riyals that are not quotations. No real person, organisation, price or measureme
 The notebooks are generated from the percent-format sources in `_src/` by `_tools/py2nb.py`
 (`uv run python _tools/py2nb.py` from `labs/`), which also writes the solutions to `solutions/`. Edit the sources, not
 the notebooks. A solution run that rewrites the reference results:
-`MIHWAR_STRICT=1 MIHWAR_WRITE_REF=1 uv run python _src/<name>.py`.
+`LAB_STRICT=1 LAB_WRITE_REF=1 uv run python _src/<name>.py`.

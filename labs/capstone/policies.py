@@ -4,7 +4,7 @@ CAPSTONE: expander  decides which node group grows (lab 3.4)
 CAPSTONE: picker    decides which replica gets a request (lab 4.1)
 """
 
-import mihwar as M
+import labcluster as M
 
 SCALE_DOWN_DELAY_MIN = 10        # CAPSTONE: choose it from a sweep and say why in your plan
 

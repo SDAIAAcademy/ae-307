@@ -3,7 +3,7 @@
 
 metadata:
   kubernetesVersion: v1.37
-  platformName: Mihwar (emulated lab cluster)
+  platformName: Shared AI platform (emulated lab cluster)
   repoUrl: trainer reference, not a submission
   pair:
   - trainer reference

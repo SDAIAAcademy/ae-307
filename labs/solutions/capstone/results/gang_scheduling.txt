@@ -1,9 +1,9 @@
 check: gang_scheduling (MUST)
-run: 2026-11-15T15:01:55Z
+run: 2026-12-14T20:45:47Z
 result: pass
 
 NAMESPACE       NAME           QUEUE     STATE       WORKERS   RACKS   MESSAGE
 imaging-train   audit-gang-a   imaging   Running     4/4
-imaging-train   audit-gang-b   imaging   Suspended   0/4               couldn't assign flavors: insufficient unused quota for sim.mihwar.example/gpu, 2 more needed
+imaging-train   audit-gang-b   imaging   Suspended   0/4               couldn't assign flavors: insufficient unused quota for sim.platform.example/gpu, 2 more needed
 
 jobs partly placed: none

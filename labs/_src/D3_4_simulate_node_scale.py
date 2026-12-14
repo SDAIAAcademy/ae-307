@@ -3,7 +3,7 @@
 #
 # Day 3 · Session 4 (Node scaling by accelerator type) · 25 min.
 #
-# Replicas need devices, and devices come with nodes that take minutes to arrive. Mihwar's
+# Replicas need devices, and devices come with nodes that take minutes to arrive. The platform's
 # sovereign provider offers two node groups: four large devices, or two small ones. You size a
 # fixed fleet for the peak and count what stands idle, let an autoscaler grow the groups with an
 # expander that ignores the device type, write one that respects it, and choose the scale-down
@@ -35,14 +35,14 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import math
-import mihwar as M
+import labcluster as M
 
 N = M.nodes
 
 # %% [markdown]
 # ## 1 · Demand and node groups
 #
-# One row every five minutes: how many devices of each type the day's pods ask for. Khitab's
+# One row every five minutes: how many devices of each type the day's pods ask for. The letter assistant's
 # replicas need the large device (L48); the nightly indexing run uses small ones (S24).
 
 # %%
@@ -108,7 +108,7 @@ M.table([e for e in blind["events"] if e["minute"] >= 420][:8])
 assert blind["nodes_of_the_wrong_type"] > 10 and blind["pending_by_type"]["L48"] > 1000
 
 # %% [markdown]
-# **Look at** the first events. Khitab needed large devices at 07:00; the autoscaler bought
+# **Look at** the first events. The letter assistant needed large devices at 07:00; the autoscaler bought
 # small nodes until that group was full. The replicas stayed pending the whole time: a small
 # device cannot hold them.
 

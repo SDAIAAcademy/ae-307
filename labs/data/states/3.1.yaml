@@ -1,18 +1,18 @@
-# Supplied state 3.1 of the Mihwar lab cluster. Written by labs/_tools/make_states.py.
+# Supplied state 3.1 of the platform lab cluster. Written by labs/_tools/make_states.py.
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: khitab
+  name: letters
   labels:
-    mihwar.example/tenant: khitab
-    mihwar.example/data-classification: restricted
+    platform.example/tenant: letters
+    platform.example/data-classification: restricted
 ---
 apiVersion: v1
 kind: Node
 metadata:
-  name: mihwar-lab-0
+  name: platform-lab-0
   labels:
-    kubernetes.io/hostname: mihwar-lab-0
+    kubernetes.io/hostname: platform-lab-0
 status:
   allocatable:
     cpu: '32'
@@ -21,12 +21,12 @@ status:
 apiVersion: resource.k8s.io/v1
 kind: ResourceSlice
 metadata:
-  name: mihwar-lab-0-gpu.sim.mihwar.example
+  name: platform-lab-0-gpu.sim.platform.example
 spec:
-  driver: gpu.sim.mihwar.example
-  nodeName: mihwar-lab-0
+  driver: gpu.sim.platform.example
+  nodeName: platform-lab-0
   pool:
-    name: mihwar-lab-0
+    name: platform-lab-0
     generation: 1
     resourceSliceCount: 1
   devices:
@@ -106,24 +106,24 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: DeviceClass
 metadata:
-  name: accelerator.mihwar.example
+  name: accelerator.platform.example
 spec:
   selectors:
   - cel:
-      expression: device.driver == "gpu.sim.mihwar.example"
+      expression: device.driver == "gpu.sim.platform.example"
 ---
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
   name: large-accelerator
-  namespace: khitab
+  namespace: letters
 spec:
   spec:
     devices:
       requests:
       - name: accelerator
         exactly:
-          deviceClassName: accelerator.mihwar.example
+          deviceClassName: accelerator.platform.example
           selectors:
           - cel:
-              expression: device.capacity["gpu.sim.mihwar.example"].memory.compareTo(quantity("40Gi")) >= 0
+              expression: device.capacity["gpu.sim.platform.example"].memory.compareTo(quantity("40Gi")) >= 0

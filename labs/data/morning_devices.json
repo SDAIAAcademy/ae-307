@@ -1,11 +1,11 @@
 {
- "_note": "Synthetic morning on Mihwar's five 48 GiB devices, minute 0 when the first clinics open. Not a measurement.",
+ "_note": "Synthetic morning on the platform's five 48 GiB devices, minute 0 when the first clinics open. Not a measurement.",
  "devices": 5,
  "minutes": 240,
  "cold_start_s": 45,
  "checkpoint_write_s": 75,
- "khitab_start_replicas": 1,
- "khitab_desired": [
+ "letters_start_replicas": 1,
+ "letters_desired": [
   1,
   1,
   1,
@@ -249,7 +249,7 @@
  ],
  "jobs": [
   {
-   "name": "fihris-night-4",
+   "name": "indexer-night-4",
    "tenant": "records",
    "devices": 2,
    "work_min": 100,

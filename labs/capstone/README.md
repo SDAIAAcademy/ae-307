@@ -1,6 +1,6 @@
 # Capstone · A hardened cluster and its design review
 
-The capstone is done **in pairs**. You receive the Mihwar cluster of Rawasi Regional Health Authority with a training
+The capstone is done **in pairs**. You receive the cluster of the shared AI platform of a regional public health authority (the case organisation), with a training
 tenant, an inference tenant and a number of gaps. You close the gaps, audit the result against ten requirements of the
 public Kubernetes AI conformance checklist with tests as evidence, measure autoscaling and routing, write a capacity and
 cost plan, and publish everything in a **public repository**. Then you defend it in a **15-minute design review**.
@@ -11,11 +11,11 @@ documents from your entity.
 ## The provided cluster
 
 `M.Cluster.load("capstone")` is the cluster as you receive it: three nodes (one in a global cloud region, two in the
-authority's data centre), twelve devices, the namespaces `khitab` and `imaging-train` (Restricted) and `imaging-public`
-(Public), and Khitab already serving through an `InferenceService`. Look before you change anything:
+authority's data centre), twelve devices, the namespaces `letters` and `imaging-train` (Restricted) and `imaging-public`
+(Public), and the letter assistant already serving through an `InferenceService`. Look before you change anything:
 
 ```python
-import mihwar as M
+import labcluster as M
 K = M.Cluster.load("capstone")
 K.get("nodes"); K.get("pods"); K.get("inferenceservices"); K.get("devices")
 ```

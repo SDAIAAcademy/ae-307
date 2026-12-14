@@ -3,7 +3,7 @@
 #
 # Day 4 · Session 4 (Cloud, on-premises or sovereign) · 25 min.
 #
-# Khitab needs five accelerators now and eight in a year. The authority can own them, rent them
+# The letter assistant needs five accelerators now and eight in a year. The authority can own them, rent them
 # from a provider inside the Kingdom, or rent them from a global cloud. You fill the cost model
 # from price sheets, find the utilisation at which owning beats renting, write a day's showback
 # per tenant with energy per thousand tokens, strike the options the classification register
@@ -37,7 +37,7 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import csv, io, json
-import mihwar as M
+import labcluster as M
 
 prices = M.load_json("price_sheets.json")
 sizing = M.load_json("sizing_inputs.json")
@@ -142,12 +142,12 @@ print(f"owning beats the sovereign provider on demand above {M.pct(be_sovereign)
 assert M.close(be_cloud, reference["break_even_utilisation_cloud_vs_on_premises"]) and be_sovereign < be_cloud
 
 # %% [markdown]
-# **Look at** where Khitab is. Day 3 ended with a fixed fleet one third used.
+# **Look at** where the letter assistant is. Day 3 ended with a fixed fleet one third used.
 
 # %% [markdown]
 # ## 4 · Showback and energy
 #
-# Showback tells each tenant what its use cost, without charging it. One day of Khitab on five
+# Showback tells each tenant what its use cost, without charging it. One day of the letter assistant on five
 # owned accelerators, shared between the three clinics by the output tokens each generated.
 
 # %%
@@ -196,7 +196,7 @@ assert M.close(sum(b["sar"] for b in bill.values()), FLEET * own(utilisation) * 
 #
 # Price is the second filter. The classification register is the first.
 #
-# ✏️ **Exercise** · Return the list of hosting zones in which the namespace `khitab` may be
+# ✏️ **Exercise** · Return the list of hosting zones in which the namespace `letters` may be
 # processed, from the register rows (`namespace`, `permitted_zones` separated by `;`).
 
 # %%
@@ -209,16 +209,16 @@ def permitted_zones(register: list, namespace: str) -> list:
     # END SOLUTION
 
 # %%
-zones = M.attempt("d4_4_zones", permitted_zones, register, "khitab")
+zones = M.attempt("d4_4_zones", permitted_zones, register, "letters")
 zone_of = {"authority data centre (owned)": "authority-dc", "sovereign provider, committed": "sovereign-cloud", "sovereign provider, on demand": "sovereign-cloud", "global cloud, on demand": "global-cloud"}
 rows = []
 for name, f in options.items():
     allowed = zone_of[name] in zones
-    rows.append({"option": name, "allowed for Khitab": "yes" if allowed else "no: Restricted data", "SAR a month, 5 accelerators at today's use": round(5 * f(utilisation)),
+    rows.append({"option": name, "allowed for the letter assistant": "yes" if allowed else "no: Restricted data", "SAR a month, 5 accelerators at today's use": round(5 * f(utilisation)),
                  "8 accelerators at 60%": round(8 * f(0.6))})
 M.table(rows)
 assert zones == ["authority-dc", "sovereign-cloud"]
-allowed = [r for r in rows if r["allowed for Khitab"] == "yes"]
+allowed = [r for r in rows if r["allowed for the letter assistant"] == "yes"]
 cheapest_now = min(allowed, key=lambda r: r["SAR a month, 5 accelerators at today's use"])
 cheapest_later = min(allowed, key=lambda r: r["8 accelerators at 60%"])
 print(f"\ncheapest permitted option at today's use: {cheapest_now['option']}")

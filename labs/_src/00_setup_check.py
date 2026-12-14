@@ -33,10 +33,10 @@ def check(label, fn):
 check("Python", lambda: sys.version.split()[0])
 check("PyYAML", lambda: __import__("yaml").__version__)
 check("matplotlib", lambda: __import__("matplotlib").__version__)
-check("helper package", lambda: __import__("mihwar").__name__)
+check("helper package", lambda: __import__("labcluster").__name__)
 
 # %%
-import mihwar as M
+import labcluster as M
 
 check("cluster state 1.1", lambda: f"{len(M.Cluster.load('1.1').get('devices', show=False))} simulated accelerators")
 check("recorded week of jobs", lambda: f"{len(M.load_jsonl('jobs_week.jsonl'))} jobs")

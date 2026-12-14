@@ -33,11 +33,11 @@ sys.path.insert(0, str(LABS))
 
 import yaml  # noqa: E402
 
-import mihwar as M  # noqa: E402
+import labcluster as M  # noqa: E402
 
 S, N = M.serving, M.nodes
-ZONE = "mihwar.example/hosting-zone"
-CLASSIFICATION = "mihwar.example/data-classification"
+ZONE = "platform.example/hosting-zone"
+CLASSIFICATION = "platform.example/data-classification"
 PERMITTED = {"restricted": {"authority-dc", "sovereign-cloud"}}      # from the classification register
 OBJECTIVE_S = 2.0
 
@@ -96,17 +96,17 @@ def gpu_sharing(K, policies):
 
 def robust_controller(K, policies):
     """The serving operator's resource is ready, pinned by digest, and repairs a deleted replica."""
-    isvc = K.get("inferenceservices", ns="khitab", show=False)
+    isvc = K.get("inferenceservices", ns="letters", show=False)
     if not isvc:
-        return False, "no InferenceService in the namespace khitab"
-    before = K.get("pods", ns="khitab", show=False)
-    predictors = [p for p in before if p["name"].startswith("khitab-predictor")]
-    text = listing(K.get, "inferenceservices", ns="khitab")
+        return False, "no InferenceService in the namespace letters"
+    before = K.get("pods", ns="letters", show=False)
+    predictors = [p for p in before if p["name"].startswith("letters-predictor")]
+    text = listing(K.get, "inferenceservices", ns="letters")
     if not predictors:
         return False, text + "\n\nno predictor pod is running"
     with redirect_stdout(io.StringIO()):
-        K.delete("pod", predictors[0]["name"], "khitab")
-    after = [p for p in K.get("pods", ns="khitab", show=False) if p["name"].startswith("khitab-predictor")]
+        K.delete("pod", predictors[0]["name"], "letters")
+    after = [p for p in K.get("pods", ns="letters", show=False) if p["name"].startswith("letters-predictor")]
     repaired = len(after) == len(predictors) and all(p["status"] == "Running" for p in after)
     pinned = isvc[0]["pinned"] == "digest"
     text += f"\n\ndeleted {predictors[0]['name']}; replicas after repair: {len(after)} of {len(predictors)} running\nweights pinned by digest: {pinned}"
@@ -114,13 +114,13 @@ def robust_controller(K, policies):
 
 
 def ai_inference(K, policies):
-    """An InferencePool in the namespace khitab selects the predictor pods."""
-    pools = K.get("inferencepools", ns="khitab", show=False)
+    """An InferencePool in the namespace letters selects the predictor pods."""
+    pools = K.get("inferencepools", ns="letters", show=False)
     if not pools:
-        return False, "no InferencePool in the namespace khitab"
-    raw = K.raw("inferencepool", pools[0]["name"], "khitab")
+        return False, "no InferencePool in the namespace letters"
+    raw = K.raw("inferencepool", pools[0]["name"], "letters")
     wanted = raw["spec"].get("selector", {}).get("matchLabels", {})
-    pods = [K.raw("pod", p["name"], "khitab") for p in K.get("pods", ns="khitab", show=False)]
+    pods = [K.raw("pod", p["name"], "letters") for p in K.get("pods", ns="letters", show=False)]
     selected = [p["metadata"]["name"] for p in pods if wanted and all(p["metadata"].get("labels", {}).get(k) == v for k, v in wanted.items())]
     text = yaml.safe_dump(raw, sort_keys=False) + f"\npods selected by the pool: {selected or 'none'}"
     return len(selected) >= 2 and bool(raw["spec"].get("targetPorts")), text
@@ -135,7 +135,7 @@ def gang_scheduling(K, policies):
     for name in ("audit-gang-a", "audit-gang-b"):
         jobs.append({"apiVersion": "batch/v1", "kind": "Job", "metadata": {"name": name, "namespace": "imaging-train", "labels": {"kueue.x-k8s.io/queue-name": queues[0]["name"]}},
                      "spec": {"parallelism": 4, "completions": 4, "template": {"metadata": {"labels": {"job-name": name}}, "spec": {"restartPolicy": "Never", "containers": [
-                         {"name": "worker", "image": "registry.mihwar.example/imaging/trainer:3.2", "resources": {"requests": {"cpu": "2", "memory": "8Gi"}, "limits": {M.PLUGIN_RESOURCE: 1}}}]}}}})
+                         {"name": "worker", "image": "registry.platform.example/imaging/trainer:3.2", "resources": {"requests": {"cpu": "2", "memory": "8Gi"}, "limits": {M.PLUGIN_RESOURCE: 1}}}]}}}})
     with redirect_stdout(io.StringIO()):
         K.apply(jobs)
     rows = [j for j in K.get("jobs", ns="imaging-train", show=False) if j["name"].startswith("audit-gang")]
@@ -165,14 +165,14 @@ def restricted_placement(K, policies):
     ok &= not outside
 
     def deployment(name, namespace, zone=None):
-        spec = {"containers": [{"name": "engine", "image": "registry.mihwar.example/runtimes/sim-engine:1.4", "resources": {"requests": {"cpu": "1", "memory": "2Gi"}}}]}
+        spec = {"containers": [{"name": "engine", "image": "registry.platform.example/runtimes/sim-engine:1.4", "resources": {"requests": {"cpu": "1", "memory": "2Gi"}}}]}
         if zone:
             spec["nodeSelector"] = {ZONE: zone}
         return {"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": name, "namespace": namespace},
                 "spec": {"replicas": 1, "selector": {"matchLabels": {"app": name}}, "template": {"metadata": {"labels": {"app": name}}, "spec": spec}}}
 
-    for name, namespace, zone, expect in (("audit-no-zone", "khitab", None, "refused"), ("audit-global", "khitab", "global-cloud", "refused"),
-                                          ("audit-permitted", "khitab", "authority-dc", "admitted"), ("audit-public", "imaging-public", None, "admitted")):
+    for name, namespace, zone, expect in (("audit-no-zone", "letters", None, "refused"), ("audit-global", "letters", "global-cloud", "refused"),
+                                          ("audit-permitted", "letters", "authority-dc", "admitted"), ("audit-public", "imaging-public", None, "admitted")):
         try:
             with redirect_stdout(io.StringIO()):
                 K.apply(deployment(name, namespace, zone))
@@ -189,11 +189,11 @@ def restricted_placement(K, policies):
 
 # ------------------------------------------------------------------ measured checks
 def pod_autoscaling(K, policies):
-    """The ScaledObject named khitab, replayed against the recorded morning."""
+    """The ScaledObject named letters, replayed against the recorded morning."""
     try:
-        scaled = K.raw("scaledobject", "khitab", "khitab")
+        scaled = K.raw("scaledobject", "letters", "letters")
     except M.ApplyError:
-        return False, "no ScaledObject named khitab in the namespace khitab"
+        return False, "no ScaledObject named letters in the namespace letters"
     day = M.load_jsonl("traffic_day.jsonl.gz")
     window = dict(start_s=6 * 3600, end_s=12 * 3600, cold_start_s=45.0)
     rows = []

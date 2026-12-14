@@ -10,14 +10,14 @@
    "resourceGroups": [
     {
      "coveredResources": [
-      "sim.mihwar.example/gpu"
+      "sim.platform.example/gpu"
      ],
      "flavors": [
       {
        "name": "default",
        "resources": [
         {
-         "name": "sim.mihwar.example/gpu",
+         "name": "sim.platform.example/gpu",
          "nominalQuota": 3
         }
        ]
@@ -25,7 +25,7 @@
      ]
     }
    ],
-   "cohortName": "mihwar",
+   "cohortName": "platform",
    "preemption": {
     "reclaimWithinCohort": "Any"
    }
@@ -35,21 +35,21 @@
   "apiVersion": "kueue.x-k8s.io/v1beta2",
   "kind": "ClusterQueue",
   "metadata": {
-   "name": "khitab-dev"
+   "name": "letters-dev"
   },
   "spec": {
    "namespaceSelector": {},
    "resourceGroups": [
     {
      "coveredResources": [
-      "sim.mihwar.example/gpu"
+      "sim.platform.example/gpu"
      ],
      "flavors": [
       {
        "name": "default",
        "resources": [
         {
-         "name": "sim.mihwar.example/gpu",
+         "name": "sim.platform.example/gpu",
          "nominalQuota": 1
         }
        ]
@@ -57,7 +57,7 @@
      ]
     }
    ],
-   "cohortName": "mihwar",
+   "cohortName": "platform",
    "preemption": {
     "reclaimWithinCohort": "Any"
    }
@@ -74,14 +74,14 @@
    "resourceGroups": [
     {
      "coveredResources": [
-      "sim.mihwar.example/gpu"
+      "sim.platform.example/gpu"
      ],
      "flavors": [
       {
        "name": "default",
        "resources": [
         {
-         "name": "sim.mihwar.example/gpu",
+         "name": "sim.platform.example/gpu",
          "nominalQuota": 2
         }
        ]
@@ -89,7 +89,7 @@
      ]
     }
    ],
-   "cohortName": "mihwar",
+   "cohortName": "platform",
    "preemption": {
     "reclaimWithinCohort": "Any"
    }
@@ -118,10 +118,10 @@
   "kind": "LocalQueue",
   "metadata": {
    "name": "team",
-   "namespace": "khitab-dev"
+   "namespace": "letters-dev"
   },
   "spec": {
-   "clusterQueue": "khitab-dev"
+   "clusterQueue": "letters-dev"
   }
  },
  {
@@ -129,7 +129,7 @@
   "kind": "LocalQueue",
   "metadata": {
    "name": "team",
-   "namespace": "fihris"
+   "namespace": "indexer"
   },
   "spec": {
    "clusterQueue": "records"

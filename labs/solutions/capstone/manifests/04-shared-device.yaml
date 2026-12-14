@@ -1,43 +1,43 @@
-# Two evaluation replicas of the Khitab team share one large device through one claim (lab 1.3).
+# Two evaluation replicas of the letter-assistant team share one large device through one claim (lab 1.3).
 # 2 x 14 GiB fits a 48 GiB device; the claim does not count memory, so the sizing is ours to check.
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaim
 metadata:
-  name: khitab-eval-shared
-  namespace: khitab
+  name: letters-eval-shared
+  namespace: letters
 spec:
   devices:
     requests:
     - name: accelerator
       exactly:
-        deviceClassName: accelerator.mihwar.example
+        deviceClassName: accelerator.platform.example
         selectors:
         - cel:
-            expression: device.capacity["gpu.sim.mihwar.example"].memory.compareTo(quantity("40Gi")) >= 0
+            expression: device.capacity["gpu.sim.platform.example"].memory.compareTo(quantity("40Gi")) >= 0
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: khitab-eval
-  namespace: khitab
+  name: letters-eval
+  namespace: letters
 spec:
   replicas: 2
   selector:
-    matchLabels: {app: khitab-eval}
+    matchLabels: {app: letters-eval}
   template:
     metadata:
-      labels: {app: khitab-eval}
+      labels: {app: letters-eval}
       annotations:
-        sim.mihwar.example/device-memory: 14Gi
+        sim.platform.example/device-memory: 14Gi
     spec:
       nodeSelector:
-        mihwar.example/hosting-zone: authority-dc
+        platform.example/hosting-zone: authority-dc
       resourceClaims:
       - name: accelerator
-        resourceClaimName: khitab-eval-shared
+        resourceClaimName: letters-eval-shared
       containers:
       - name: engine
-        image: registry.mihwar.example/runtimes/sim-engine:1.4
+        image: registry.platform.example/runtimes/sim-engine:1.4
         resources:
           requests: {cpu: "2", memory: 8Gi}
           claims:

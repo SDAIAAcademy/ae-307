@@ -67,8 +67,8 @@
     }
   ],
   "case_study": {
-    "name": "Rawasi Regional Health Authority",
-    "summary": "Rawasi Regional Health Authority is a fictional regional health authority whose shared AI platform, Mihwar, has eight accelerators and three tenants: an imaging training team, Khitab (the bilingual patient-letter assistant) and Fihris (the nightly embedding job over clinical records). Every lab works on its synthetic, seeded data: a cluster with simulated accelerators, a recorded week of 420 jobs, a day of about 33,000 letter requests, a mixed one-hour trace, a classification register and three price sheets."
+    "name": "A regional public health authority",
+    "summary": "The case organisation is a fictional regional public health authority whose shared AI platform has eight accelerators and three tenants: an imaging training team, the letter assistant (a bilingual patient-letter assistant) and the indexing job (the nightly embedding job over clinical records). Every lab works on its synthetic, seeded data: a cluster with simulated accelerators, a recorded week of 420 jobs, a day of about 33,000 letter requests, a mixed one-hour trace, a classification register and three price sheets."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -101,7 +101,7 @@
             "id": "1.1",
             "title": "A cluster with simulated accelerators",
             "minutes": 25,
-            "summary": "Bring up the lab cluster, deploy Khitab on processors, and watch a job that counts devices land on a device that is too small.",
+            "summary": "Bring up the lab cluster, deploy the letter assistant on processors, and watch a job that counts devices land on too small a device.",
             "href": "D1_1_create_single_node.ipynb",
             "steps": [
               {
@@ -109,7 +109,7 @@
                 "minutes": 4
               },
               {
-                "text": "Deploy Khitab on processors with a probe, requests and limits",
+                "text": "Deploy the letter assistant on processors with a probe, requests and limits",
                 "minutes": 8
               },
               {
@@ -185,11 +185,11 @@
             "id": "1.3",
             "title": "Share a device, then lose one",
             "minutes": 25,
-            "summary": "Share one 48 GiB device between Khitab replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.",
+            "summary": "Share one 48 GiB device between letter-assistant replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.",
             "href": "D1_3_share_one_device.ipynb",
             "steps": [
               {
-                "text": "Share one device between two Khitab pods through one claim",
+                "text": "Share one device between two letter-assistant pods through one claim",
                 "minutes": 7
               },
               {
@@ -404,7 +404,7 @@
             "id": "2.4",
             "title": "Restricted workloads on permitted nodes",
             "minutes": 25,
-            "summary": "Label nodes by hosting zone from the classification register, see Khitab land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node.",
+            "summary": "Label nodes by hosting zone from the classification register, see the letter assistant land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node.",
             "href": "D2_4_label_nodes_hosting.ipynb",
             "steps": [
               {
@@ -416,7 +416,7 @@
                 "minutes": 3
               },
               {
-                "text": "Deploy Khitab with no placement rule and see where it lands",
+                "text": "Deploy the letter assistant with no placement rule and see where it lands",
                 "minutes": 3
               },
               {
@@ -455,7 +455,7 @@
             "id": "3.1",
             "title": "Weights from a registry, through an operator",
             "minutes": 25,
-            "summary": "Deploy Khitab through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest.",
+            "summary": "Deploy the letter assistant through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest.",
             "href": "D3_1_deploy_small_open.ipynb",
             "steps": [
               {
@@ -497,7 +497,7 @@
             "id": "3.2",
             "title": "Three autoscaling signals, one morning",
             "minutes": 25,
-            "summary": "Replay the recorded morning against Khitab autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours.",
+            "summary": "Replay the recorded morning against the letter assistant autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours.",
             "href": "D3_2_autoscale_processor_load.ipynb",
             "steps": [
               {
@@ -539,7 +539,7 @@
             "id": "3.3",
             "title": "Cold start and the minimum replica count",
             "minutes": 25,
-            "summary": "Measure Khitab's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count.",
+            "summary": "Measure the letter assistant's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count.",
             "href": "D3_3_measure_cold_start.ipynb",
             "steps": [
               {
@@ -674,7 +674,7 @@
             "id": "4.2",
             "title": "Priority classes and a morning of preemption",
             "minutes": 25,
-            "summary": "Replay the morning ramp on five held devices with no classes, with two and with three priority classes, sweep the victims' grace period, and limit the top class to Khitab's namespace with a scoped quota.",
+            "summary": "Replay the morning ramp on five held devices with no classes, with two and with three priority classes, sweep the victims' grace period, and limit the top class to the letter assistant's namespace with a scoped quota.",
             "href": "D4_2_priority_preemption.ipynb",
             "steps": [
               {
@@ -694,7 +694,7 @@
                 "minutes": 6
               },
               {
-                "text": "Limit the top class to Khitab's namespace",
+                "text": "Limit the top class to the letter assistant's namespace",
                 "minutes": 4
               }
             ],
@@ -716,7 +716,7 @@
             "id": "4.3",
             "title": "Memory, sequences per device and devices for the forecast",
             "minutes": 25,
-            "summary": "Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas Khitab needs now and in twelve months, within 10% of the reference figures.",
+            "summary": "Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas the letter assistant needs now and in twelve months, within 10% of the reference figures.",
             "href": "D4_3_compute_memory_concurrency.ipynb",
             "steps": [
               {

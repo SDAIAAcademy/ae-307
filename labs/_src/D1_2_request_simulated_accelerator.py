@@ -34,7 +34,7 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import yaml
-import mihwar as M
+import labcluster as M
 
 # %% [markdown]
 # ## 1 · What the driver publishes
@@ -44,21 +44,21 @@ import mihwar as M
 
 # %%
 K = M.Cluster.load("1.2")
-slice_ = K.raw("resourceslice", "mihwar-lab-0-gpu.sim.mihwar.example")
+slice_ = K.raw("resourceslice", "platform-lab-0-gpu.sim.platform.example")
 print("driver:", slice_["spec"]["driver"], "· pool:", slice_["spec"]["pool"]["name"])
 for d in slice_["spec"]["devices"][:3]:
     print(yaml.safe_dump(d, sort_keys=False).rstrip(), "\n")
 
 # %% [markdown]
 # **Look at** one device: `attributes.model`, `attributes.index`, `capacity.memory`. In a selector
-# they are read as `device.attributes["gpu.sim.mihwar.example"].model` and
-# `device.capacity["gpu.sim.mihwar.example"].memory`: the driver name is the domain.
+# they are read as `device.attributes["gpu.sim.platform.example"].model` and
+# `device.capacity["gpu.sim.platform.example"].memory`: the driver name is the domain.
 
 # %% [markdown]
 # ## 2 · A device class
 #
-# ✏️ **Exercise** · Return the manifest of a `DeviceClass` named `accelerator.mihwar.example`
-# (API `resource.k8s.io/v1`) that selects every device of the driver `gpu.sim.mihwar.example`
+# ✏️ **Exercise** · Return the manifest of a `DeviceClass` named `accelerator.platform.example`
+# (API `resource.k8s.io/v1`) that selects every device of the driver `gpu.sim.platform.example`
 # with one CEL selector on `device.driver`.
 
 # %%
@@ -68,17 +68,17 @@ def device_class() -> str:
 apiVersion: resource.k8s.io/v1
 kind: DeviceClass
 metadata:
-  name: accelerator.mihwar.example
+  name: accelerator.platform.example
 spec:
   selectors:
   - cel:
-      expression: device.driver == "gpu.sim.mihwar.example"
+      expression: device.driver == "gpu.sim.platform.example"
 """
     # END SOLUTION
 
 # %%
 K.apply(M.attempt("d1_2_device_class", device_class))
-assert [c["name"] for c in K.get("deviceclasses")] == ["accelerator.mihwar.example"]
+assert [c["name"] for c in K.get("deviceclasses")] == ["accelerator.platform.example"]
 print("✅ the class exists; it allocates nothing by itself")
 
 # %% [markdown]
@@ -98,14 +98,14 @@ spec:
     devices:
       requests:
       - name: accelerator
-        deviceClassName: accelerator.mihwar.example
+        deviceClassName: accelerator.platform.example
 """
 refusal = M.expect_refused(K.apply, from_an_old_guide)
 
 # %% [markdown]
 # ✏️ **Exercise** · Return the repaired template. In `resource.k8s.io/v1` the class name sits
 # under `exactly`. Add a selector so that only a device with at least 40Gi of memory matches:
-# `device.capacity["gpu.sim.mihwar.example"].memory.compareTo(quantity("40Gi")) >= 0`.
+# `device.capacity["gpu.sim.platform.example"].memory.compareTo(quantity("40Gi")) >= 0`.
 
 # %%
 def claim_template() -> str:
@@ -122,17 +122,17 @@ spec:
       requests:
       - name: accelerator
         exactly:
-          deviceClassName: accelerator.mihwar.example
+          deviceClassName: accelerator.platform.example
           selectors:
           - cel:
-              expression: device.capacity["gpu.sim.mihwar.example"].memory.compareTo(quantity("40Gi")) >= 0
+              expression: device.capacity["gpu.sim.platform.example"].memory.compareTo(quantity("40Gi")) >= 0
 """
     # END SOLUTION
 
 # %%
 K.apply(M.attempt("d1_2_claim_template", claim_template))
 request = K.raw("resourceclaimtemplate", "large-accelerator", "imaging-train")["spec"]["spec"]["devices"]["requests"][0]
-assert request["exactly"]["deviceClassName"] == "accelerator.mihwar.example"
+assert request["exactly"]["deviceClassName"] == "accelerator.platform.example"
 assert "40Gi" in request["exactly"]["selectors"][0]["cel"]["expression"], "the selector must ask for at least 40Gi"
 print("✅ the template is accepted: a request for one device of the class with at least 40Gi")
 
@@ -154,7 +154,7 @@ spec:
   template:
     metadata:
       annotations:
-        sim.mihwar.example/device-memory: 30Gi
+        sim.platform.example/device-memory: 30Gi
     spec:
       restartPolicy: Never
       resourceClaims:
@@ -162,7 +162,7 @@ spec:
         resourceClaimTemplateName: large-accelerator
       containers:
       - name: trainer
-        image: registry.mihwar.example/imaging/trainer:3.2
+        image: registry.platform.example/imaging/trainer:3.2
         resources:
           requests: {cpu: "4", memory: 8Gi}
           claims:

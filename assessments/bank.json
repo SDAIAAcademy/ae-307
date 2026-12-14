@@ -218,7 +218,7 @@
     {
       "id": "q-claims-04",
       "type": "single",
-      "prompt": "Khitab runs 5 replicas, and each replica needs about 30 GiB of device memory for a 14 GiB model and its cache; the cluster's devices have 48 GiB each. An engineer wrote one ResourceClaim for one device and named it in the Deployment's pod template. After the rollout, all 5 pods run on the same device and 4 of them fail out of memory. What should the engineer change?",
+      "prompt": "The letter assistant runs 5 replicas, and each replica needs about 30 GiB of device memory for a 14 GiB model and its cache; the cluster's devices have 48 GiB each. An engineer wrote one ResourceClaim for one device and named it in the Deployment's pod template. After the rollout, all 5 pods run on the same device and 4 of them fail out of memory. What should the engineer change?",
       "options": [
         "Raise the claim to 5 devices, so the single claim holds enough devices for every replica",
         "Add pod anti-affinity, so the 5 replicas must start on different nodes",
@@ -330,7 +330,7 @@
     {
       "id": "q-sharing-04",
       "type": "single",
-      "prompt": "The platform has one free 48 GiB device this quarter, and two tenants want it. Khitab's new evaluation replica handles Restricted patient letters and needs 14 GiB. A team of analysts wants to run a benchmark on Public data that needs 20 GiB. The benchmark runs for 3 days without a pause, and the evaluation replica must stay up all week. The data protection officer requires that no process of one tenant can read or exhaust the other's device memory. The device supports hardware partitioning into 2 halves of 24 GiB. The platform lead lists four ways to share it. Which option meets every requirement?",
+      "prompt": "The platform has one free 48 GiB device this quarter, and two tenants want it. The letter assistant's new evaluation replica handles Restricted patient letters and needs 14 GiB. A team of analysts wants to run a benchmark on Public data that needs 20 GiB. The benchmark runs for 3 days without a pause, and the evaluation replica must stay up all week. The data protection officer requires that no process of one tenant can read or exhaust the other's device memory. The device supports hardware partitioning into 2 halves of 24 GiB. The platform lead lists four ways to share it. Which option meets every requirement?",
       "options": [
         "Time-slicing, since each tenant's process runs alone on the device during its own slice",
         "One shared device, with each tenant's engine capped at its own share of 14 and 20 GiB",
@@ -452,17 +452,17 @@
     {
       "id": "q-metrics-04",
       "type": "single",
-      "prompt": "A one-day report from the platform's device metrics:\nDevices held: 8 of 8; mean utilisation of held devices: 40%;\nImaging training: 3 devices held all day; mean utilisation 88%;\nKhitab: 3 devices held all day; mean utilisation 9%; 71% in the busiest hour;\nFihris: 2 devices held all day; its job runs 4 of 24 hours at 90%; mean 15%.\nA finance analyst proposes taking 1 device from each tenant. Which response does the report support?",
+      "prompt": "A one-day report from the platform's device metrics:\nDevices held: 8 of 8; mean utilisation of held devices: 40%;\nImaging training: 3 devices held all day; mean utilisation 88%;\nLetter assistant: 3 devices held all day; mean utilisation 9%; 71% in the busiest hour;\nIndexing job: 2 devices held all day; its job runs 4 of 24 hours at 90%; mean 15%.\nA finance analyst proposes taking 1 device from each tenant. Which response does the report support?",
       "options": [
-        "Take a device from Khitab, since a mean of 9% on 3 devices fits easily on 2",
-        "Release Fihris's 2 devices outside its 4-hour run; they are held and idle 20 hours a day",
+        "Take a device from the letter assistant, since a mean of 9% on 3 devices fits easily on 2",
+        "Release the indexing job's 2 devices outside its 4-hour run; they are held and idle 20 hours a day",
         "Take 1 device from each tenant, because 40% use means about 5 devices sit idle",
         "Change nothing, because all 8 devices are held and the platform is therefore full"
       ],
       "correct": [
         1
       ],
-      "explanation": "Held is not used, and a mean hides the shape. Fihris needs its devices 4 hours a day; Khitab at 71% of 3 devices would overflow 2; training at 88% would lose a third of its throughput.",
+      "explanation": "Held is not used, and a mean hides the shape. The indexing job needs its devices 4 hours a day; the letter assistant at 71% of 3 devices would overflow 2; training at 88% would lose a third of its throughput.",
       "misconceptions": [
         "Sizes to the mean: at 71% of 3 devices in the busiest hour, 2 devices would overflow",
         "",
@@ -483,7 +483,7 @@
     {
       "id": "q-metrics-05",
       "type": "multi",
-      "prompt": "Khitab's team asks to add labels to the device metrics that the platform exports every 15 seconds. The metrics are copied to 3 systems and kept for 13 months. The Personal Data Protection Law (PDPL) requires that personal data be limited to what each purpose needs. The team proposes four labels. Which TWO labels may be added? (Choose TWO.)",
+      "prompt": "The letter assistant's team asks to add labels to the device metrics that the platform exports every 15 seconds. The metrics are copied to 3 systems and kept for 13 months. The Personal Data Protection Law (PDPL) requires that personal data be limited to what each purpose needs. The team proposes four labels. Which TWO labels may be added? (Choose TWO.)",
       "options": [
         "The patient's record number, so that a slow letter can be traced to its case",
         "The tenant's namespace, which the platform already knows for every pod it runs",
@@ -1082,7 +1082,7 @@
     {
       "id": "q-serving-04",
       "type": "single",
-      "prompt": "Records from a release of Khitab's model weights:\nEvaluation report: weights khitab-weights:v7, digest sha256:4be1, passed all gates;\nDeployment manifest: weights khitab-weights:v7;\nRegistry log: tag v7 moved to a new push 2 days after the evaluation;\nRunning pods: weights with digest sha256:9a02.\nThe served letters changed tone, and nobody approved new weights. Which rule prevents this?",
+      "prompt": "Records from a release of the letter assistant's model weights:\nEvaluation report: weights letters-weights:v7, digest sha256:4be1, passed all gates;\nDeployment manifest: weights letters-weights:v7;\nRegistry log: tag v7 moved to a new push 2 days after the evaluation;\nRunning pods: weights with digest sha256:9a02.\nThe served letters changed tone, and nobody approved new weights. Which rule prevents this?",
       "options": [
         "Reference weights by the digest that passed evaluation, and reject manifests without a digest",
         "Forbid pushes to the registry for 30 days after an evaluation has passed",
@@ -1192,7 +1192,7 @@
     {
       "id": "q-autoscale-04",
       "type": "single",
-      "prompt": "The autoscaler of Khitab's predictor reads:\nMetric: requests in flight, averaged over replicas;\nTarget: 9 requests in flight per replica;\nCurrent replicas: 4;\nRequests in flight across all replicas: 52.\nThe engine serves at most 12 sequences within the objective. How many replicas does the autoscaler ask for?",
+      "prompt": "The autoscaler of the letter assistant's predictor reads:\nMetric: requests in flight, averaged over replicas;\nTarget: 9 requests in flight per replica;\nCurrent replicas: 4;\nRequests in flight across all replicas: 52.\nThe engine serves at most 12 sequences within the objective. How many replicas does the autoscaler ask for?",
       "options": [
         "6 replicas: 52 requests in flight over 9 per replica is 5.8, rounded up",
         "4 replicas: each replica holds 13, close enough to the target to leave it as it is",
@@ -1295,7 +1295,7 @@
       ],
       "day": "day3",
       "session": 3,
-      "slide": "khitabs-night-is-never-idle-for-long",
+      "slide": "letters-night-is-never-idle-for-long",
       "level": "evaluate",
       "pool": "practice",
       "weight": 1,
@@ -1545,7 +1545,7 @@
     {
       "id": "q-routing-04",
       "type": "single",
-      "prompt": "A gateway sees three replicas of Khitab when a new letter request arrives:\nReplica R1: 9 requests waiting; 12 running; holds this request's prefix in its cache;\nReplica R2: 0 waiting; 7 running; no cached prefix;\nReplica R3: 3 waiting; 12 running; no cached prefix;\nEach replica served 210 requests in the last hour; the engine runs at most 12 at once.\nA cached prefix saves about 0.5 seconds of prefill. Where should a queue-aware picker with a small prefix weight send the request?",
+      "prompt": "A gateway sees three replicas of the letter assistant when a new letter request arrives:\nReplica R1: 9 requests waiting; 12 running; holds this request's prefix in its cache;\nReplica R2: 0 waiting; 7 running; no cached prefix;\nReplica R3: 3 waiting; 12 running; no cached prefix;\nEach replica served 210 requests in the last hour; the engine runs at most 12 at once.\nA cached prefix saves about 0.5 seconds of prefill. Where should a queue-aware picker with a small prefix weight send the request?",
       "options": [
         "Replica R1: the cached prefix saves prefill, and saved work makes every request faster",
         "Replica R3: it is next in turn, and turns keep the 3 request counts equal",
@@ -1638,18 +1638,18 @@
     {
       "id": "q-priority-03",
       "type": "multi",
-      "prompt": "Mihwar, the shared cluster, has two priority classes: serving at 100000 for Khitab's replicas and batch at 1000 for all other work. Last week's incident review found two problems. First, at the morning peak a new Khitab replica twice evicted the nightly indexing job, which must finish before the clinics open, while training pods in the batch class held 4 devices. Each eviction lost about 50 minutes of work since the job's last checkpoint, and the job finished 70 minutes late. Second, the imaging team set the serving class on its training pods, and a Khitab replica waited 20 minutes for a device that training held. The platform lead wants both problems fixed in the cluster. Which TWO changes address the evidence? (Choose TWO.)",
+      "prompt": "The shared cluster has two priority classes: serving at 100000 for the letter assistant's replicas and batch at 1000 for all other work. Last week's incident review found two problems. First, at the morning peak a new letter-assistant replica twice evicted the nightly indexing job, which must finish before the clinics open, while training pods in the batch class held 4 devices. Each eviction lost about 50 minutes of work since the job's last checkpoint, and the job finished 70 minutes late. Second, the imaging team set the serving class on its training pods, and a letter-assistant replica waited 20 minutes for a device that training held. The platform lead wants both problems fixed in the cluster. Which TWO changes address the evidence? (Choose TWO.)",
       "options": [
-        "Raise the grace period of Khitab's replicas to 120 seconds, so that evictions end cleanly",
+        "Raise the grace period of the letter assistant's replicas to 120 seconds, so that evictions end cleanly",
         "Set the serving class to preemptionPolicy Never, so that no job is evicted at the peak",
         "Add a class between serving and batch, and assign it only to jobs with a deadline",
-        "Limit the serving class to Khitab's namespace with a quota scoped by priority class"
+        "Limit the serving class to the letter assistant's namespace with a quota scoped by priority class"
       ],
       "correct": [
         2,
         3
       ],
-      "explanation": "A deadline class between the two puts the training pods, not the indexing job, first in line for eviction, and they held 4 devices at the peak. A quota scoped to the serving class stops other namespaces from setting it, so training cannot sit level with Khitab.",
+      "explanation": "A deadline class between the two puts the training pods, not the indexing job, first in line for eviction, and they held 4 devices at the peak. A quota scoped to the serving class stops other namespaces from setting it, so training cannot sit level with the letter assistant.",
       "misconceptions": [
         "The grace period that saves work is the victim's, not the evicting pod's",
         "Stops evictions and leaves replicas waiting for devices for most of the morning",
@@ -1887,7 +1887,7 @@
     {
       "id": "q-hosting-03",
       "type": "single",
-      "prompt": "Khitab drafts patient letters, which the register classifies as Restricted personal data. The authority's rule keeps Restricted data in the Ministry's data centre or with a sovereign provider in the Kingdom. The service needs 5 devices from its launch in 2 months, at about 45% mean utilisation, for at least 3 years. The finance and capacity analyst gathered three prices for each device. Owned devices in the Ministry's data centre cost SAR 5,000 a month, busy or idle, and arrive in 6 months. A sovereign provider in the Kingdom charges SAR 7,900 a month on a monthly contract. A public cloud region outside the Kingdom charges SAR 12 per device-hour of use. Which plan should the capacity plan recommend?",
+      "prompt": "The letter assistant drafts patient letters, which the register classifies as Restricted personal data. The authority's rule keeps Restricted data in the Ministry's data centre or with a sovereign provider in the Kingdom. The service needs 5 devices from its launch in 2 months, at about 45% mean utilisation, for at least 3 years. The finance and capacity analyst gathered three prices for each device. Owned devices in the Ministry's data centre cost SAR 5,000 a month, busy or idle, and arrive in 6 months. A sovereign provider in the Kingdom charges SAR 7,900 a month on a monthly contract. A public cloud region outside the Kingdom charges SAR 12 per device-hour of use. Which plan should the capacity plan recommend?",
       "options": [
         "Public cloud on demand: at 45% use it costs about SAR 19,700 a month, the lowest",
         "Sovereign devices from launch, then owned devices once they arrive 4 months later",

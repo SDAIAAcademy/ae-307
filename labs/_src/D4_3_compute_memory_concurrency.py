@@ -5,7 +5,7 @@
 #
 # Before any quotation, a platform engineer should be able to say how many accelerators a
 # service needs from four facts: the size of the model, the context length, the engine's
-# measured concurrency and the traffic forecast. You compute Khitab's memory, its concurrency
+# measured concurrency and the traffic forecast. You compute the letter assistant's memory, its concurrency
 # per accelerator and its replica count now and in twelve months, and check every figure
 # against the reference within 10%. The checked figures are the evidence of outcome 5.
 #
@@ -36,7 +36,7 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import json, math
-import mihwar as M
+import labcluster as M
 
 inputs = M.load_json("sizing_inputs.json")
 model, device, engine, forecast = inputs["model"], inputs["device"], inputs["engine"], inputs["forecast"]

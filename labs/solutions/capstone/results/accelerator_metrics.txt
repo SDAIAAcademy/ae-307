@@ -1,11 +1,11 @@
 check: accelerator_metrics (MUST)
-run: 2026-11-15T15:01:55Z
+run: 2026-12-14T20:45:47Z
 result: pass
 
 TENANT NAMESPACE   SAMPLES   MEAN UTILISATION   PEAK DEVICE MEMORY IN USE
-fihris             32        91.4%              20Gi
 imaging-train      248       56.4%              39Gi
-khitab             192       30.1%              42Gi
-khitab-dev         36        34.1%              14Gi
+indexer            32        91.4%              20Gi
+letters            192       30.1%              42Gi
+letters-dev        36        34.1%              14Gi
 
 96 scrapes of the recorded day; labels kept: namespace only (no pod names, no personal data)
