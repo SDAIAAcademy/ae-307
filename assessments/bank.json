@@ -218,21 +218,21 @@
     {
       "id": "q-claims-04",
       "type": "single",
-      "prompt": "Khitab runs 5 replicas, and each replica needs its own 48 GiB device for a 14 GiB model and its cache. An engineer wrote one ResourceClaim for one device and named it in the Deployment's pod template. After the rollout, all 5 pods run on the same device and 2 of them fail out of memory. What should the engineer change?",
+      "prompt": "Khitab runs 5 replicas, and each replica needs about 30 GiB of device memory for a 14 GiB model and its cache; the cluster's devices have 48 GiB each. An engineer wrote one ResourceClaim for one device and named it in the Deployment's pod template. After the rollout, all 5 pods run on the same device and 4 of them fail out of memory. What should the engineer change?",
       "options": [
-        "Name a ResourceClaimTemplate in the pod template, so each replica gets its own claim and device",
         "Raise the claim to 5 devices, so the single claim holds enough devices for every replica",
         "Add pod anti-affinity, so the 5 replicas must start on different nodes",
+        "Name a ResourceClaimTemplate in the pod template, so each replica gets its own claim and device",
         "Reduce the Deployment to 1 replica, because a claim can serve only one pod"
       ],
       "correct": [
-        0
+        2
       ],
       "explanation": "A claim is one allocation, and every pod that names it shares it. A claim template creates one claim for each pod, so each replica gets its own device.",
       "misconceptions": [
-        "",
         "Every pod that names one claim shares all of its devices: each replica would see all 5",
         "The claim is allocated on one node; pods that name it can run only there, and the rest stay pending",
+        "",
         "A claim can be shared by design; this gives up four fifths of the capacity"
       ],
       "lo": [
@@ -330,22 +330,22 @@
     {
       "id": "q-sharing-04",
       "type": "single",
-      "prompt": "The platform has one free 48 GiB device this quarter, and two tenants want it. Khitab's new evaluation replica handles Restricted patient letters and needs 14 GiB. A team of analysts wants to run a benchmark on Public data that needs 20 GiB. The benchmark runs for 3 days without a pause, and the evaluation replica must stay up all week. The data protection officer requires that no process of one tenant can read or exhaust the other's device memory. The device can be split into 2 hardware partitions of 24 GiB, each with its own memory and compute. The platform lead lists four ways to share it. Which option meets every requirement?",
+      "prompt": "The platform has one free 48 GiB device this quarter, and two tenants want it. Khitab's new evaluation replica handles Restricted patient letters and needs 14 GiB. A team of analysts wants to run a benchmark on Public data that needs 20 GiB. The benchmark runs for 3 days without a pause, and the evaluation replica must stay up all week. The data protection officer requires that no process of one tenant can read or exhaust the other's device memory. The device supports hardware partitioning into 2 halves of 24 GiB. The platform lead lists four ways to share it. Which option meets every requirement?",
       "options": [
-        "Two hardware partitions of 24 GiB, one for each tenant, each with its own memory",
         "Time-slicing, since each tenant's process runs alone on the device during its own slice",
-        "One shared claim that names both pods, so the platform records both tenants on the device",
-        "The two workloads one after the other, with the evaluation replica stopped during the benchmark"
+        "One shared device, with each tenant's engine capped at its own share of 14 and 20 GiB",
+        "The two workloads one after the other, with the evaluation replica stopped during the benchmark",
+        "Two hardware partitions of 24 GiB, one for each tenant, each with its own memory"
       ],
       "correct": [
-        0
+        3
       ],
-      "explanation": "Only partitions separate memory, and 14 GiB and 20 GiB each fit in 24 GiB. Time-slicing and a shared claim leave one memory space; running in turn stops the replica for 3 days.",
+      "explanation": "Only partitions separate memory, and 14 GiB and 20 GiB each fit in 24 GiB. Time-slicing and engine caps leave one memory space; running in turn stops the replica for 3 days.",
       "misconceptions": [
-        "",
         "Time-slicing shares one memory space: one process can exhaust it and the neighbour fails",
-        "A shared claim records who uses the device; it isolates nothing between the pods",
-        "Stops the evaluation replica for 3 days, which the service cannot accept"
+        "A cap inside each engine is a setting its tenant controls; nothing in the device stops one process reading or exhausting the other's memory",
+        "Stops the evaluation replica for 3 days, which the service cannot accept",
+        ""
       ],
       "lo": [
         "LO1"
@@ -454,18 +454,18 @@
       "type": "single",
       "prompt": "A one-day report from the platform's device metrics:\nDevices held: 8 of 8; mean utilisation of held devices: 40%;\nImaging training: 3 devices held all day; mean utilisation 88%;\nKhitab: 3 devices held all day; mean utilisation 9%; 71% in the busiest hour;\nFihris: 2 devices held all day; its job runs 4 of 24 hours at 90%; mean 15%.\nA finance analyst proposes taking 1 device from each tenant. Which response does the report support?",
       "options": [
+        "Take a device from Khitab, since a mean of 9% on 3 devices fits easily on 2",
         "Release Fihris's 2 devices outside its 4-hour run; they are held and idle 20 hours a day",
-        "Take a device from Khitab, since a mean of 9% shows it holds 3 times what it needs",
         "Take 1 device from each tenant, because 40% use means about 5 devices sit idle",
         "Change nothing, because all 8 devices are held and the platform is therefore full"
       ],
       "correct": [
-        0
+        1
       ],
       "explanation": "Held is not used, and a mean hides the shape. Fihris needs its devices 4 hours a day; Khitab at 71% of 3 devices would overflow 2; training at 88% would lose a third of its throughput.",
       "misconceptions": [
-        "",
         "Sizes to the mean: at 71% of 3 devices in the busiest hour, 2 devices would overflow",
+        "",
         "Averages tenants with different shapes: training at 88% would lose a third of its throughput",
         "Takes held for used: holding a device says nothing about the work done on it"
       ],
@@ -485,21 +485,21 @@
       "type": "multi",
       "prompt": "Khitab's team asks to add labels to the device metrics that the platform exports every 15 seconds. The metrics are copied to 3 systems and kept for 13 months. The Personal Data Protection Law (PDPL) requires that personal data be limited to what each purpose needs. The team proposes four labels. Which TWO labels may be added? (Choose TWO.)",
       "options": [
-        "The tenant's namespace, which the platform already knows for every pod it runs",
-        "The version of the model that the replica serves, taken from the Deployment's labels",
         "The patient's record number, so that a slow letter can be traced to its case",
-        "The requesting clinician's user name, so that use can be shown for each person"
+        "The tenant's namespace, which the platform already knows for every pod it runs",
+        "The requesting clinician's user name, so that use can be shown for each person",
+        "The version of the model that the replica serves, taken from the Deployment's labels"
       ],
       "correct": [
-        0,
-        1
+        1,
+        3
       ],
       "explanation": "A label is copied to every system that stores the metric. Namespace and model version describe the platform; record numbers and user names are personal data that device monitoring does not need.",
       "misconceptions": [
-        "",
-        "",
         "Copies personal data into 3 systems for 13 months, beyond what device monitoring needs",
-        "Copies personal data into every metrics store, and one series per person floods them"
+        "",
+        "Copies personal data into every metrics store, and one series per person floods them",
+        ""
       ],
       "lo": [
         "LO1"
@@ -606,22 +606,22 @@
     {
       "id": "q-queues-04",
       "type": "single",
-      "prompt": "Three cluster queues have nominal quotas of 4, 2 and 2 devices, and none of them belongs to a cohort. The imaging queue runs job J1 on its 4 devices. The records queue has 2 idle devices and nothing pending. Imaging submits job J2, which asks for 2 devices. What happens to J2?",
+      "prompt": "Three cluster queues have nominal quotas of 4, 2 and 2 devices, and none of them belongs to a cohort. The imaging queue runs job J1 on its 4 devices. The records queue has 2 devices of unused quota and nothing pending. Imaging submits job J2, which asks for 2 devices. What happens to J2?",
       "options": [
-        "It waits in the imaging queue until J1 ends, because without a cohort no quota is lent",
-        "It is admitted on the records queue's 2 idle devices and gives them back when records needs them",
+        "It is admitted against the records queue's unused quota and gives it back when records needs it",
         "It evicts J1, because a newer job of the same team goes before a running one",
-        "It is admitted at once, and its pods wait in the scheduler until devices are free"
+        "It is admitted at once, and its pods wait in the scheduler until devices are free",
+        "It waits in the imaging queue until J1 ends, because without a cohort no quota is lent"
       ],
       "correct": [
-        0
+        3
       ],
-      "explanation": "A queue lends idle quota only to queues in its cohort. Without one, J2 waits for its own queue's quota, even while the records queue's devices sit idle.",
+      "explanation": "A queue lends idle quota only to queues in its cohort. Without one, J2 waits for its own queue's quota, even while the records queue's quota sits unused.",
       "misconceptions": [
-        "",
         "Describes borrowing, which needs the queues to share a cohort",
         "Invents preemption by age: preemption follows priority and is off unless configured",
-        "Confuses admission with scheduling: admission checks quota first and admits nothing beyond it"
+        "Confuses admission with scheduling: admission checks quota first and admits nothing beyond it",
+        ""
       ],
       "lo": [
         "LO2"
@@ -720,18 +720,18 @@
       "type": "single",
       "prompt": "The imaging team trains on 2 devices borrowed from the records queue's idle quota. When records submits work, the devices are reclaimed by evicting the training job. This happens about 5 times a week, at random moments. The job writes a checkpoint every 60 minutes and resumes from the last one. How much training does the team expect to lose each week, and how much with checkpoints every 20 minutes?",
       "options": [
-        "About 5 device-hours a week, and about 1.7 device-hours with checkpoints every 20 minutes",
         "About 10 device-hours a week, and about 3.3 device-hours with checkpoints every 20 minutes",
+        "About 5 device-hours a week, and about 1.7 device-hours with checkpoints every 20 minutes",
         "About 2.5 device-hours a week, and about 0.8 device-hours with checkpoints every 20 minutes",
         "About 5 device-hours a week either way, because checkpoints do not change how often reclaim happens"
       ],
       "correct": [
-        0
+        1
       ],
       "explanation": "An eviction at a random moment loses half an interval on average, on both devices: 5 × 0.5 h × 2 = 5 device-hours. Every 20 minutes: 5 × (1/6) h × 2 ≈ 1.7.",
       "misconceptions": [
-        "",
         "Assumes each eviction loses a whole interval; at a random moment it loses half on average",
+        "",
         "Counts one device: the job loses its work on both devices it holds",
         "Confuses how often evictions happen with what each one costs"
       ],
@@ -842,19 +842,19 @@
       "type": "single",
       "prompt": "A cluster has 8 free devices. Three distributed training jobs arrive together, each with 4 workers that need 1 device each. Their pods are created at once, and the scheduler places them as room allows: 3, 3 and 2 workers. No job can train, and all 8 devices stay held. Which change prevents this state?",
       "options": [
-        "Admit each job as a unit through a queue, so 2 jobs start whole and the third waits holding nothing",
-        "Restart any job whose workers are not all running after 10 minutes",
-        "Raise the teams' quotas, so that all 3 jobs are admitted at the same time",
+        "Restart any job whose workers are not all running after 10 minutes of waiting",
+        "Raise the teams' quotas, so that all 3 jobs are admitted together at the same time",
+        "Admit each job through a queue as one unit: all of its workers or none",
         "Spread each job's workers across racks with a topology rule, so no rack fills first"
       ],
       "correct": [
-        0
+        2
       ],
       "explanation": "A distributed job trains only with all its workers. Admitting whole jobs against 8 devices starts 2 of them; the third holds no device while it waits.",
       "misconceptions": [
-        "",
         "Recovers after the deadlock and repeats it: devices sit idle until each timeout",
         "Quota is not devices: 12 workers still do not fit on 8 devices",
+        "",
         "Changes where workers go, not whether a job gets all of them"
       ],
       "lo": [
@@ -964,19 +964,19 @@
       "type": "single",
       "prompt": "The authority's register classifies patient letters as Restricted personal data. Its rule allows Restricted workloads only on nodes in the Ministry's data centre or in a cloud region in the Kingdom. Nodes carry a zone label with one of three values: ministry, cloud-ksa and cloud-external. Last month a new team deployed a drafting service without any placement rule, and for 6 days its pods ran on cloud-external nodes. The Personal Data Protection Law (PDPL) limits the transfer of personal data outside the Kingdom. The data protection officer asks for a control that also covers teams that have not joined yet, and for evidence that it works. Which control should the platform lead choose?",
       "options": [
-        "An admission policy for namespaces labelled Restricted that rejects pods without a permitted-zone rule, tested both ways",
         "A node selector for the permitted zones in every team's Deployment, checked once in review",
-        "A taint on cloud-external nodes, so that pods without a matching toleration are kept off them",
+        "A taint on cloud-external nodes, with its toleration in the shared template that Public teams use",
+        "An admission policy rejecting pods without a permitted-zone rule unless the namespace is registered Public, tested both ways",
         "A monthly audit that compares running pods with the register and reports to the officer"
       ],
       "correct": [
-        0
+        2
       ],
-      "explanation": "Only admission covers pods that nobody has reviewed. Tests that a non-compliant pod is rejected and a compliant one admitted are the evidence the officer asked for.",
+      "explanation": "Only admission covers pods that nobody has reviewed, and it denies by default until a namespace is registered Public. Tests that a non-compliant pod is rejected and a compliant one admitted are the evidence the officer asked for.",
       "misconceptions": [
-        "",
         "Depends on every author remembering: the next new team repeats last month",
-        "Repels by default and rejects nothing: any pod can add the toleration, and nothing proves the rule",
+        "New teams copy the shared template and its toleration; nothing checks the data a pod handles, and nothing proves the rule",
+        "",
         "Detects the transfer weeks after the personal data has left the Kingdom"
       ],
       "lo": [
@@ -1306,20 +1306,20 @@
       "type": "single",
       "prompt": "An internal policy-search tool gets about 30 requests a day, all within a 9-hour working day. Its objective is a first token within 5 seconds for 90% of requests. A replay with scale to zero after 10 idle minutes shows 21 of 30 requests arriving at zero replicas. A cold start with cached weights takes 45 seconds, and a replica costs SAR 9 an hour. What should the team do?",
       "options": [
-        "Keep 1 replica warm in the working day and scale to zero at night, for SAR 81 a day",
-        "Scale to zero all day, since it saves the most and the objective holds on average",
+        "Scale to zero all day, and accept that the first request after each idle spell is slow",
         "Keep 1 replica all day and night, so no request ever pays a cold start, for SAR 216 a day",
-        "Shorten the idle window to 2 minutes, so that the replica returns to zero sooner"
+        "Keep scale to zero, and pre-pull the image on every node so cold starts are faster",
+        "Keep 1 replica warm in the working day and scale to zero at night, for SAR 81 a day"
       ],
       "correct": [
-        0
+        3
       ],
       "explanation": "21 of 30 requests, 70%, would wait 45 seconds, and the objective allows 10%. One warm replica for 9 hours costs 9 × 9 = SAR 81; the 15 night hours have no requests to serve.",
       "misconceptions": [
-        "",
-        "The objective counts requests: 70% would wait 45 seconds",
+        "The objective counts requests: 21 of 30, 70%, would wait 45 seconds, and it allows 10%",
         "Pays for 15 idle hours each night when no request arrives",
-        "A shorter window sends more requests to zero replicas, not fewer"
+        "The weights are already cached: 45 seconds is the start with the cache, nine times the 5-second objective",
+        ""
       ],
       "lo": [
         "LO3"
@@ -1416,18 +1416,18 @@
       "type": "single",
       "prompt": "Node groups and a pending pod on the platform:\nGroup l48-x4: 4 devices of 48 GiB per node; 7 minutes to provision; SAR 40 per node-hour;\nGroup s24-x2: 2 devices of 24 GiB per node; 4 minutes to provision; SAR 14 per node-hour;\nPending pod: asks for 1 device by count; its model needs 30 GiB;\nNode autoscaler: adds the cheapest group that fits the request.\nWhat happens next, and what fixes it?",
       "options": [
-        "An s24 node is added and the pod fails on it; request the device by memory so l48 is chosen",
         "An l48 node is added, because the autoscaler reads the model's memory need from the pod",
+        "An s24 node is added and the pod fails on it; request the device by memory so l48 is chosen",
         "An s24 node is added and the pod fails; keep 1 l48 node always on as a minimum",
         "Nothing is added until the provisioning time of 7 minutes is shortened to 4"
       ],
       "correct": [
-        0
+        1
       ],
       "explanation": "The autoscaler sees only the request, and 1 device by count fits the cheaper group. A request that states 30 GiB or more makes the s24 group unfit, so the l48 group is added.",
       "misconceptions": [
-        "",
         "The autoscaler sees only the request, and a count of 1 fits the cheaper group",
+        "",
         "Pays idle node-hours all the time and leaves the request pointing at the wrong group",
         "Provisioning time changes when a node arrives, not which group is chosen"
       ],
@@ -1545,21 +1545,21 @@
     {
       "id": "q-routing-04",
       "type": "single",
-      "prompt": "A gateway sees three replicas of Khitab when a new letter request arrives:\nReplica A: 9 requests waiting; 12 running; holds this request's prefix in its cache;\nReplica B: 0 waiting; 7 running; no cached prefix;\nReplica C: 3 waiting; 12 running; no cached prefix;\nEach replica served 210 requests in the last hour; the engine runs at most 12 at once.\nA cached prefix saves about 0.5 seconds of prefill. Where should a queue-aware picker with a small prefix weight send the request?",
+      "prompt": "A gateway sees three replicas of Khitab when a new letter request arrives:\nReplica R1: 9 requests waiting; 12 running; holds this request's prefix in its cache;\nReplica R2: 0 waiting; 7 running; no cached prefix;\nReplica R3: 3 waiting; 12 running; no cached prefix;\nEach replica served 210 requests in the last hour; the engine runs at most 12 at once.\nA cached prefix saves about 0.5 seconds of prefill. Where should a queue-aware picker with a small prefix weight send the request?",
       "options": [
-        "Replica B: it has 5 free slots and no queue, which outweighs 0.5 seconds of cache",
-        "Replica A: the cached prefix saves prefill, and saved work makes every request faster",
-        "Replica C: it is next in turn, and turns keep the 3 request counts equal",
+        "Replica R1: the cached prefix saves prefill, and saved work makes every request faster",
+        "Replica R3: it is next in turn, and turns keep the 3 request counts equal",
+        "Replica R2: it has 5 free slots and no queue, which outweighs 0.5 seconds of cache",
         "Any of the three: each served 210 requests, so the load is already balanced"
       ],
       "correct": [
-        0
+        2
       ],
-      "explanation": "Replica B starts the request at once. On A it waits behind 9 others for a slot that each holds for many seconds; the cache saves half a second.",
+      "explanation": "Replica R2 starts the request at once. On R1 it waits behind 9 others for a slot that each holds for many seconds; the cache saves half a second.",
       "misconceptions": [
-        "",
         "Follows the cache into a queue of 9 requests, each holding a slot for many seconds",
         "Round robin: equal counts hide unequal work, as the queues show",
+        "",
         "Takes equal request counts for equal load"
       ],
       "lo": [
@@ -1578,19 +1578,19 @@
       "type": "single",
       "prompt": "Which PriorityClass setting lets a class's pods move ahead in the scheduling queue without ever evicting another pod?",
       "options": [
-        "preemptionPolicy: Never",
         "globalDefault: true",
-        "value: 2000000000",
+        "preemptionPolicy: Never",
+        "value: 1000000000",
         "value: 0"
       ],
       "correct": [
-        0
+        1
       ],
       "explanation": "Never keeps the place in the queue that the value gives and takes away the right to evict.",
       "misconceptions": [
-        "",
         "Sets the class for pods that name none; it says nothing about eviction",
-        "Values above 1,000,000,000 are reserved for the system's classes and refused",
+        "",
+        "The highest value a user class may take puts pods first in the queue, and they still evict lower pods to get a device",
         "A low value moves pods back in the queue, not ahead"
       ],
       "lo": [
@@ -1609,20 +1609,20 @@
       "type": "single",
       "prompt": "One node with 5 devices, all held, when a new pod arrives:\nPending: letters-3, class serving, value 100000, needs 1 device;\nRunning: train-a, class batch, value 1000, started 3 hours ago, 2 devices;\nRunning: index-b, class batch-deadline, value 10000, started 40 minutes ago, 1 device;\nRunning: eval-c, class batch, value 1000, started 10 minutes ago, 1 device;\nRunning: letters-2, class serving, value 100000, 1 device.\nThe serving class may preempt lower priorities. Which pod is evicted?",
       "options": [
-        "eval-c alone: it has the lowest value, started last, and its 1 device is enough",
         "train-a alone: it has the lowest value and frees the most devices, 2 at once",
         "index-b alone: any pod below serving may go, and it holds the 1 device needed",
-        "train-a and eval-c together: every pod with the lowest value is evicted"
+        "train-a and eval-c together: every pod with the lowest value is evicted",
+        "eval-c alone: it has the lowest value, started last, and its 1 device is enough"
       ],
       "correct": [
-        0
+        3
       ],
       "explanation": "The scheduler evicts the fewest lower-priority pods that make room. It keeps higher values first and, among equal values, the pod that started earlier, so eval-c alone goes.",
       "misconceptions": [
-        "",
         "Evicts more than needed: the scheduler keeps every pod it can and frees just enough room",
         "Ignores the order: pods with the lowest value are evicted first",
-        "Evicts a whole class: preemption takes the fewest pods that make room"
+        "Evicts a whole class: preemption takes the fewest pods that make room",
+        ""
       ],
       "lo": [
         "LO2"
@@ -1638,23 +1638,23 @@
     {
       "id": "q-priority-03",
       "type": "multi",
-      "prompt": "Mihwar has two priority classes: serving at 100000 for Khitab's replicas and batch at 1000 for all other work. Last week's incident review found two problems. First, at the morning peak a new Khitab replica twice evicted the nightly indexing job, which must finish before the clinics open. Each eviction lost 50 minutes of work, because the job's grace period is 30 seconds and its checkpoint takes 80 seconds. The job finished 70 minutes late. Second, the imaging team named the serving class on its training pods, and a Khitab replica waited 20 minutes for a device that training held. The platform lead wants both problems fixed in the cluster. Which TWO changes address the evidence? (Choose TWO.)",
+      "prompt": "Mihwar, the shared cluster, has two priority classes: serving at 100000 for Khitab's replicas and batch at 1000 for all other work. Last week's incident review found two problems. First, at the morning peak a new Khitab replica twice evicted the nightly indexing job, which must finish before the clinics open, while training pods in the batch class held 4 devices. Each eviction lost about 50 minutes of work since the job's last checkpoint, and the job finished 70 minutes late. Second, the imaging team set the serving class on its training pods, and a Khitab replica waited 20 minutes for a device that training held. The platform lead wants both problems fixed in the cluster. Which TWO changes address the evidence? (Choose TWO.)",
       "options": [
-        "Add a class between serving and batch, and assign it only to jobs with a deadline",
-        "Limit the serving class to Khitab's namespace with a quota scoped by priority class",
         "Raise the grace period of Khitab's replicas to 120 seconds, so that evictions end cleanly",
-        "Set the serving class to preemptionPolicy Never, so that no job is evicted at the peak"
+        "Set the serving class to preemptionPolicy Never, so that no job is evicted at the peak",
+        "Add a class between serving and batch, and assign it only to jobs with a deadline",
+        "Limit the serving class to Khitab's namespace with a quota scoped by priority class"
       ],
       "correct": [
-        0,
-        1
+        2,
+        3
       ],
-      "explanation": "A deadline class puts training, not indexing, below serving. A quota scoped to the serving class stops other namespaces from naming it, so training cannot sit level with Khitab.",
+      "explanation": "A deadline class between the two puts the training pods, not the indexing job, first in line for eviction, and they held 4 devices at the peak. A quota scoped to the serving class stops other namespaces from setting it, so training cannot sit level with Khitab.",
       "misconceptions": [
-        "",
-        "",
         "The grace period that saves work is the victim's, not the evicting pod's",
-        "Stops evictions and leaves replicas waiting for devices for most of the morning"
+        "Stops evictions and leaves replicas waiting for devices for most of the morning",
+        "",
+        ""
       ],
       "lo": [
         "LO2"
@@ -1727,21 +1727,21 @@
     {
       "id": "q-capacity-04",
       "type": "single",
-      "prompt": "A model card and a device sheet for a new service:\nModel: 14 billion parameters at 2 bytes each;\nAttention: 40 layers; 40 query heads; 8 key-value heads of dimension 128; cache values of 2 bytes;\nContext: 8,192 tokens per sequence;\nDevice: 80 GiB, of which 90% is usable; engine overhead 3 GiB;\nEngine: up to 48 sequences at once within the latency objective.\nHow many sequences can one device serve at once?",
+      "prompt": "A model card and a device sheet for a new service:\nModel: 14 billion parameters at 2 bytes each, 26.1 GiB in all;\nAttention: 40 layers; 40 query heads; 8 key-value heads of dimension 128; cache values of 2 bytes;\nContext: 8,192 tokens per sequence;\nDevice: 80 GiB, of which 90% is usable; engine overhead 3 GiB;\nEngine: up to 48 sequences at once within the latency objective.\nHow many sequences can one device serve at once?",
       "options": [
-        "34 sequences: memory allows 34 at 1.25 GiB each, fewer than the engine's 48",
         "48 sequences: the engine's limit, because it was measured within the latency objective",
         "40 sequences: the full 80 GiB less weights and overhead, at 1.25 GiB each",
+        "34 sequences: memory allows 34 at 1.25 GiB each, fewer than the engine's 48",
         "6 sequences: memory binds once the cache counts all 40 attention heads"
       ],
       "correct": [
-        0
+        2
       ],
       "explanation": "Weights: 14 × 10⁹ × 2 bytes = 26.1 GiB. Cache: 2 × 40 × 8 × 128 × 2 = 163,840 bytes a token, × 8,192 = 1.25 GiB a sequence. Left: 72 − 26.1 − 3 = 42.9 GiB, so 34; the engine allows 48, so memory binds.",
       "misconceptions": [
-        "",
         "Ignores memory: 42.9 GiB left after the weights holds only 34 caches",
         "Forgets that only 90% of the device's memory is usable",
+        "",
         "Counts query heads: only the 8 key-value heads store a cache"
       ],
       "lo": [
@@ -1887,20 +1887,20 @@
     {
       "id": "q-hosting-03",
       "type": "single",
-      "prompt": "Khitab drafts patient letters, which the register classifies as Restricted personal data. The authority's rule keeps Restricted data in the Ministry's data centre or with a sovereign provider in the Kingdom. The service needs 5 devices from its launch in 2 months, at about 45% mean utilisation, for at least 3 years. The finance and capacity analyst gathered three monthly prices for each device. Owned devices in the Ministry's data centre cost SAR 5,000 a month, busy or idle, and arrive in 6 months. A sovereign provider in the Kingdom charges SAR 7,900 a month on a monthly contract. A public cloud region outside the Kingdom charges SAR 12 per device-hour of use. Which plan should the capacity plan recommend?",
+      "prompt": "Khitab drafts patient letters, which the register classifies as Restricted personal data. The authority's rule keeps Restricted data in the Ministry's data centre or with a sovereign provider in the Kingdom. The service needs 5 devices from its launch in 2 months, at about 45% mean utilisation, for at least 3 years. The finance and capacity analyst gathered three prices for each device. Owned devices in the Ministry's data centre cost SAR 5,000 a month, busy or idle, and arrive in 6 months. A sovereign provider in the Kingdom charges SAR 7,900 a month on a monthly contract. A public cloud region outside the Kingdom charges SAR 12 per device-hour of use. Which plan should the capacity plan recommend?",
       "options": [
-        "Sovereign devices from launch, then owned devices once they arrive 4 months later",
         "Public cloud on demand: at 45% use it costs about SAR 19,700 a month, the lowest",
+        "Sovereign devices from launch, then owned devices once they arrive 4 months later",
         "Owned devices from launch: SAR 25,000 a month is the lowest price the rule allows",
         "Sovereign devices for all 3 years, since they need no purchase and no lead time"
       ],
       "correct": [
-        0
+        1
       ],
       "explanation": "Classification removes the cloud region outside the Kingdom first. Owned devices cost SAR 25,000 a month against SAR 39,500 sovereign, but arrive 4 months after launch, so sovereign covers the gap.",
       "misconceptions": [
-        "",
         "Compares price before classification: Restricted personal data may not leave the Kingdom",
+        "",
         "Ignores the lead time: owned devices arrive 4 months after launch",
         "Pays SAR 14,500 a month more than owning for 32 of the 36 months"
       ],
