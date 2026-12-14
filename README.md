@@ -76,22 +76,22 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 
 | | Session | Lab | File |
 |---|---|---|---|
-| 1.1 | Day 1 · Session 1 | A cluster with simulated accelerators | [`D1_1_create_single_node.ipynb`](labs/D1_1_create_single_node.ipynb) |
-| 1.2 | Day 1 · Session 2 | A device through a resource claim | [`D1_2_request_simulated_accelerator.ipynb`](labs/D1_2_request_simulated_accelerator.ipynb) |
-| 1.3 | Day 1 · Session 3 | Share a device, then lose one | [`D1_3_share_one_device.ipynb`](labs/D1_3_share_one_device.ipynb) |
-| 1.4 | Day 1 · Session 4 | A utilisation panel per tenant | [`D1_4_scrape_per_device.ipynb`](labs/D1_4_scrape_per_device.ipynb) |
-| 2.1 | Day 2 · Session 1 | Three queues and a week of jobs | [`D2_1_define_queues_quotas.ipynb`](labs/D2_1_define_queues_quotas.ipynb) |
-| 2.2 | Day 2 · Session 2 | Borrowing, then reclaiming | [`D2_2_enable_borrowing_between.ipynb`](labs/D2_2_enable_borrowing_between.ipynb) |
-| 2.3 | Day 2 · Session 3 | Two jobs that block each other | [`D2_3_submit_two_four.ipynb`](labs/D2_3_submit_two_four.ipynb) |
-| 2.4 | Day 2 · Session 4 | Restricted workloads on permitted nodes | [`D2_4_label_nodes_hosting.ipynb`](labs/D2_4_label_nodes_hosting.ipynb) |
-| 3.1 | Day 3 · Session 1 | Weights from a registry, through an operator | [`D3_1_deploy_small_open.ipynb`](labs/D3_1_deploy_small_open.ipynb) |
-| 3.2 | Day 3 · Session 2 | Three autoscaling signals, one morning | [`D3_2_autoscale_processor_load.ipynb`](labs/D3_2_autoscale_processor_load.ipynb) |
-| 3.3 | Day 3 · Session 3 | Cold start and the minimum replica count | [`D3_3_measure_cold_start.ipynb`](labs/D3_3_measure_cold_start.ipynb) |
-| 3.4 | Day 3 · Session 4 | Node scale-up by accelerator type | [`D3_4_simulate_node_scale.ipynb`](labs/D3_4_simulate_node_scale.ipynb) |
-| 4.1 | Day 4 · Session 1 | Round robin against an aware picker | [`D4_1_replay_trace_through.ipynb`](labs/D4_1_replay_trace_through.ipynb) |
-| 4.2 | Day 4 · Session 2 | Priority and shedding at the gateway | [`D4_2_give_interactive_traffic.ipynb`](labs/D4_2_give_interactive_traffic.ipynb) |
-| 4.3 | Day 4 · Session 3 | Memory, concurrency and replicas | [`D4_3_compute_memory_concurrency.ipynb`](labs/D4_3_compute_memory_concurrency.ipynb) |
-| 4.4 | Day 4 · Session 4 | Three hosting options and the bill | [`D4_4_fill_cost_model.ipynb`](labs/D4_4_fill_cost_model.ipynb) |
+| 1.1 | Day 1 · Session 1 | A cluster with simulated accelerators | [`D1_1_create_single_node.ipynb`](labs/D1_1_create_single_node.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_1_create_single_node.ipynb) |
+| 1.2 | Day 1 · Session 2 | A device through a resource claim | [`D1_2_request_simulated_accelerator.ipynb`](labs/D1_2_request_simulated_accelerator.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_2_request_simulated_accelerator.ipynb) |
+| 1.3 | Day 1 · Session 3 | Share a device, then lose one | [`D1_3_share_one_device.ipynb`](labs/D1_3_share_one_device.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_3_share_one_device.ipynb) |
+| 1.4 | Day 1 · Session 4 | A utilisation panel per tenant | [`D1_4_scrape_per_device.ipynb`](labs/D1_4_scrape_per_device.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_4_scrape_per_device.ipynb) |
+| 2.1 | Day 2 · Session 1 | Three queues and a week of jobs | [`D2_1_define_queues_quotas.ipynb`](labs/D2_1_define_queues_quotas.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_1_define_queues_quotas.ipynb) |
+| 2.2 | Day 2 · Session 2 | Borrowing, then reclaiming | [`D2_2_enable_borrowing_between.ipynb`](labs/D2_2_enable_borrowing_between.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_2_enable_borrowing_between.ipynb) |
+| 2.3 | Day 2 · Session 3 | Two jobs that block each other | [`D2_3_submit_two_four.ipynb`](labs/D2_3_submit_two_four.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_3_submit_two_four.ipynb) |
+| 2.4 | Day 2 · Session 4 | Restricted workloads on permitted nodes | [`D2_4_label_nodes_hosting.ipynb`](labs/D2_4_label_nodes_hosting.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_4_label_nodes_hosting.ipynb) |
+| 3.1 | Day 3 · Session 1 | Weights from a registry, through an operator | [`D3_1_deploy_small_open.ipynb`](labs/D3_1_deploy_small_open.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_1_deploy_small_open.ipynb) |
+| 3.2 | Day 3 · Session 2 | Three autoscaling signals, one morning | [`D3_2_autoscale_processor_load.ipynb`](labs/D3_2_autoscale_processor_load.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_2_autoscale_processor_load.ipynb) |
+| 3.3 | Day 3 · Session 3 | Cold start and the minimum replica count | [`D3_3_measure_cold_start.ipynb`](labs/D3_3_measure_cold_start.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb) |
+| 3.4 | Day 3 · Session 4 | Node scale-up by accelerator type | [`D3_4_simulate_node_scale.ipynb`](labs/D3_4_simulate_node_scale.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_4_simulate_node_scale.ipynb) |
+| 4.1 | Day 4 · Session 1 | Round robin against an aware picker | [`D4_1_replay_trace_through.ipynb`](labs/D4_1_replay_trace_through.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb) |
+| 4.2 | Day 4 · Session 2 | Priority and shedding at the gateway | [`D4_2_give_interactive_traffic.ipynb`](labs/D4_2_give_interactive_traffic.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_give_interactive_traffic.ipynb) |
+| 4.3 | Day 4 · Session 3 | Memory, concurrency and replicas | [`D4_3_compute_memory_concurrency.ipynb`](labs/D4_3_compute_memory_concurrency.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb) |
+| 4.4 | Day 4 · Session 4 | Three hosting options and the bill | [`D4_4_fill_cost_model.ipynb`](labs/D4_4_fill_cost_model.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb) |
 <!-- /academy:labs -->
 
 ## Capstone
