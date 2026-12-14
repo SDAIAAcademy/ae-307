@@ -213,7 +213,7 @@ Lab 1.1 · 25 min
 
 Bring up the lab cluster, deploy Khitab on processors, and watch a job that counts devices land on a device that is too small.
 
-[D1_1_create_single_node.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D1_1_create_single_node.ipynb)
+[D1_1_create_single_node.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_1_create_single_node.ipynb)
 
 - [ ] Bring the cluster up and read its node and its devices (4 min)
 - [ ] Deploy Khitab on processors with a probe, requests and limits (8 min)
@@ -371,7 +371,7 @@ Lab 1.2 · 25 min
 
 Write a device class and a claim template that selects on device memory, repair a template copied from an old guide, run the job and read the allocation back from the claim.
 
-[D1_2_request_simulated_accelerator.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D1_2_request_simulated_accelerator.ipynb)
+[D1_2_request_simulated_accelerator.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_2_request_simulated_accelerator.ipynb)
 
 - [ ] Read what the driver publishes: attributes and capacity (4 min)
 - [ ] Write a device class for the driver (4 min)
@@ -502,7 +502,7 @@ Lab 1.3 · 25 min
 
 Share one 48 GiB device between Khitab replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.
 
-[D1_3_share_one_device.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D1_3_share_one_device.ipynb)
+[D1_3_share_one_device.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_3_share_one_device.ipynb)
 
 - [ ] Share one device between two Khitab pods through one claim (7 min)
 - [ ] Scale to four replicas and see which pod pays (5 min)
@@ -609,7 +609,7 @@ Lab 1.4 · 25 min
 
 Parse a day of scrapes from the simulated exporter, compute device-hours held and utilisation per tenant, and find an idle device and a label that carries record numbers.
 
-[D1_4_scrape_per_device.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D1_4_scrape_per_device.ipynb)
+[D1_4_scrape_per_device.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_4_scrape_per_device.ipynb)
 
 - [ ] Scrape once and parse the exposition format (6 min)
 - [ ] Collect the day and compute utilisation per device (5 min)
@@ -777,7 +777,7 @@ Lab 2.1 · 25 min
 
 Replay the recorded week of 420 jobs with no governance, then under a cluster queue with a nominal quota for each team, and compare wait per team, the nightly deadline and utilisation.
 
-[D2_1_define_queues_quotas.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D2_1_define_queues_quotas.ipynb)
+[D2_1_define_queues_quotas.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_1_define_queues_quotas.ipynb)
 
 - [ ] Replay the week without queues and read the wait per team (5 min)
 - [ ] Write three cluster queues with nominal quotas that add up to six devices (8 min)
@@ -887,7 +887,7 @@ Lab 2.2 · 25 min
 
 Put the three queues in one cohort, replay the week with borrowing and with reclaim, and compare each team's wait with the baseline, the nightly deadline and the work lost to eviction.
 
-[D2_2_enable_borrowing_between.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D2_2_enable_borrowing_between.ipynb)
+[D2_2_enable_borrowing_between.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_2_enable_borrowing_between.ipynb)
 
 - [ ] Put the three queues in one cohort (5 min)
 - [ ] Replay with borrowing and compare each team's wait with the baseline (6 min)
@@ -989,7 +989,7 @@ Lab 2.3 · 25 min
 
 Submit two four-worker jobs to six free devices and watch each hold three, then admit them through a queue all at once or not at all, and place a job by rack.
 
-[D2_3_submit_two_four.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D2_3_submit_two_four.ipynb)
+[D2_3_submit_two_four.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_3_submit_two_four.ipynb)
 
 - [ ] Submit two four-worker jobs to six free devices and read the deadlock (5 min)
 - [ ] Write a cluster queue and a local queue for the imaging team (6 min)
@@ -1126,7 +1126,7 @@ Lab 2.4 · 25 min
 
 Label nodes by hosting zone from the classification register, see Khitab land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node.
 
-[D2_4_label_nodes_hosting.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D2_4_label_nodes_hosting.ipynb)
+[D2_4_label_nodes_hosting.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_4_label_nodes_hosting.ipynb)
 
 - [ ] Read the classification register and the three nodes (4 min)
 - [ ] Label the nodes by hosting zone (3 min)
@@ -1270,7 +1270,7 @@ Lab 3.1 · 25 min
 
 Deploy Khitab through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest.
 
-[D3_1_deploy_small_open.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D3_1_deploy_small_open.ipynb)
+[D3_1_deploy_small_open.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_1_deploy_small_open.ipynb)
 
 - [ ] Read the registry: tags, digests, what was evaluated (4 min)
 - [ ] Write the inference service with weights by tag (7 min)
@@ -1379,7 +1379,7 @@ Lab 3.2 · 25 min
 
 Replay the recorded morning against Khitab autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours.
 
-[D3_2_autoscale_processor_load.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D3_2_autoscale_processor_load.ipynb)
+[D3_2_autoscale_processor_load.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_2_autoscale_processor_load.ipynb)
 
 - [ ] Replay the morning on a fixed pool of two replicas (4 min)
 - [ ] Autoscale on processor load and read what the signal saw (6 min)
@@ -1472,7 +1472,7 @@ Lab 3.3 · 25 min
 
 Measure Khitab's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count.
 
-[D3_3_measure_cold_start.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D3_3_measure_cold_start.ipynb)
+[D3_3_measure_cold_start.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb)
 
 - [ ] Measure the cold start phase by phase, weights not cached (5 min)
 - [ ] Measure again with weights cached on the node (4 min)
@@ -1565,7 +1565,7 @@ Lab 3.4 · 25 min
 
 Simulate a day of pending accelerator pods against a fixed fleet, an autoscaler that ignores device type and one that scales by type, and compute idle accelerator-hours and pending time.
 
-[D3_4_simulate_node_scale.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D3_4_simulate_node_scale.ipynb)
+[D3_4_simulate_node_scale.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_4_simulate_node_scale.ipynb)
 
 - [ ] Read the day's demand by type and the node groups (4 min)
 - [ ] Size a fixed fleet for the peak and compute idle accelerator-hours (5 min)
@@ -1726,7 +1726,7 @@ Lab 4.1 · 25 min
 
 Replay a mixed trace through round robin, a queue-aware picker and a queue- and prefix-aware picker on six replicas, and compare goodput, latency and prefix hits.
 
-[D4_1_replay_trace_through.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D4_1_replay_trace_through.ipynb)
+[D4_1_replay_trace_through.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb)
 
 - [ ] Replay the trace through round robin on six replicas (5 min)
 - [ ] Write a picker that scores queue depth (6 min)
@@ -1811,7 +1811,7 @@ Lab 4.2 · 25 min
 
 Replay an overloaded hour, give interactive traffic priority over batch, shed batch at a queue threshold chosen by a sweep, and measure goodput per kind and fairness between tenants.
 
-[D4_2_give_interactive_traffic.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D4_2_give_interactive_traffic.ipynb)
+[D4_2_give_interactive_traffic.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_give_interactive_traffic.ipynb)
 
 - [ ] Replay the overloaded hour and read goodput per kind (4 min)
 - [ ] Give interactive requests priority in the queues (5 min)
@@ -1901,7 +1901,7 @@ Lab 4.3 · 25 min
 
 Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas Khitab needs now and in twelve months, within 10% of the reference figures.
 
-[D4_3_compute_memory_concurrency.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D4_3_compute_memory_concurrency.ipynb)
+[D4_3_compute_memory_concurrency.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb)
 
 - [ ] Compute the memory of the weights (4 min)
 - [ ] Compute the key-value cache per token and per sequence (6 min)
@@ -1993,7 +1993,7 @@ Lab 4.4 · 25 min
 
 Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, write showback per tenant with energy per thousand tokens, and choose the capstone scenario.
 
-[D4_4_fill_cost_model.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D4_4_fill_cost_model.ipynb)
+[D4_4_fill_cost_model.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb)
 
 - [ ] Compute the on-premises cost per accelerator-month (6 min)
 - [ ] Price the same fleet in the cloud and at the sovereign provider (4 min)

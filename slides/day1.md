@@ -197,7 +197,7 @@ Lab 1.1 · 25 min
 
 Bring up the lab cluster, deploy Khitab on processors, and watch a job that counts devices land on a device that is too small.
 
-[D1_1_create_single_node.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D1_1_create_single_node.ipynb)
+[D1_1_create_single_node.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_1_create_single_node.ipynb)
 
 - [ ] Bring the cluster up and read its node and its devices (4 min)
 - [ ] Deploy Khitab on processors with a probe, requests and limits (8 min)
@@ -355,7 +355,7 @@ Lab 1.2 · 25 min
 
 Write a device class and a claim template that selects on device memory, repair a template copied from an old guide, run the job and read the allocation back from the claim.
 
-[D1_2_request_simulated_accelerator.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D1_2_request_simulated_accelerator.ipynb)
+[D1_2_request_simulated_accelerator.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_2_request_simulated_accelerator.ipynb)
 
 - [ ] Read what the driver publishes: attributes and capacity (4 min)
 - [ ] Write a device class for the driver (4 min)
@@ -486,7 +486,7 @@ Lab 1.3 · 25 min
 
 Share one 48 GiB device between Khitab replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.
 
-[D1_3_share_one_device.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D1_3_share_one_device.ipynb)
+[D1_3_share_one_device.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_3_share_one_device.ipynb)
 
 - [ ] Share one device between two Khitab pods through one claim (7 min)
 - [ ] Scale to four replicas and see which pod pays (5 min)
@@ -593,7 +593,7 @@ Lab 1.4 · 25 min
 
 Parse a day of scrapes from the simulated exporter, compute device-hours held and utilisation per tenant, and find an idle device and a label that carries record numbers.
 
-[D1_4_scrape_per_device.ipynb](https://sdaiaacademy.github.io/ae-307/labs/D1_4_scrape_per_device.ipynb)
+[D1_4_scrape_per_device.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_4_scrape_per_device.ipynb)
 
 - [ ] Scrape once and parse the exposition format (6 min)
 - [ ] Collect the day and compute utilisation per device (5 min)
