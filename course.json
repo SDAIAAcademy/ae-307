@@ -749,7 +749,7 @@
           "outcomes": [
             "Compute monthly cost per accelerator for owned, cloud and sovereign capacity",
             "Find the break-even utilisation between renting and owning",
-            "Allocate cost and energy to tenants and choose a hosting option under the placement rules"
+            "Compute the fleet's energy per thousand tokens and choose a hosting option under the placement rules"
           ],
           "lo": [
             "LO5",
@@ -759,7 +759,7 @@
             "id": "4.4",
             "title": "Three hosting options and the bill",
             "minutes": 25,
-            "summary": "Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, write showback per tenant with energy per thousand tokens, and choose the capstone scenario.",
+            "summary": "Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, compute the fleet's energy per thousand tokens, and choose the capstone scenario.",
             "href": "D4_4_fill_cost_model.ipynb",
             "steps": [
               {
@@ -775,7 +775,7 @@
                 "minutes": 5
               },
               {
-                "text": "Write showback per tenant with energy per thousand tokens",
+                "text": "Compute the fleet's energy per thousand tokens",
                 "minutes": 6
               },
               {

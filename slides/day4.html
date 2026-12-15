@@ -177,7 +177,7 @@ spec:
       <li>A pod that names no class gets the <b>global default</b>, or 0 when there is none.</li>
     </ul>
   </div>
-  <aside class="notes"><p>From the Kubernetes documentation, Pod Priority and Preemption. The two built-in classes, system-cluster-critical and system-node-critical, sit above two billion so that no user class can evict the cluster's own components; names starting with "system-" are reserved. Only one class may be the global default, and changing it does not change pods that already exist. The priority of Kueue workloads on Day 2 ordered jobs inside queues; this class acts on pods at the scheduler, and serving replicas are pods that no queue admits.</p></aside>
+  <aside class="notes"><p>From the Kubernetes documentation, Pod Priority and Preemption. The two built-in classes, system-cluster-critical and system-node-critical, sit at two billion and above so that no user class can evict the cluster's own components; names starting with "system-" are reserved. Only one class may be the global default, and changing it does not change pods that already exist. The priority of Kueue workloads on Day 2 ordered jobs inside queues; this class acts on pods at the scheduler, and serving replicas are pods that no queue admits.</p></aside>
 </section>
 
 <section class="slide" data-label="Order is not enough" id="ordering-the-queue-frees-no-device" data-lo="LO2">
@@ -414,26 +414,28 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )</code></pr
     <div class="stat center"><div class="big">47.4%</div><div class="lbl">above it, owning beats the sovereign provider on demand</div></div>
     <div class="stat center"><div class="big">70.5%</div><div class="lbl">above it, owning beats the global cloud on demand</div></div>
   </div>
-  <aside class="notes"><p>Lab 4.4, steps 2 and 3. On demand assumes the autoscaling of Day 3 works: the accelerator is paid for the hours it is on. The letter assistant's day uses 23% of five accelerators. Below the break-even, renting wins; a second tenant on the same fleet, such as the nightly run or training, is how an owned fleet climbs above it. That is the cost argument for everything Day 2 did about sharing.</p></aside>
+  <aside class="notes"><p>Lab 4.4, steps 2 and 3. On demand assumes the autoscaling of Day 3 works: the accelerator is paid for the hours it is on. The letter assistant's day uses 23% of five accelerators. Below the break-even, renting wins; a second tenant on the same fleet, such as the nightly run or training, is how an owned fleet climbs above it. That is the cost argument for everything Day 2 did about sharing. AE-312 (self-hosting economics) compares a leased accelerator with a per-token API and decides when to commit to a term; this slide works one level down, owning the hardware with its site, staff and power against renting accelerator-hours.</p></aside>
 </section>
 
-<section class="slide" data-label="Showback" id="showback-and-energy-per-thousand-tokens" data-lo="LO5">
+<section class="slide" data-label="Energy" id="idle-accelerators-still-draw-power" data-lo="LO5">
   <div class="kicker">One day of the letter assistant on five owned accelerators</div>
-  <h2>Showback gives each tenant its share; idle hours ride on every token</h2>
-  <div class="cols cols-2">
+  <h2>An idle accelerator still draws power, so energy per token falls as utilisation rises</h2>
+  <div class="cols cols-2 mid">
     <table class="t small">
-      <tr><th>Tenant</th><th class="num">Output tokens</th><th class="num">SAR for the day</th></tr>
-      <tr><td>outpatient</td><td class="num">16.1 M</td><td class="num">443.05</td></tr>
-      <tr><td>discharge</td><td class="num">9.3 M</td><td class="num">256.60</td></tr>
-      <tr><td>referrals</td><td class="num">4.3 M</td><td class="num">119.45</td></tr>
+      <tr><th></th><th class="num">Today, 23% use</th><th class="num">Fully used</th></tr>
+      <tr><td>draw per device</td><td class="num">128 W</td><td class="num">350 W</td></tr>
+      <tr><td>energy for the day, site included</td><td class="num">21.5 kWh</td><td class="num">58.8 kWh</td></tr>
+      <tr><td>output tokens</td><td class="num">29.7 M</td><td class="num">127 M</td></tr>
+      <tr class="hl"><td>Wh per 1,000 output tokens</td><td class="num">0.72</td><td class="num">0.46</td></tr>
     </table>
-    <div class="stack">
-      <div class="stat center"><div class="big">0.72 Wh</div><div class="lbl">per 1,000 output tokens at 23% utilisation, cooling included</div></div>
-      <div class="stat center"><div class="big">0.46 Wh</div><div class="lbl">the same fleet fully used</div></div>
-    </div>
+    <ul class="bullets">
+      <li>A device draws <b>60 W</b> when idle and <b>350 W</b> at full use.</li>
+      <li>The site multiplies that draw by <b>1.4</b> for cooling and power conversion.</li>
+      <li>At 23% use, every token carries a share of the idle hours.</li>
+    </ul>
   </div>
-  <div class="callout tip mt"><b>Utilisation is an energy figure as much as a cost figure.</b> An idle accelerator still draws power.</div>
-  <aside class="notes"><p>Lab 4.4, step 4. Showback reports cost without charging it; it is what makes a tenant ask whether its nightly job needs four devices. Allocation here is by output tokens, 0.0275 SAR per thousand; by accelerator-hours held is the other common key and favours nobody who holds devices idle. OpenCost is the open-source tool in this slot on a real cluster. The energy figures use the synthetic device card: 60 watts idle, 350 full.</p></aside>
+  <div class="callout tip mt"><b>Utilisation is an energy figure as much as a cost figure.</b> The fleet's total draw is what the site must supply and cool.</div>
+  <aside class="notes"><p>Lab 4.4, step 4. The factor 1.4 is the synthetic site's power usage effectiveness (PUE): the site's total energy divided by the energy of its computing equipment. The device figures come from the synthetic device card. Ask the room why the energy per token does not fall to a quarter when use quadruples: the idle draw is paid either way, and only the difference to full power grows with use. Splitting the day's bill or energy between the clinics is showback, taught in AE-312 (attribution and showback); the platform needs the fleet's total, because the site's power and cooling must carry it.</p></aside>
 </section>
 
 <section class="slide" id="check-hosting-options" data-lo="LO6">

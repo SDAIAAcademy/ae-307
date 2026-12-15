@@ -5,9 +5,9 @@
 #
 # The letter assistant needs five accelerators now and eight in a year. The authority can own them, rent them
 # from a provider inside the Kingdom, or rent them from a global cloud. You fill the cost model
-# from price sheets, find the utilisation at which owning beats renting, write a day's showback
-# per tenant with energy per thousand tokens, strike the options the classification register
-# forbids, and choose the scenario you will defend in the capstone.
+# from price sheets, find the utilisation at which owning beats renting, compute the fleet's
+# energy per thousand tokens, strike the options the classification register forbids, and
+# choose the scenario you will defend in the capstone.
 #
 # The price sheets are synthetic, in Saudi riyals. They are not quotations.
 #
@@ -17,7 +17,7 @@
 # - [ ] Compute the on-premises cost per accelerator-month · 6 min
 # - [ ] Price the same fleet in the cloud and at the sovereign provider · 4 min
 # - [ ] Find the break-even utilisation · 5 min
-# - [ ] Write showback per tenant with energy per thousand tokens · 6 min
+# - [ ] Compute the fleet's energy per thousand tokens · 6 min
 # - [ ] Remove the options the register forbids and choose the capstone scenario · 4 min
 # - [ ] ✱ Stretch · A one-year reservation in the cloud price
 
@@ -145,51 +145,53 @@ assert M.close(be_cloud, reference["break_even_utilisation_cloud_vs_on_premises"
 # **Look at** where the letter assistant is. Day 3 ended with a fixed fleet one third used.
 
 # %% [markdown]
-# ## 4 · Showback and energy
+# ## 4 · Energy per thousand tokens
 #
-# Showback tells each tenant what its use cost, without charging it. One day of the letter assistant on five
-# owned accelerators, shared between the three clinics by the output tokens each generated.
+# An accelerator draws power when it is idle too. The site adds to the devices' draw for cooling
+# and power conversion: the overhead factor in the price sheet (power usage effectiveness, PUE)
+# is the site's total energy divided by the energy of its computing equipment. One day of the
+# letter assistant on five owned accelerators:
 
 # %%
 day = M.load_jsonl("traffic_day.jsonl.gz")
-tokens = {}
-for r in day:
-    tokens[r["tenant"]] = tokens.get(r["tenant"], 0) + r["output_tokens"]
+tokens = sum(r["output_tokens"] for r in day)
 FLEET = 5
-capacity_tokens = FLEET * sizing["engine"]["output_tokens_per_second_at_that_concurrency"] * 86400
-utilisation = sum(tokens.values()) / capacity_tokens
-print("output tokens of the day:", {k: f"{v:,}" for k, v in tokens.items()})
+TOKENS_PER_S = sizing["engine"]["output_tokens_per_second_at_that_concurrency"]
+utilisation = tokens / (FLEET * TOKENS_PER_S * 86400)
+dev = sizing["device"]
+print(f"output tokens of the day: {tokens:,}")
 print(f"utilisation of five accelerators over the day: {M.pct(utilisation)}")
+print(f"device power: {dev['power_watts_idle']} W idle, {dev['power_watts_full']} W at full use; site overhead factor {op['pue']}")
 
 # %% [markdown]
-# ✏️ **Exercise** · Return a dict per tenant with `sar` (its share of the fleet's cost for the
-# day, by output tokens, rounded to 2 decimals) and `sar_per_1000_tokens` (rounded to 4). The
-# fleet's cost for the day is `fleet x cost_per_accelerator_month x 12 / 365`.
+# ✏️ **Exercise** · Return a dict with `kwh_day`, the fleet's energy for the day in kWh with the
+# site's overhead included (rounded to 1 decimal), and `wh_per_1000`, the energy per 1,000
+# output tokens in Wh (rounded to 2). Each device draws its idle power plus the difference to
+# full power times the utilisation.
 
 # %%
-def showback(tokens: dict, fleet: int, cost_per_accelerator_month: float) -> dict:
+def energy(tokens: int, fleet: int, utilisation: float) -> dict:
     # BEGIN SOLUTION
-    day_cost = fleet * cost_per_accelerator_month * 12 / 365
-    total = sum(tokens.values())
-    return {t: {"sar": round(day_cost * n / total, 2), "sar_per_1000_tokens": round(day_cost / total * 1000, 4)} for t, n in tokens.items()}
+    watts = dev["power_watts_idle"] + (dev["power_watts_full"] - dev["power_watts_idle"]) * utilisation
+    kwh_day = fleet * watts / 1000 * 24 * op["pue"]
+    return {"kwh_day": round(kwh_day, 1), "wh_per_1000": round(kwh_day * 1000 / tokens * 1000, 2)}
     # END SOLUTION
 
 # %%
-bill = M.attempt("d4_4_showback", showback, tokens, FLEET, own(utilisation))
-dev = sizing["device"]
-watts = dev["power_watts_idle"] + (dev["power_watts_full"] - dev["power_watts_idle"]) * utilisation
-kwh_day = FLEET * watts / 1000 * 24 * op["pue"]
-wh_per_1000 = kwh_day * 1000 / sum(tokens.values()) * 1000
-M.table([{"tenant": t, "output tokens": f"{tokens[t]:,}", "SAR for the day": b["sar"], "SAR per 1,000 tokens": b["sar_per_1000_tokens"]} for t, b in bill.items()])
-print(f"\nenergy: {kwh_day:.1f} kWh for the day including cooling, {wh_per_1000:.2f} Wh per 1,000 output tokens")
-full_wh = dev["power_watts_full"] * op["pue"] / sizing["engine"]["output_tokens_per_second_at_that_concurrency"] / 3.6
-print(f"the same fleet fully used: {full_wh:.2f} Wh per 1,000 output tokens")
-assert M.close(sum(b["sar"] for b in bill.values()), FLEET * own(utilisation) * 12 / 365, 0.01)
+today = M.attempt("d4_4_energy", energy, tokens, FLEET, utilisation)
+def kwh(u):       # the reference figure, so that the check does not depend on the exercise
+    return FLEET * (dev["power_watts_idle"] + (dev["power_watts_full"] - dev["power_watts_idle"]) * u) / 1000 * 24 * op["pue"]
+full_tokens = FLEET * TOKENS_PER_S * 86400
+M.table([{"day": f"today, {M.pct(utilisation)} use", "kWh, site included": today["kwh_day"], "output tokens": f"{tokens:,}", "Wh per 1,000 tokens": today["wh_per_1000"]},
+         {"day": "fully used", "kWh, site included": round(kwh(1), 1), "output tokens": f"{full_tokens:,}", "Wh per 1,000 tokens": round(kwh(1) * 1e6 / full_tokens, 2)}])
+assert M.close(today["wh_per_1000"], kwh(utilisation) * 1e6 / tokens, 0.01)
 
 # %% [markdown]
-# **Look at** the two energy figures. An idle accelerator still draws power, so every token
-# generated on a fleet that is mostly idle carries the idle hours with it. Utilisation is an
-# energy figure as much as a cost figure.
+# **Look at** the last column. An idle accelerator still draws power, so every token generated
+# on a fleet that is mostly idle carries the idle hours with it. Utilisation is an energy figure
+# as much as a cost figure. The platform needs the fleet's total: it is what the site must
+# supply and cool. Splitting the day's bill or energy between the clinics is showback, taught in
+# AE-312 (attribution and showback).
 
 # %% [markdown]
 # ## 5 · What the register allows, and the choice
@@ -265,4 +267,4 @@ print("\n✅ a permitted option, an assumed utilisation and a reason: the first 
 # ## Carry forward
 #
 # The capstone's capacity and cost plan starts from your scenario, the replica counts of lab 4.3
-# and the showback table.
+# and the energy figures.
