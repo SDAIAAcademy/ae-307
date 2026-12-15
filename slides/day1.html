@@ -411,7 +411,7 @@ device out of memory on gpu-2:
     <tr class="hl"><td><code>NoExecute</code></td><td>Kept away</td><td><b>Evicted</b></td><td>The platform, when the device must be emptied</td></tr>
   </table>
   <div class="callout note mt"><b>A report is not an action.</b> A driver that sees memory errors can publish a taint. Whether patient letters keep coming from that device is the platform's decision.</div>
-  <aside class="notes"><p>Device taints work like node taints, one level down: on a device, not a node. A claim can tolerate a taint, which is how a diagnostic pod reaches a device everyone else is kept from. Device taints are stable in Kubernetes v1.37; rules written by administrators (DeviceTaintRule) have their own feature gate, so check its state on your cluster's version. Sources: Kubernetes documentation, Device taints and tolerations; feature gates.</p></aside>
+  <aside class="notes"><p>Device taints work like node taints, one level down: on a device, not a node. A claim can tolerate a taint, which is how a diagnostic pod reaches a device everyone else is kept from. Device taints (first available in v1.33) and the DeviceTaintRule objects administrators write (first available in v1.35) are both stable since Kubernetes v1.37, with apiVersion resource.k8s.io/v1; on an older cluster, check the feature gates DRADeviceTaints and DRADeviceTaintRules. Source: Kubernetes documentation, Device Taints and Tolerations. Sources: Kubernetes documentation, Device taints and tolerations; feature gates.</p></aside>
 </section>
 
 <section class="slide" data-label="A rule" id="a-rule-empties-the-device" data-lo="LO1">

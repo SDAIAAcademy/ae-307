@@ -78,6 +78,47 @@ spec:
   <aside class="notes"><p>Walk the YAML once: the resource group lists what the queue governs; the flavour carries the number. Participants write three of these in the lab. The platform lead's proposal of 3, 1 and 2 is deliberately reasonable and deliberately wrong in two ways the replay will show.</p></aside>
 </section>
 
+<section class="slide" data-label="Flavours" id="a-flavour-names-a-kind-of-device" data-lo="LO2">
+  <div class="kicker">Two device sizes, one queue</div>
+  <h2>A flavour names a kind of device, and quota is counted per flavour</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="ResourceFlavor, and a cluster queue's flavours (part)"><code class="language-yaml">kind: ResourceFlavor
+metadata:
+  name: large
+spec:
+  nodeLabels:
+    platform.example/device-size: large
+---
+flavors:
+- name: large
+  resources:
+  - name: sim.platform.example/gpu
+    nominalQuota: 2
+- name: small
+  resources:
+  - name: sim.platform.example/gpu
+    nominalQuota: 1</code></pre>
+    <ul class="bullets small">
+      <li>Admitted on a flavour, a job's pods get its node labels as a node selector.</li>
+      <li>Flavours are tried <b>in the order listed</b>.</li>
+      <li>Quota is a number per flavour.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>An example with the two device sizes of Day 1; the labs keep one flavour, named default, so that the arithmetic stays about teams. Whether a job that could borrow in the first flavour does so or moves on to the next is the flavour fungibility setting: by default it borrows rather than move on, and moves on rather than evict. Order the list by what you want used first, usually the cheaper or the more plentiful kind. Sources: Kueue documentation, Resource Flavor; Cluster Queue (flavour fungibility).</p></aside>
+</section>
+
+<section class="slide" data-label="Queue order" id="a-job-that-cannot-fit-can-block-a-queue" data-lo="LO2">
+  <div class="kicker">Order inside one queue</div>
+  <h2>With strict order, a job that cannot fit blocks every job behind it</h2>
+  <table class="t small">
+    <tr><th><code>queueingStrategy</code></th><th>The first job needs 4 devices, 3 are free</th><th>Choose it when</th></tr>
+    <tr><td><code>StrictFIFO</code></td><td>the one-device jobs behind it wait too</td><td>jobs must start in the order sent</td></tr>
+    <tr class="hl"><td><code>BestEffortFIFO</code>, the default</td><td>the one-device jobs that fit are admitted</td><td>jobs are independent of each other</td></tr>
+  </table>
+  <div class="callout note mt"><b>Best effort has its own failure.</b> Small jobs can keep filling the gap, and the large job waits until a priority lets it through.</div>
+  <aside class="notes"><p>Ask which the imaging team would want. Its large and small jobs are independent, so best effort; the price is that a four-device job can starve behind a stream of one-device jobs, which session 2 answers with a workload priority. Strict order suits a pipeline whose steps must start in sequence. Source: Kueue documentation, Cluster Queue (queueing strategy).</p></aside>
+</section>
+
 <section class="slide" data-label="Ungoverned" id="the-week-nobody-governed" data-lo="LO2">
   <div class="kicker">The recorded week, first come first served</div>
   <h2>Jobs of ten minutes waited an hour and a half</h2>
@@ -110,6 +151,19 @@ spec:
   <aside class="notes"><p>Read the table first, then the two warnings. A quota smaller than a team's largest job is a ban on that job, and a real queueing controller behaves the same way: the job stays pending for ever with a message about insufficient quota. No job was partly placed in any replay, which is the second half of outcome 2's evidence.</p></aside>
 </section>
 
+<section class="slide" data-label="Slowdown" id="measure-waiting-against-the-job" data-lo="LO2">
+  <div class="kicker">A fairer measure of waiting</div>
+  <h2>Measure a wait against its job: slowdown is time in the system over run time</h2>
+  <pre class="code" data-file="per job"><code class="language-text">slowdown = (wait + run) ÷ run</code></pre>
+  <table class="t small mt-s">
+    <tr><th>Team, median wait with a typical job</th><th class="num">Run, min</th><th class="num">No queues</th><th class="num">Slowdown</th><th class="num">Quotas 3 / 1 / 2</th><th class="num">Slowdown</th></tr>
+    <tr class="hl"><td>letters-dev</td><td class="num">12</td><td class="num">93</td><td class="num">8.8</td><td class="num">12</td><td class="num">2.0</td></tr>
+    <tr><td>imaging</td><td class="num">120</td><td class="num">154</td><td class="num">2.3</td><td class="num">282</td><td class="num">3.4</td></tr>
+  </table>
+  <p class="small mt-s">In minutes, imaging waited longest. Against the length of its jobs, letters-dev was treated almost four times worse.</p>
+  <aside class="notes"><p>Approximate on purpose: the median wait of Lab 2.1 with a typical run length from the week's table (5 to 20 minutes for letters-dev, 30 to 210 for imaging). A per-job median needs the replay's job list. Scheduling studies use a bounded slowdown, with a floor of a few minutes on the run time, so that one-minute jobs do not dominate the average. This is the number to show the team leads beside the waits.</p></aside>
+</section>
+
 <section class="slide" data-label="No fixed split" id="no-fixed-split-fits-a-day-and-a-night" data-lo="LO2">
   <div class="kicker">Packing versus fairness</div>
   <h2>No fixed split fits a team that needs four devices at night and none by day</h2>
@@ -121,6 +175,20 @@ spec:
   </table>
   <div class="callout note mt"><b>The durable trade.</b> Packing fills devices and lets one team crowd out another. Fair shares protect teams and leave devices idle. A platform needs a rule for moving between the two.</div>
   <aside class="notes"><p>The third row is step 5 of the lab: give records four devices so that the nightly run is safe. It is, and every imaging job that needs more than one device is now banned. This is the durable idea of the session: packing against fairness. The mechanism that moves between them is borrowing, next session.</p></aside>
+</section>
+
+<section class="slide" data-label="Reading a queue" id="each-job-has-a-workload-that-says-why-it-waits" data-lo="LO2">
+  <div class="kicker">Operating the queues</div>
+  <h2>Each queued job has a Workload object, and its conditions say why it waits</h2>
+  <pre class="code s" data-file="kubectl get workloads -n imaging (shortened)"><code class="language-text">NAME             QUEUE     RESERVED IN   ADMITTED   AGE
+job-seg-4dev     imaging                 False      3d
+job-seg-2dev     imaging   imaging       True       12m</code></pre>
+  <ul class="bullets small mt-s">
+    <li>The first one's condition: insufficient quota, 4 requested where at most 3 can exist.</li>
+    <li>Watch per queue: pending jobs, time to admission, and usage against nominal quota.</li>
+    <li>A job pending for days is a setting saying something nobody intended.</li>
+  </ul>
+  <aside class="notes"><p>The queueing controller creates one Workload for each job it governs; its conditions record whether quota is reserved and admitted, with the reason when it is not. These are the 21 jobs of Lab 2.1, seen the way an operator sees them. Kueue also exports pending workloads and admission wait time per cluster queue as Prometheus metrics, which is where a weekly table of waits should come from. Sources: Kueue documentation, Workload; Prometheus metrics.</p></aside>
 </section>
 
 <section class="slide" id="check-admission-before-scheduling" data-lo="LO2">
@@ -166,6 +234,27 @@ spec:
   <aside class="notes"><p>The picture is illustrative: records idle by day, imaging at five devices, its four-device jobs able to run at last. In kueue.x-k8s.io/v1beta2 the field is cohortName; older guides write cohort, and the API refuses it: the lab shows the error. Sources: Kueue documentation, Cohort; Cluster Queue.</p></aside>
 </section>
 
+<section class="slide" data-label="Limits" id="a-lending-limit-keeps-a-device-for-its-owner" data-lo="LO2">
+  <div class="kicker">Two dials on a cohort</div>
+  <h2>A lending limit keeps quota for its owner without an eviction, at the price of an idle device</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="two cluster queues (part)"><code class="language-yaml"># letters-dev
+- name: sim.platform.example/gpu
+  nominalQuota: 1
+  lendingLimit: 0
+# imaging
+- name: sim.platform.example/gpu
+  nominalQuota: 3
+  borrowingLimit: 1</code></pre>
+    <ul class="bullets small">
+      <li>Letters-dev lends nothing: its short jobs never wait for an eviction.</li>
+      <li>The price: that device idles whenever the team does.</li>
+      <li>Imaging may borrow one: at most 3 + 1 = 4 devices, never the whole cohort.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Reclaim gives quota back after an eviction; a lending limit never lends it. Quota a queue may not lend stays reserved for it. Reclaim, on the next slide, needs the borrower's pods to stop, which takes their grace period and, without checkpoints, their work. A team of 5-to-20-minute jobs gains little from lending one device and loses much from waiting a minute for it. Source: Kueue documentation, Cluster Queue (borrowingLimit, lendingLimit).</p></aside>
+</section>
+
 <section class="slide" data-label="Lending alone" id="lending-without-reclaim-is-no-governance" data-lo="LO2">
   <div class="kicker">The replay with borrowing and no reclaim</div>
   <h2>Lending without taking back gave exactly the ungoverned week</h2>
@@ -200,6 +289,29 @@ spec:
   <aside class="notes"><p>The rule that makes reclaim acceptable: a job is evicted by another team only while its own queue is above its nominal quota. Inside your quota you are safe. An evicted job is suspended and queued again; whether it resumes or restarts depends on the job, which is the next slide. There is also a fair sharing mode that divides borrowed capacity by weights; name it and leave it. Source: Kueue documentation, Cluster Queue (preemption).</p></aside>
 </section>
 
+<section class="slide" data-label="Job priority" id="a-workload-priority-orders-a-teams-own-jobs" data-lo="LO2">
+  <div class="kicker">Priority for jobs, not for pods</div>
+  <h2>A workload priority orders a team's jobs and decides which of them may evict which</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="WorkloadPriorityClass, and the job's labels"><code class="language-yaml">apiVersion: kueue.x-k8s.io/v1beta2
+kind: WorkloadPriorityClass
+metadata:
+  name: nightly
+value: 1000
+---
+metadata:
+  labels:
+    kueue.x-k8s.io/queue-name: records
+    kueue.x-k8s.io/priority-class: nightly</code></pre>
+    <ul class="bullets small">
+      <li>A higher value is admitted earlier from the queue.</li>
+      <li>With <code>withinClusterQueue: LowerPriority</code>, it may evict the team's own lower jobs.</li>
+      <li>It does not set the pods' priority: Day 4's priority classes act at the scheduler.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The same value is used by reclaimWithinCohort: LowerPriority and orders borrowers inside a cohort. Keep it apart from pod priority: a job may have both, and they answer different questions (whose turn in the queue, and which running pod the scheduler may evict). This is how the starved four-device job of session 1 gets its turn. Source: Kueue documentation, Workload Priority Class.</p></aside>
+</section>
+
 <section class="slide" data-label="Three policies" id="three-policies-one-week" data-lo="LO2">
   <div class="kicker">The measured comparison</div>
   <h2>Borrowing with reclaim kept the guarantees and the utilisation</h2>
@@ -216,6 +328,19 @@ spec:
   <aside class="notes"><p>From lab 2.2. The third row beats both others on every column but one: work lost. Imaging pays for borrowing with restarts, and its median wait is between the two other policies. Say who decides: this table goes to the platform lead and the three team leads; the platform engineer brings the numbers, not the verdict.</p></aside>
 </section>
 
+<section class="slide" data-label="Quotas add up" id="a-guarantee-needs-quotas-that-add-up" data-lo="LO2">
+  <div class="kicker">The sum of the nominal quotas</div>
+  <h2>A guarantee holds only if the cohort's nominal quotas add up to its devices</h2>
+  <table class="t small">
+    <tr><th>Quotas on six devices</th><th class="num">Sum</th><th>What happens</th></tr>
+    <tr class="hl"><td>3 / 1 / 2</td><td class="num">6</td><td>every team can always get its quota back</td></tr>
+    <tr><td>4 / 1 / 2</td><td class="num">7</td><td>imaging on 4 is inside its quota; the night run finds no borrower to evict and waits</td></tr>
+    <tr><td>3 / 1 / 1</td><td class="num">5</td><td>one device is in no quota, so no queued job is admitted onto it</td></tr>
+  </table>
+  <div class="callout tip mt"><b>Check the sum whenever a device is added or fails.</b> A failed device turns 6 into 5, and one team's guarantee into a hope.</div>
+  <aside class="notes"><p>Admission counts quota, not devices. A sum above the devices promises more than exists, and the same overcommitment brings back the partly placed jobs of session 3. A sum below wastes capacity that no queue may use. Ask who owns the sum: the platform engineer, reviewed whenever the fleet changes.</p></aside>
+</section>
+
 <section class="slide" data-label="The price" id="the-borrower-pays-in-restarts" data-lo="LO2">
   <div class="kicker">What eviction costs</div>
   <h2>The borrower pays in restarts, and can pay less</h2>
@@ -226,6 +351,19 @@ spec:
   </div>
   <div class="callout tip mt"><b>Tell the borrower.</b> A job that runs on borrowed quota should know it: checkpoint often, or wait for its own quota.</div>
   <aside class="notes"><p>The replay restarts every evicted job from zero, which is the worst case and the honest default. Do not confuse this with the activation checkpointing of AE-206, which trades recomputation for memory inside one step: here a checkpoint is the saved state of the model and optimiser that an evicted job resumes from, and this is where it earns its keep. The stretch task sets a borrowing limit of one for imaging: participants see evictions fall and the four-device jobs stop again, since three plus one is four only when the cohort has a spare device.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint interval" id="choose-how-often-a-borrower-saves" data-lo="LO2">
+  <div class="kicker">How often a borrower should save</div>
+  <h2>Save often enough that an eviction costs little, and rarely enough that saving costs little</h2>
+  <pre class="code" data-file="Young's approximation"><code class="language-text">interval ≈ √( 2 × time to write a checkpoint × mean time between evictions )</code></pre>
+  <table class="t small mt-s">
+    <tr><th class="num">Time to write</th><th class="num">Mean time between evictions</th><th class="num">Interval</th><th class="num">Lost per eviction, on average</th></tr>
+    <tr><td class="num">1 min</td><td class="num">6 h</td><td class="num">about 27 min</td><td class="num">about 13 min</td></tr>
+    <tr class="hl"><td class="num">1 min</td><td class="num">2 h</td><td class="num">about 15 min</td><td class="num">about 8 min</td></tr>
+  </table>
+  <p class="small mt-s">An eviction lands on average half an interval after the last save. More borrowing brings more evictions, and a shorter interval.</p>
+  <aside class="notes"><p>Young (1974), A first order approximation to the optimum checkpoint interval. Multiply the loss by the job's devices: a four-device job evicted every two hours loses about 30 device-minutes per eviction, plus the time to reload. The replay restarts from zero, the worst case; this slide is the design that moves the 21.2 device-hours down. Source: J. W. Young, Communications of the ACM 17(9), 1974.</p></aside>
 </section>
 
 <section class="slide" id="check-borrowing-needs-reclaim" data-lo="LO2">
@@ -297,6 +435,26 @@ segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more
   <aside class="notes"><p>From lab 2.3, steps 3 and 4. The queue's quota is six, the number of free devices, so whatever is admitted can really be placed. Both jobs train, one after the other, where before neither did: for a distributed job, waiting is cheaper than holding.</p></aside>
 </section>
 
+<section class="slide" data-label="Ready or requeued" id="a-job-whose-pods-are-not-ready-goes-back" data-lo="LO2">
+  <div class="kicker">A safety net for admission</div>
+  <h2>If an admitted job's pods are not all ready in time, the queue takes the job back</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Kueue configuration (part)"><code class="language-yaml">waitForPodsReady:
+  timeout: 10m
+  blockAdmission: false
+  requeuingStrategy:
+    timestamp: Eviction
+    backoffBaseSeconds: 60
+    backoffLimitCount: 5</code></pre>
+    <ul class="bullets small">
+      <li>After the timeout the job is <b>evicted and requeued</b>, and its devices are free.</li>
+      <li>Requeues back off from 60 s to an hour; after five, the job is deactivated.</li>
+      <li><code>blockAdmission: true</code> admits one job at a time.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The default timeout is 30 minutes; ten is a choice for a platform whose pods pull large images. This is the second card of the next slide in configuration form. Blocking admission removes the deadlock entirely and slows admission to one job at a time, which suits few large jobs, not many small ones. Source: Kueue documentation, Setup All-or-nothing with ready Pods.</p></aside>
+</section>
+
 <section class="slide" data-label="What admission cannot see" id="quota-is-not-placement" data-lo="LO2">
   <div class="kicker">The limit of the method</div>
   <h2>Admission by quota is all-or-nothing only while the quota is honest</h2>
@@ -307,6 +465,30 @@ segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more
   </div>
   <div class="callout note mt"><b>Two layers.</b> Admission decides whose turn it is; a gang-aware scheduler guarantees the placement. Mature platforms use both.</div>
   <aside class="notes"><p>The stretch task of the lab is the first card. The second is the waitForPodsReady setting of Kueue, with a timeout and a requeue strategy. The third exists in several forms: Volcano and KAI Scheduler have had it for years, and Kubernetes itself now has a PodGroup API with a gang policy and a minimum count; in v1.37 it is beta and switched off by default. Maturity is perishable: check the feature gate before you design on it. Sources: Kueue documentation, all-or-nothing with ready pods; Kubernetes documentation, Gang scheduling.</p></aside>
+</section>
+
+<section class="slide" data-label="Start smaller" id="some-jobs-may-start-smaller" data-lo="LO2">
+  <div class="kicker">Not every multi-pod job is a gang</div>
+  <h2>A job of independent pods may start smaller; synchronous training may not</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal"><h4>Independent pods</h4><p class="small mb0">Twenty evaluation shards. With <code>kueue.x-k8s.io/job-min-parallelism: "2"</code> the queue admits 3 pods when 3 devices are free; all twenty still run.</p></div>
+    <div class="card c-coral"><h4>Synchronous workers</h4><p class="small mb0">Four workers exchange gradients at every step. Three train nothing: all or none.</p></div>
+  </div>
+  <div class="callout note mt"><b>Elastic training sits between</b>, if its code accepts a changing number of workers.</div>
+  <aside class="notes"><p>Partial admission is used only when the full parallelism does not fit, after borrowing and preemption are considered; completions stay the same. Ask the room to sort their own jobs: hyperparameter trials and evaluation shards are independent; data-parallel training is a gang. Source: Kueue documentation, Run a Kubernetes Job (partial admission).</p></aside>
+</section>
+
+<section class="slide" data-label="The link" id="each-step-moves-the-gradients" data-lo="LO2">
+  <div class="kicker">Why workers want one rack</div>
+  <h2>Every training step sends about one and a half times the gradients through each worker's link</h2>
+  <pre class="code" data-file="ring all-reduce, per worker, per step"><code class="language-text">bytes sent ≈ 2 × (N − 1) ÷ N × size of the gradients</code></pre>
+  <table class="t small mt-s">
+    <tr><th>1 billion parameters, 16-bit gradients (2 GB), 4 workers: 3 GB a step</th><th class="num">Time on the link</th></tr>
+    <tr><td>400 Gbit/s inside a rack</td><td class="num">0.06 s</td></tr>
+    <tr class="hl"><td>25 Gbit/s between racks</td><td class="num">about 1 s</td></tr>
+  </table>
+  <p class="small mt-s">A step that computes for half a second nearly triples on the slow link. Placement, not the device, sets the speed.</p>
+  <aside class="notes"><p>Illustrative links; read your own fabric's numbers. Real training overlaps communication with computation, which narrows the gap without closing it on a link sixteen times slower. Independent trials send nothing between pods, which is why the same platform offers both required and preferred topology.</p></aside>
 </section>
 
 <section class="slide" data-label="Topology" id="required-or-preferred-topology" data-lo="LO2">
@@ -327,6 +509,33 @@ segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more
     </ul>
   </div>
   <aside class="notes"><p>From lab 2.3, step 5: six devices are free and the job with a required rack is suspended with the message that no domain has four free devices. Whether waiting is right depends on the job: workers that exchange gradients every step lose much on a slow link, independent trials lose nothing. The annotations are those of Kueue's topology-aware scheduling, a beta feature in the release checked for this course. Source: Kueue documentation, Topology Aware Scheduling.</p></aside>
+</section>
+
+<section class="slide" data-label="Topology levels" id="the-platform-declares-its-topology-once" data-lo="LO2">
+  <div class="kicker">What the platform declares</div>
+  <h2>The platform declares its topology levels once, and a flavour points at them</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Topology and ResourceFlavor (part)"><code class="language-yaml">kind: Topology
+metadata:
+  name: datacentre
+spec:
+  levels:
+  - nodeLabel: platform.example/block
+  - nodeLabel: platform.example/rack
+  - nodeLabel: kubernetes.io/hostname
+---
+kind: ResourceFlavor
+metadata:
+  name: large
+spec:
+  topologyName: datacentre</code></pre>
+    <ul class="bullets small">
+      <li>Levels run from the widest to one node.</li>
+      <li>A job names a level by its label: <code>podset-required-topology: platform.example/rack</code>.</li>
+      <li>A wrong rack label places jobs wrongly and silently: label nodes from the inventory, not by hand.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The label in a job's annotation must be one of the levels of the flavour's topology. Who writes node labels is the same question as in session 4, for a different reason: here a wrong label costs speed, there it costs compliance. Source: Kueue documentation, Topology Aware Scheduling.</p></aside>
 </section>
 
 <section class="slide" id="check-partly-placed" data-lo="LO2">
@@ -377,6 +586,18 @@ segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more
   <pre class="code s mt-s" data-file="the two labels a policy can read"><code class="language-yaml">node:       platform.example/hosting-zone: sovereign-cloud
 namespace:  platform.example/data-classification: restricted</code></pre>
   <aside class="notes"><p>Two labels carry the whole control: what the data in this namespace is, and what this node is. Both must be true for the control to mean anything, so who may write them is part of the design: tenants do not label nodes or their own namespace's classification.</p></aside>
+</section>
+
+<section class="slide" data-label="Who labels" id="who-may-write-the-two-labels" data-lo="LO6">
+  <div class="kicker">The control is only as good as its labels</div>
+  <h2>Whoever can write a zone or a classification label can move Restricted data</h2>
+  <table class="t small">
+    <tr><th>Label</th><th>Must not be written by</th><th>How</th></tr>
+    <tr><td>zone, on a node</td><td>the node itself</td><td>a key under <code>node-restriction.kubernetes.io/</code>, which no kubelet may set</td></tr>
+    <tr><td>zone, on a node</td><td>tenants</td><td>no tenant role may update nodes</td></tr>
+    <tr class="hl"><td>classification, on a namespace</td><td>the namespace's own team</td><td>only the platform updates namespaces; a policy refuses a change that lowers the level</td></tr>
+  </table>
+  <aside class="notes"><p>A kubelet may set labels on its own node outside the kubernetes.io namespace, so a compromised or misconfigured node could call itself sovereign-cloud under the lab's key. The NodeRestriction admission plugin reserves the node-restriction.kubernetes.io/ prefix for administrators, and the Kubernetes documentation recommends it for labels used to isolate workloads. The lab keeps the shorter key for readability. Sources: Kubernetes documentation, Admission Control (NodeRestriction); Assigning Pods to Nodes.</p></aside>
 </section>
 
 <section class="slide" data-label="By default" id="by-default-it-lands-where-there-is-room" data-lo="LO6">
@@ -436,6 +657,19 @@ letters-ksfmj   Running   gc-node-1</code></pre>
   <aside class="notes"><p>The supplied binding in the lab audits only, and the violating deployment is accepted a second time: participants find the reason in the binding. Point at the message: it tells the tenant what to write. A refusal that only says "denied" produces a support ticket.</p></aside>
 </section>
 
+<section class="slide" data-label="What to match" id="a-rule-on-deployments-misses-jobs" data-lo="LO6">
+  <div class="kicker">Which requests the policy sees</div>
+  <h2>A rule that matches only deployments lets a Job or a bare pod through</h2>
+  <table class="t small">
+    <tr><th>The policy matches</th><th>Catches</th><th>The tenant sees</th></tr>
+    <tr><td>Deployments</td><td>deployments only</td><td>a clear refusal when applying</td></tr>
+    <tr><td>Each workload kind</td><td>each kind listed; the selector's path differs by kind</td><td>a clear refusal when applying</td></tr>
+    <tr class="hl"><td>Pods</td><td>everything that runs</td><td>an accepted deployment whose pods never appear</td></tr>
+  </table>
+  <div class="callout tip mt"><b>Do both.</b> Match the workload kinds for a clear message, and pods as the backstop.</div>
+  <aside class="notes"><p>A CronJob keeps the selector under spec.jobTemplate.spec.template.spec, a bare pod under spec.nodeSelector. When the policy matches pods, the deployment is accepted and its ReplicaSet fails to create pods; the refusal appears as an event the tenant has to look for. The capstone's policy tests include a Job. Keep failurePolicy at Fail, its default, so that an expression error refuses the request instead of letting it through; guard each field with has(...) so that a missing selector is a refusal with a message. Source: Kubernetes documentation, Validating Admission Policy.</p></aside>
+</section>
+
 <section class="slide" data-label="Tests" id="a-policy-is-finished-when-its-tests-pass" data-lo="LO6">
   <div class="kicker">Evidence for the control</div>
   <h2>A policy is finished when its tests pass, both ways</h2>
@@ -448,6 +682,20 @@ letters-ksfmj   Running   gc-node-1</code></pre>
   </table>
   <div class="callout warn mt"><b>And one audit.</b> The two pods admitted before enforcement were still running outside the Kingdom. Admission does not look back.</div>
   <aside class="notes"><p>These four tests and the listing after clean-up are the evidence outcome 6 asks for: policy tests that reject a violating deployment. In the capstone they run from a script and their output is committed. The last point is the one audits find: a control introduced today says nothing about yesterday's workloads.</p></aside>
+</section>
+
+<section class="slide" data-label="What runs" id="a-scheduled-scan-finds-what-runs-outside" data-lo="LO6">
+  <div class="kicker">Admission does not look back</div>
+  <h2>A scheduled scan finds what was admitted before the rule, or around it</h2>
+  <pre class="code s" data-file="the scan, every hour"><code class="language-text">for each pod in namespaces labelled restricted:
+    zone = the hosting-zone label of its node
+    if zone not in {authority-dc, sovereign-cloud}:
+        report namespace, pod, node, zone</code></pre>
+  <ul class="bullets small mt-s">
+    <li>Policy engines run this as an audit: Gatekeeper's audit, Kyverno's background scans and reports.</li>
+    <li>Each finding is a pod to move, and a possible incident for the data protection officer to judge.</li>
+  </ul>
+  <aside class="notes"><p>Lab 2.4 found two such pods by hand, admitted before enforcement. A scan also catches a node whose label was changed after its pods arrived, which admission never sees. Tool names are examples. Sources: OPA Gatekeeper documentation, Audit; Kyverno documentation, Background scans.</p></aside>
 </section>
 
 <section class="slide" id="check-placement-policy" data-lo="LO6">

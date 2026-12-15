@@ -63,6 +63,71 @@ spec:
   <aside class="notes"><p>KServe is the example; the resource and API version are the ones of the release checked for this course. The conformance checklist has a requirement for exactly this: a complex AI operator with its own resource type installs and works reliably. Lab 3.1 is the evidence for it. In the lab the operator is emulated; the manifest is real.</p></aside>
 </section>
 
+<section class="slide" data-label="Two modes" id="one-resource-two-sets-of-children" data-lo="LO3">
+  <div class="kicker">What the operator creates</div>
+  <h2>The same resource becomes different objects in the operator's two modes</h2>
+  <table class="t small">
+    <tr><th>Mode</th><th>Creates</th><th>Scales with</th><th>Fits</th></tr>
+    <tr class="hl"><td>Standard</td><td>a Deployment, a Service, a route on the gateway</td><td>the horizontal autoscaler, or KEDA for engine metrics</td><td>language models on accelerators</td></tr>
+    <tr><td>Knative</td><td>a Knative Service and its revisions</td><td>Knative's autoscaler, down to zero</td><td>models that start in seconds</td></tr>
+  </table>
+  <p class="small mt-s">The course uses the standard mode: every child is an object you can read with the tools of Days 1 and 2.</p>
+  <aside class="notes"><p>KServe recommends its standard mode for serving language models; the Knative mode adds request-driven scaling and revisions, and a dependency on Knative and a mesh or gateway it supports. Older guides call the two modes RawDeployment and Serverless. Sources: KServe documentation, Architecture; Control Plane.</p></aside>
+</section>
+
+<section class="slide" data-label="Reconcile" id="the-controller-puts-hand-edits-back" data-lo="LO3">
+  <div class="kicker">Asked for, and running</div>
+  <h2>The controller compares what the resource asks for with what runs, and puts hand edits back</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Watch</b>the resource and its children</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Compare</b>asked for against running</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Act</b>create, update or delete a child</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Report</b>readiness and the URL, in its status</div>
+  </div>
+  <div class="callout warn mt"><b>Change the resource, not its children.</b> An engine argument edited on the deployment is gone at the next reconcile.</div>
+  <aside class="notes"><p>This is the operator pattern: a custom resource plus a controller that drives the cluster towards it, again and again. It is what "keeps them in step" means on the previous slide. Read the inference service's status first when something is wrong: it says which child is not ready. Source: Kubernetes documentation, Operator pattern.</p></aside>
+</section>
+
+<section class="slide" data-label="Runtimes" id="the-platform-owns-the-runtime" data-lo="LO3">
+  <div class="kicker">Who owns the engine</div>
+  <h2>The tenant names a model format; the platform's runtime decides the engine</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="ClusterServingRuntime (part)"><code class="language-yaml">kind: ClusterServingRuntime
+metadata:
+  name: platform-llm
+spec:
+  supportedModelFormats:
+  - name: huggingface
+    autoSelect: true
+    priority: 2
+  containers:
+  - name: kserve-container
+    image: registry…/engine@sha256:…</code></pre>
+    <ul class="bullets small">
+      <li>With <code>autoSelect</code>, the operator picks this runtime for <code>modelFormat: huggingface</code>.</li>
+      <li>Two runtimes for one format: the higher priority wins.</li>
+      <li>An engine upgrade is one tested change, for every tenant.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>A ClusterServingRuntime is available to every namespace; a ServingRuntime belongs to one. Without priorities the operator takes the most recently created matching runtime, so set them. The engine image is pinned by digest for the same reason as the weights. Source: KServe documentation, Serving Runtime.</p></aside>
+</section>
+
+<section class="slide" data-label="Tenant rights" id="tenants-get-the-resource-not-its-children" data-lo="LO3">
+  <div class="kicker">Rights that match the design</div>
+  <h2>Give tenants the inference service, and only read access to what it creates</h2>
+  <table class="t small">
+    <tr><th>Object</th><th>Tenant</th><th>Platform</th></tr>
+    <tr class="hl"><td>InferenceService, in the team's namespace</td><td>create, update, delete</td><td>all</td></tr>
+    <tr><td>Deployments, Services, pods, routes</td><td>read, and logs</td><td>through the operator</td></tr>
+    <tr><td>Runtimes, the gateway</td><td>none</td><td>all</td></tr>
+  </table>
+  <div class="callout note mt"><b>One way to write.</b> If tenants can edit the children, they and the operator undo each other's changes.</div>
+  <aside class="notes"><p>A Role per team namespace with verbs on inferenceservices.serving.kserve.io, and get, list and watch on the rest, plus pods/log. This is what makes "tenants write one object; the platform owns the template" true rather than hoped for.</p></aside>
+</section>
+
 <section class="slide" data-label="Weights as artefacts" id="weights-travel-as-registry-artefacts" data-lo="LO3">
   <div class="kicker">Where the weights come from</div>
   <h2>Weights travel as registry artefacts, beside the engine and not inside it</h2>
@@ -80,6 +145,18 @@ spec:
     <div class="card c-purple flat"><h4>Two lifecycles</h4><p class="small mb0">A new model is a new artefact. The engine image does not change.</p></div>
   </div>
   <aside class="notes"><p>The address starts with oci:// and names a repository in the registry. The operator adds a container that carries the weights and shares them with the engine. The node's image cache matters twice today: here, and in session 3, where it removes two minutes from a cold start. Weights baked into the engine image couple two release cycles and make every engine upgrade a 15 GB push.</p></aside>
+</section>
+
+<section class="slide" data-label="Three ways in" id="three-ways-weights-reach-a-pod" data-lo="LO3">
+  <div class="kicker">Download, mount or pull</div>
+  <h2>Weights reach a pod in three ways, and only one uses the node's cache</h2>
+  <table class="t small">
+    <tr><th>Way</th><th>On each start</th><th>Watch for</th></tr>
+    <tr><td>Download: an init container copies from object storage or a model hub</td><td>all 15 GB, every time</td><td>traffic out, and the hub's limits</td></tr>
+    <tr><td>Mount: a shared volume holds the weights</td><td>read over the network while loading</td><td>a volume per zone, and who may write it</td></tr>
+    <tr class="hl"><td>Pull: an OCI artefact from the registry</td><td>nothing, if the node has it</td><td>disk on every node</td></tr>
+  </table>
+  <aside class="notes"><p>KServe's storage initializer is the first row; the third, modelcars, must be switched on in the operator's configuration and needs a shared process namespace in the pod. Only the third gives the 45-second start of session 3, because only images live in the node's cache. Sources: KServe documentation, Storage overview; serving models from OCI images.</p></aside>
 </section>
 
 <section class="slide" data-label="Tag or digest" id="a-tag-is-a-name-a-digest-is-the-content" data-lo="LO3">
@@ -193,6 +270,67 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
   <aside class="notes"><p>Lab 3.2, step 5. This table is the evidence of outcome 3: before and after, by minutes over objective and replica-hours. The last row costs 14 replica-hours less than the 40% row every morning and loses 5 minutes, all at the steepest rise. Real engines publish these gauges: vLLM, for example, exposes running requests and queue time; the lab uses neutral names. Scaling directly on the objective (time to first token) is possible and lags, because latency rises only after the queue has formed.</p></aside>
 </section>
 
+<section class="slide" data-label="Worked case" id="thirty-in-flight-on-two-replicas" data-lo="LO3">
+  <div class="kicker">The rule with the right metric</div>
+  <h2>30 requests in flight on 2 replicas: the rule asks for 4, then holds</h2>
+  <pre class="code" data-file="target 9 in flight per replica"><code class="language-text">2 replicas, 30 in flight: 15 each    ceil(2 × 15 ÷ 9)  = ceil(3.33) = 4
+4 replicas, 30 in flight: 7.5 each   ratio 0.83, outside 10%: ceil(3.33) = 4
+4 replicas, 34 in flight: 8.5 each   ratio 0.94, inside 10%: no change</code></pre>
+  <p class="small mt-s">The pool settles where each replica holds a little under 9, and moves again only when the load moves by more than a tenth.</p>
+  <aside class="notes"><p>Work the first line aloud, then let the room do the second. Since Kubernetes v1.37 the tolerance can be set per autoscaler, for scaling up and down separately; the default stays 10%. Source: Kubernetes documentation, Horizontal Pod Autoscaling.</p></aside>
+</section>
+
+<section class="slide" data-label="The trigger" id="give-keda-the-total" data-lo="LO3">
+  <div class="kicker">Writing the trigger</div>
+  <h2>Give KEDA the total in flight; it divides by the threshold</h2>
+  <pre class="code s" data-file="ScaledObject trigger (part)"><code class="language-yaml">- type: prometheus
+  metadata:
+    serverAddress: http://prometheus.monitoring:9090
+    query: sum(engine_requests_waiting{namespace="letters"}) + sum(engine_requests_running{namespace="letters"})
+    threshold: "9"</code></pre>
+  <ul class="bullets small mt-s">
+    <li>The default metric type is an average value: replicas = total ÷ threshold.</li>
+    <li>A query that returns the <b>average</b> per replica gives ceil(average ÷ 9): one or two replicas, whatever the load.</li>
+  </ul>
+  <aside class="notes"><p>The trigger of Lab 3.2, step 5. KEDA's documentation puts it as a queue of 20 with a threshold of 5 giving 4 replicas, whatever the current count. The mistake in the second bullet is common because dashboards show averages. Source: KEDA documentation, ScaledObject specification (metricType); Prometheus scaler.</p></aside>
+</section>
+
+<section class="slide" data-label="Rates" id="scale-up-fast-and-down-slowly" data-lo="LO3">
+  <div class="kicker">Rates of change</div>
+  <h2>Scale up fast and down slowly: the behaviour block sets both rates</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="the defaults"><code class="language-yaml">behavior:
+  scaleUp:
+    stabilizationWindowSeconds: 0
+    policies:
+    - {type: Percent, value: 100, periodSeconds: 15}
+    - {type: Pods, value: 4, periodSeconds: 15}
+    selectPolicy: Max
+  scaleDown:
+    stabilizationWindowSeconds: 300
+    policies:
+    - {type: Percent, value: 100, periodSeconds: 15}</code></pre>
+    <ul class="bullets small">
+      <li>Up: double, or add 4, every 15 seconds, whichever is more.</li>
+      <li>Down: after 5 minutes of lower advice, as far as it says.</li>
+      <li>A down policy of one replica a minute would turn the queue-depth run's fall from 8 to 2 into a slope.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The defaults are from the Kubernetes documentation. A slope is still a guess on the wrong signal; the fix of this session is the signal, and the behaviour block is the second adjustment, not the first. Source: Kubernetes documentation, Horizontal Pod Autoscaling (configurable scaling behaviour).</p></aside>
+</section>
+
+<section class="slide" data-label="Delay" id="the-autoscaler-sees-the-load-late" data-lo="LO3">
+  <div class="kicker">Delays in the loop</div>
+  <h2>From a rise in load to a new replica answering takes up to a minute and a half</h2>
+  <div class="bars">
+    <div class="row"><span>gauge scraped</span><div class="bar c-navy" style="--w:33%"></div><span class="val">up to 30 s</span></div>
+    <div class="row"><span>autoscaler's period</span><div class="bar c-purple" style="--w:17%"></div><span class="val">up to 15 s</span></div>
+    <div class="row"><span>new replica, weights cached</span><div class="bar c-coral" style="--w:50%"></div><span class="val">45 s</span></div>
+  </div>
+  <div class="callout tip mt"><b>The headroom in the target</b> must carry the rise for that long.</div>
+  <aside class="notes"><p>Prometheus scrapes every 15 to 30 seconds in most set-ups; the autoscaler runs every 15 seconds by default; KEDA's own polling, every 30 seconds by default, matters for waking from zero. The cold start is session 3's. At the peak of 1.3 requests a second, about 120 requests arrive in a minute and a half.</p></aside>
+</section>
+
 <section class="slide" id="check-autoscaling-signal" data-lo="LO3">
   <div class="kicker">Checkpoint</div>
   <h2>A scaler that never scales</h2>
@@ -230,6 +368,22 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
   <aside class="notes"><p>Lab 3.3, step 1: a synthetic event log with the shape of a real one; participants compute the phases from the timestamps. The pull assumes 120 MB a second from the registry. Ask which phases a platform can remove and which it cannot. If a node must be provisioned first, add the four to seven minutes of session 4 in front of all this.</p></aside>
 </section>
 
+<section class="slide" data-label="Pull time" id="pull-time-is-size-over-the-slowest-link" data-lo="LO3">
+  <div class="kicker">The largest phase, worked</div>
+  <h2>Pull time is the artefact's size over the slowest link on its way</h2>
+  <table class="t small">
+    <tr><th>Slowest link</th><th class="num">15 GB takes</th></tr>
+    <tr class="hl"><td>the registry at 120 MB/s, as in the lab</td><td class="num">125 s</td></tr>
+    <tr><td>a registry mirror on the site at 1 GB/s</td><td class="num">15 s</td></tr>
+    <tr><td>a node's disk written at 500 MB/s</td><td class="num">30 s</td></tr>
+  </table>
+  <ul class="bullets small mt-s">
+    <li>A faster registry helps until the next link is the slowest.</li>
+    <li>Eight nodes pulling at the morning rise share the registry: an eighth each.</li>
+  </ul>
+  <aside class="notes"><p>Illustrative links apart from the first. Measure each link before buying a faster one. The second bullet is why a node group that scales out at once can make every new replica slower than the one before.</p></aside>
+</section>
+
 <section class="slide" data-label="Cached weights" id="cached-weights-remove-the-pull-and-nothing-else" data-lo="LO3">
   <div class="kicker">The same start on a node that holds the weights</div>
   <h2>Cached weights remove the pull, and nothing else</h2>
@@ -246,6 +400,17 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
   </div>
   <div class="callout warn mt"><b>The floor is 45 seconds</b> for this model on this device: more than twenty times the objective.</div>
   <aside class="notes"><p>Lab 3.3, step 2. The floor depends on the size of the model and the speed of the device's memory path, not on the cluster. That is why autoscaling needs headroom in its target (session 2) and why scale to zero is a decision about users, not only about cost.</p></aside>
+</section>
+
+<section class="slide" data-label="Pre-pull" id="pre-pull-and-keep-the-cache" data-lo="LO3">
+  <div class="kicker">Keeping weights on the node</div>
+  <h2>Pre-pull the weights to accelerator nodes, and size the disk so they stay</h2>
+  <ul class="bullets">
+    <li>A DaemonSet whose init container uses the weights image pulls it onto each matching node, new nodes included.</li>
+    <li>The kubelet removes images no container uses once its disk passes 85% full, down to 80%.</li>
+    <li>A node the node autoscaler just added starts empty: its pre-pull races the first replica.</li>
+  </ul>
+  <aside class="notes"><p>The thresholds are the kubelet's defaults (imageGCHighThresholdPercent and imageGCLowThresholdPercent). Count the disk: every model kept warm, at 15 GB each, plus the engine images. Source: Kubernetes documentation, Garbage collection of unused containers and images.</p></aside>
 </section>
 
 <section class="slide" data-label="Scale to zero" id="scale-to-zero-charges-the-next-user" data-lo="LO3">
@@ -267,6 +432,22 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
   <aside class="notes"><p>The field names are KEDA's for the release checked; the cool-down default is 300 seconds. A request that arrives at zero replicas is held at the gateway or by an activator until a replica is ready. Ask the room: for which of the platform's workloads is a 45-second wait acceptable? The nightly indexing engine, yes. A clinician with a patient in the room, no.</p></aside>
 </section>
 
+<section class="slide" data-label="Held requests" id="a-request-at-zero-waits-somewhere" data-lo="LO3">
+  <div class="kicker">Waking from zero</div>
+  <h2>A request at zero replicas is held, and every timeout on its path must outlast the cold start</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Client</b>timeout over 60 s?</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Gateway</b>route timeout over 60 s?</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Holder</b>an activator queues it and wakes the service</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Replica</b>ready after 45 s</div>
+  </div>
+  <div class="callout warn mt"><b>A 30-second timeout anywhere</b> turns every cold start into an error for the user.</div>
+  <aside class="notes"><p>Knative's activator and the interceptor of KEDA's HTTP add-on hold requests this way. Many clients and gateways default to 30 seconds or less. Check each one before setting a minimum of zero, and include the time to pull the weights if the node may not have them.</p></aside>
+</section>
+
 <section class="slide" data-label="The night" id="letters-night-is-never-idle-for-long" data-lo="LO3">
   <div class="kicker">The letter assistant from midnight to morning: 279 requests in six hours</div>
   <h2>A service that is never idle for five minutes saves nothing at zero</h2>
@@ -278,6 +459,37 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
   </table>
   <div class="callout tip mt"><b>The decision for finance.</b> At best 1.89 of 6 replica-hours saved, and 121 of 279 clinicians wait about 45 seconds for a draft. The letter assistant keeps one warm replica.</div>
   <aside class="notes"><p>Lab 3.3, steps 3 to 5, with cached weights. A request arrives every 77 seconds on average, so five idle minutes are rare: the replica stayed nearly all night and eight users still met a cold start. Shortening the cool-down buys savings with users. The minimum replica count is a cost setting and a service-level setting at once; the patient communications lead owns the objective and the finance and capacity analyst sees the bill, and the engineer brings both numbers.</p></aside>
+</section>
+
+<section class="slide" data-label="Estimate" id="estimate-zero-from-the-gaps" data-lo="LO3">
+  <div class="kicker">Before you replay</div>
+  <h2>Only gaps longer than the cool-down save anything, and each of them costs a cold start</h2>
+  <pre class="code" data-file="279 requests in 6 hours, arriving at random"><code class="language-text">mean gap         = 21,600 s ÷ 279 = 77 s
+share over 300 s = e^(−300 ÷ 77) ≈ 2%      → about 6 gaps
+saved            ≈ 6 gaps × 77 s ≈ 0.13 replica-hours</code></pre>
+  <p class="small mt-s">The replay measured 5 cold starts and 0.13 replica-hours saved.</p>
+  <aside class="notes"><p>For random arrivals the time beyond the cool-down in a long gap averages one mean gap, hence 6 × 77 seconds. At a 60-second cool-down the same estimate gives about 128 gaps against the replay's 78: night requests come in bursts, so fewer gaps are long than at random. Use the estimate to decide whether a replay is worth running; trust the replay.</p></aside>
+</section>
+
+<section class="slide" data-label="By the clock" id="a-minimum-by-the-clock" data-lo="LO3">
+  <div class="kicker">Known rises, known quiet</div>
+  <h2>Raise the minimum before a rise you know is coming</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="ScaledObject triggers (part)"><code class="language-yaml">- type: cron
+  metadata:
+    timezone: Etc/GMT-3
+    start: 30 6 * * 0-4
+    end: 0 15 * * 0-4
+    desiredReplicas: "4"
+- type: prometheus
+  metadata: {…, threshold: "9"}</code></pre>
+    <ul class="bullets small">
+      <li>The autoscaler takes the highest trigger: at least 4 replicas from <time>06:30</time> on working days.</li>
+      <li>The first letters of the day meet warm replicas.</li>
+      <li>The price: four replicas from <time>06:30</time>, even on a quiet day.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Etc/GMT-3 is UTC+3; the sign in these zone names is inverted. With several triggers the autoscaler computes replicas for each metric and keeps the largest. Days 0 to 4 are Sunday to Thursday. Source: KEDA documentation, Cron scaler.</p></aside>
 </section>
 
 <section class="slide" id="check-cold-start" data-lo="LO3">
@@ -319,6 +531,36 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
   <aside class="notes"><p>Two control loops stacked: the first counts replicas, the second counts nodes, and the second only reacts to pods the first has already created. Cluster Autoscaler and Karpenter are the usual node autoscalers; the conformance checklist requires that one of them can scale node groups by accelerator type, up and down. The 288 hours are from lab 3.4, step 2, where participants compute them by hand.</p></aside>
 </section>
 
+<section class="slide" data-label="Simulation" id="the-node-autoscaler-simulates-pending-pods" data-lo="LO3">
+  <div class="kicker">How a node group is chosen</div>
+  <h2>Every 10 seconds the node autoscaler asks which new node would let a pending pod run</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Pending pods</b>found by the scan</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Template node</b>one per group: labels, devices, taints</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Simulate</b>would the scheduler place the pod there?</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Expander</b>picks among the groups that fit</div>
+  </div>
+  <div class="callout note mt"><b>A group no pending pod fits is never grown;</b> a group whose template is wrong is grown for nothing.</div>
+  <aside class="notes"><p>Cluster Autoscaler's scan interval defaults to 10 seconds. The template is built from the group's description or an existing node, so a group whose nodes differ from their template misleads the simulation. Source: Cluster Autoscaler FAQ.</p></aside>
+</section>
+
+<section class="slide" data-label="Expanders" id="least-waste-counts-processors-and-memory" data-lo="LO3">
+  <div class="kicker">The expander</div>
+  <h2>Choose the expander with accelerators in mind: least waste counts processors and memory</h2>
+  <table class="t small">
+    <tr><th>Expander</th><th>Picks the group that</th><th>For accelerator nodes</th></tr>
+    <tr><td>least-waste</td><td>leaves the least idle processor, then memory</td><td>does not see idle devices</td></tr>
+    <tr><td>most-pods</td><td>places the most pending pods</td><td>helps when selectors narrow the choice</td></tr>
+    <tr class="hl"><td>priority</td><td>has the highest priority the platform set</td><td>large-device group first for serving</td></tr>
+    <tr><td>price</td><td>costs least, on some clouds only</td><td>depends on the provider</td></tr>
+  </table>
+  <p class="small mt-s">Expanders chain: <code>priority,least-waste</code> settles the priority's ties by waste.</p>
+  <aside class="notes"><p>The lab's type-blind expander counted devices; least-waste would not have saved it, because it measures processors and memory. Only a request that names the device, or a priority list, does. Source: Cluster Autoscaler FAQ (expanders).</p></aside>
+</section>
+
 <section class="slide" data-label="Type-blind" id="one-device-is-not-enough-to-choose-a-node-group" data-lo="LO3">
   <div class="kicker">Two node groups: four large devices, or two small ones</div>
   <h2>A pod that asks for "one device" gets the cheapest node, not the right one</h2>
@@ -352,6 +594,19 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
   <aside class="notes"><p>Lab 3.4, step 4, with a scale-down delay of ten minutes. Utilisation of the paid hours rises from 33% to 77%. Carry this to Day 4: utilisation decides between owning and renting, and a fleet that can shrink only helps where capacity is rented by the hour.</p></aside>
 </section>
 
+<section class="slide" data-label="Removal" id="when-an-accelerator-node-may-go" data-lo="LO3">
+  <div class="kicker">The other direction</div>
+  <h2>An accelerator node goes when its devices are under half requested for ten minutes and its pods can move</h2>
+  <table class="t small">
+    <tr><th>Setting</th><th class="num">Default</th><th>In Lab 3.4</th></tr>
+    <tr><td>scale-down-gpu-utilization-threshold</td><td class="num">0.5</td><td>devices, not processors</td></tr>
+    <tr class="hl"><td>scale-down-unneeded-time</td><td class="num">10 min</td><td>the scale-down delay</td></tr>
+    <tr><td>scale-down-delay-after-add</td><td class="num">10 min</td><td>not modelled</td></tr>
+  </table>
+  <p class="small mt-s">A node stays while a pod on it cannot move: no controller, local storage, a disruption budget at its limit, or <code>safe-to-evict: "false"</code>.</p>
+  <aside class="notes"><p>On accelerator nodes, utilisation is devices requested over devices allocatable; processor and memory are ignored. The pod rules are why a forgotten debugging pod can keep an expensive node all night. Source: Cluster Autoscaler FAQ.</p></aside>
+</section>
+
 <section class="slide" data-label="Scale-down delay" id="the-scale-down-delay-has-a-knee" data-lo="LO3">
   <div class="kicker">How long an unneeded node stays</div>
   <h2>The scale-down delay has a knee; choose it from two numbers</h2>
@@ -365,6 +620,46 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
   </table>
   <div class="callout note mt"><b>Past 20 minutes,</b> more delay buys idle hours and no shorter waits. What is left is the first rise of the day.</div>
   <aside class="notes"><p>Lab 3.4, step 5. Short delays return nodes quickly and buy them again at the next rise: 27 scale-ups at zero delay. The remaining 38 to 42 minutes come from the morning rise and the start of the night run; only a warm minimum removes them, which is the stretch task. Whether that is worth a node all night is a question for the owner of the objective.</p></aside>
+</section>
+
+<section class="slide" data-label="Placeholders" id="placeholder-pods-keep-a-node-warm" data-lo="LO3">
+  <div class="kicker">A warm node without a warm replica</div>
+  <h2>Placeholder pods at negative priority hold a node that a real replica takes at once</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="placeholder (part)"><code class="language-yaml">kind: PriorityClass
+metadata:
+  name: overprovisioning
+value: -10
+---
+kind: Deployment
+spec:
+  replicas: 1
+  template:
+    spec:
+      priorityClassName: overprovisioning
+      containers:
+      - name: pause
+        image: registry.k8s.io/pause:3.10</code></pre>
+    <ul class="bullets small">
+      <li>The placeholder claims the same device as a replica, so it holds the right kind of node.</li>
+      <li>A pending replica evicts it and starts at once.</li>
+      <li>The evicted placeholder is pending, so the next node is bought.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The pattern from the Cluster Autoscaler FAQ; priority classes are Day 4's subject, and this is one use. The price is the node's hours, which the stretch task of Lab 3.4 measures as a warm minimum and Day 4 prices. Source: Cluster Autoscaler FAQ (overprovisioning).</p></aside>
+</section>
+
+<section class="slide" data-label="Without groups" id="nodes-chosen-per-pod-without-groups" data-lo="LO3">
+  <div class="kicker">Another design</div>
+  <h2>A provisioner without node groups launches the machine type the pending pods need</h2>
+  <table class="t small">
+    <tr><th></th><th>Node groups</th><th>Provisioner (Karpenter)</th></tr>
+    <tr><td>The platform declares</td><td>groups, each one machine type</td><td>a pool with requirements: device family, zone, capacity type</td></tr>
+    <tr><td>Scale-up</td><td>grows the group the expander picks</td><td>launches a type that fits the pods</td></tr>
+    <tr class="hl"><td>Scale-down</td><td>removes an unneeded node</td><td>also replaces nodes with cheaper ones</td></tr>
+  </table>
+  <p class="small mt-s">Either way the request must name the device: it is what the choice is made from.</p>
+  <aside class="notes"><p>Karpenter needs a cloud provider integration; on owned hardware the choice is node groups, or a fixed fleet. Replacing nodes, called consolidation, evicts pods: serving replicas need disruption budgets. Source: Karpenter documentation, NodePools and Disruption.</p></aside>
 </section>
 
 <section class="slide" id="check-node-scaling" data-lo="LO3">
