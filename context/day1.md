@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.1.0"
+version: "2027.2.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -30,19 +30,19 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Day 1 · Devices.** Accelerators counted, claimed, shared, tainted and measured.
 - **Day 2 · Admission.** Queues, quotas, borrowing, all-or-nothing jobs, placement by classification.
 - **Day 3 · Serving.** Operators, autoscaling signals, cold start, nodes by accelerator type.
-- **Day 4 · Routing and cost.** Inference-aware gateways, shedding, capacity arithmetic, three hosting options.
+- **Day 4 · Routing and cost.** Load-aware routing, priority and preemption, accelerator capacity, three hosting options.
 
 > **Day 5 · Capstone.** In pairs you harden a provided cluster and defend it in a 15-minute design review, with a conformance audit backed by automated tests.
 
-#### [day1#rawasi-and-mihwar] Rawasi Regional Health Authority runs one platform for three tenants
+#### [day1#authority-and-platform] A regional health authority runs one platform for three tenants
 
 *One case study all week*
 
-A fictional health authority. Its shared AI platform is **Mihwar** (محور): eight accelerators. You are a platform engineer on it.
+A fictional regional public health authority, the case organisation. Its shared AI platform has eight accelerators. You are a platform engineer on it.
 
 - **Imaging training team.** Long jobs, some with four workers. Arrive in bursts at the start of the working week.
-- **Khitab (خطاب).** The bilingual patient-letter assistant. Clerks wait for the first word; the morning peak is steep.
-- **Fihris (فهرس).** The nightly embedding job over clinical records. It must finish before the clinics open.
+- **Letter assistant.** The bilingual patient-letter assistant. Clerks wait for the first word; the morning peak is steep.
+- **Indexing job.** The nightly embedding job over clinical records. It must finish before the clinics open.
 
 #### [day1#emulator-and-real-cluster] The lab cluster is an emulator that accepts real manifests
 
@@ -100,7 +100,7 @@ uv run jupyter lab
 | State | Starts in seconds | Minutes to load weights |
 | Cost of idling | Small | The most expensive part sits still |
 
-- **Scarce.** Mihwar has eight. Every decision is about who gets one.
+- **Scarce.** The platform has eight. Every decision is about who gets one.
 - **Whole.** Half a device is something you must build. The scheduler does not offer it.
 
 #### [day1#three-workload-shapes] Training, interactive inference and batch pull in three directions
@@ -110,8 +110,8 @@ uv run jupyter lab
 | Tenant | Shape | What it needs from the platform | What hurts it |
 | --- | --- | --- | --- |
 | **Imaging training** | Hours, 1 to 4 devices, restartable | Its turn, and all workers at once | Waiting behind others; a job half placed |
-| **Khitab** | Seconds, steep morning peak | A first token within 2 seconds | A queue; a cold start |
-| **Fihris** | Nightly, six jobs of two devices | To finish before the clinics open | Devices still held by day jobs |
+| **Letter assistant** | Seconds, steep morning peak | A first token within 2 seconds | A queue; a cold start |
+| **Indexing job** | Nightly, six jobs of two devices | To finish before the clinics open | Devices still held by day jobs |
 
 > **One platform, three measures.** Wait time per team, minutes over an objective, a deadline met. Day 2 and day 3 give each of them a mechanism.
 
@@ -126,7 +126,7 @@ containers:
   resources:
     requests: {cpu: "4", memory: 24Gi}
     limits:
-      sim.mihwar.example/gpu: 1   # a count
+      sim.platform.example/gpu: 1   # a count
 ```
 
 - The node advertises an **integer**: 8.
@@ -195,12 +195,12 @@ Lab 1.1, three recorded requests against the two synthetic engine profiles.
 
 Lab 1.1 · 25 min
 
-Bring up the lab cluster, deploy Khitab on processors, and watch a job that counts devices land on a device that is too small.
+Bring up the lab cluster, deploy the letter assistant on processors, and watch a job that counts devices land on too small a device.
 
 [D1_1_create_single_node.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_1_create_single_node.ipynb)
 
 - [ ] Bring the cluster up and read its node and its devices (4 min)
-- [ ] Deploy Khitab on processors with a probe, requests and limits (8 min)
+- [ ] Deploy the letter assistant on processors with a probe, requests and limits (8 min)
 - [ ] Replay three letters on processors and on the accelerator profile (4 min)
 - [ ] Request a device by count for a 30 GiB job and read why it fails (5 min)
 - [ ] List the devices that fit and name what a count cannot say (4 min)
@@ -246,9 +246,9 @@ Bring up the lab cluster, deploy Khitab on processors, and watch a job that coun
 ```yaml
 # file: ResourceSlice (one device)
 spec:
-  driver: gpu.sim.mihwar.example
-  nodeName: mihwar-lab-0
-  pool: {name: mihwar-lab-0}
+  driver: gpu.sim.platform.example
+  nodeName: platform-lab-0
+  pool: {name: platform-lab-0}
   devices:
   - name: gpu-2
     attributes:
@@ -275,11 +275,11 @@ spec:
       requests:
       - name: accelerator
         exactly:
-          deviceClassName: accelerator.mihwar.example
+          deviceClassName: accelerator.platform.example
           selectors:
           - cel:
               expression: >-
-                device.capacity["gpu.sim.mihwar.example"].memory
+                device.capacity["gpu.sim.platform.example"].memory
                   .compareTo(quantity("40Gi")) >= 0
 ```
 
@@ -296,7 +296,7 @@ spec:
 # file: pod spec (part)
 resourceClaims:
 - name: accelerator
-  resourceClaimTemplateName: large-accelerator   # or resourceClaimName: khitab-shared
+  resourceClaimTemplateName: large-accelerator   # or resourceClaimName: letters-shared
 containers:
 - name: trainer
   resources: {claims: [{name: accelerator}]}
@@ -311,8 +311,8 @@ containers:
 NAME                             STATE
 finetune-…-accelerator   allocated,reserved
 
-DEVICES              RESERVED FOR
-mihwar-lab-0/gpu-2   pod/finetune-segmenter-hsjlj
+DEVICES                RESERVED FOR
+platform-lab-0/gpu-2   pod/finetune-segmenter-hsjlj
 ```
 
 - **Allocated:** a device is set aside for the claim.
@@ -407,12 +407,12 @@ Write a device class and a claim template that selects on device memory, repair 
 *What unisolated sharing costs*
 
 ```text
-# file: kubectl get pods -n khitab (lab 1.3)
-NAME           STATUS             DEVICES
-khitab-cgdlq   CrashLoopBackOff   gpu-2
-khitab-gjljp   Running            gpu-2
-khitab-lntmf   Running            gpu-2
-khitab-cqhlp   Running            gpu-2
+# file: kubectl get pods -n letters (lab 1.3)
+NAME            STATUS             DEVICES
+letters-pgktr   CrashLoopBackOff   gpu-2
+letters-nrhnt   Running            gpu-2
+letters-ksfmj   Running            gpu-2
+letters-qtlgh   Running            gpu-2
 
 device out of memory on gpu-2:
 14Gi + 14Gi + 14Gi + 14Gi asked of 48Gi
@@ -446,11 +446,11 @@ kind: DeviceTaintRule
 metadata: {name: evict-gpu-2}
 spec:
   deviceSelector:
-    driver: gpu.sim.mihwar.example
-    pool: mihwar-lab-0
+    driver: gpu.sim.platform.example
+    pool: platform-lab-0
     device: gpu-2
   taint:
-    key: mihwar.example/faulty
+    key: platform.example/faulty
     value: memory-errors
     effect: NoExecute
 ```
@@ -467,13 +467,13 @@ spec:
 - **Sharing should.** Offer at least one well-defined sharing strategy for workloads that do not need a whole device.
 - **Secure access must.** Access to accelerators is isolated and mediated by the platform, with no interference between workloads.
 
-> **For the audit.** A shared claim inside the Khitab namespace is evidence for the first. The same claim reachable from two tenants would be a finding against the second.
+> **For the audit.** A shared claim inside the letter-assistant namespace is evidence for the first. The same claim reachable from two tenants would be a finding against the second.
 
 #### [day1#check-sharing-is-not-isolation] Who should share this device?
 
 *Checkpoint*
 
-**Question:** One 48 GiB device is free. The imaging team's notebook needs 10 GiB and Khitab needs one more 14 GiB replica. The platform offers time-slicing only. What do you do?
+**Question:** One 48 GiB device is free. The imaging team's notebook needs 10 GiB and the letter assistant needs one more 14 GiB replica. The platform offers time-slicing only. What do you do?
 
 - A. Time-slice the device between both, since 24 GiB fits in 48
 - B. Taint the device so that only one of them is scheduled at a time
@@ -484,11 +484,11 @@ spec:
 
 Lab 1.3 · 25 min
 
-Share one 48 GiB device between Khitab replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.
+Share one 48 GiB device between letter-assistant replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.
 
 [D1_3_share_one_device.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_3_share_one_device.ipynb)
 
-- [ ] Share one device between two Khitab pods through one claim (7 min)
+- [ ] Share one device between two letter-assistant pods through one claim (7 min)
 - [ ] Scale to four replicas and see which pod pays (5 min)
 - [ ] Let the driver report a fault and see what does not happen (4 min)
 - [ ] Taint the device with a rule and watch the pods move (6 min)
@@ -513,9 +513,9 @@ Share one 48 GiB device between Khitab replicas through one claim, see a neighbo
 # file: GET /metrics (simulated exporter)
 # HELP accelerator_utilization_ratio Share of the last interval in which the device was computing.
 # TYPE accelerator_utilization_ratio gauge
-accelerator_utilization_ratio{device="gpu-2",model="L48",namespace="khitab",pod="khitab-predictor-q8v2n"} 0.921
-accelerator_memory_used_bytes{device="gpu-2",model="L48",namespace="khitab",pod="khitab-predictor-q8v2n"} 44560285696
-accelerator_power_watts{device="gpu-2",model="L48",namespace="khitab",pod="khitab-predictor-q8v2n"} 327.1
+accelerator_utilization_ratio{device="gpu-2",model="L48",namespace="letters",pod="letters-predictor-q8v2n"} 0.921
+accelerator_memory_used_bytes{device="gpu-2",model="L48",namespace="letters",pod="letters-predictor-q8v2n"} 44560285696
+accelerator_power_watts{device="gpu-2",model="L48",namespace="letters",pod="letters-predictor-q8v2n"} 327.1
 ```
 
 - **Core set.** Utilisation and memory for each accelerator.
@@ -540,13 +540,13 @@ Lab 1.4: 96 scrapes of the simulated exporter over one synthetic day.
 | Tenant | Device-hours held | Utilisation while held |
 | --- | --- | --- |
 | imaging-train | 62 | 56.4% |
-| khitab | 48 | 30.1% |
-| khitab-dev | 9 | 34.1% |
-| fihris | 8 | 91.4% |
+| letters | 48 | 30.1% |
+| letters-dev | 9 | 34.1% |
+| indexer | 8 | 91.4% |
 
 > **gpu-5.** Held for 24 hours by `notebook-imaging-0`, computing 1% of the time.
 
-> **Khitab at 30%.** Two devices held all day for a peak of a few hours: the case for autoscaling on day 3.
+> **The letter assistant at 30%.** Two devices held all day for a peak of a few hours: the case for autoscaling on day 3.
 
 #### [day1#utilisation-is-not-usefulness] Utilisation says the device was busy, not that the work was worth it
 
@@ -564,7 +564,7 @@ Lab 1.4: 96 scrapes of the simulated exporter over one synthetic day.
 
 ```text
 # file: one line of the scrape
-engine_requests_total{namespace="khitab",
+engine_requests_total{namespace="letters",
   clinic="outpatient",
   patient_mrn="MRN-…"} 7
 ```
@@ -574,7 +574,7 @@ engine_requests_total{namespace="khitab",
 - Drop it at the scrape today; remove it at the source.
 - Per-tenant metrics need a tenant, not a patient.
 
-> **Rule for Mihwar.** Platform metrics carry no personal data. A label review is part of onboarding a service.
+> **Rule for the platform.** Platform metrics carry no personal data. A label review is part of onboarding a service.
 
 #### [day1#check-allocated-is-not-used] "We need to buy more accelerators"
 

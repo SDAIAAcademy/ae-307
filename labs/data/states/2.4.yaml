@@ -1,19 +1,19 @@
-# Supplied state 2.4 of the Mihwar lab cluster. Written by labs/_tools/make_states.py.
+# Supplied state 2.4 of the platform lab cluster. Written by labs/_tools/make_states.py.
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: khitab
+  name: letters
   labels:
-    mihwar.example/tenant: khitab
-    mihwar.example/data-classification: restricted
+    platform.example/tenant: letters
+    platform.example/data-classification: restricted
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: imaging-public
   labels:
-    mihwar.example/tenant: imaging
-    mihwar.example/data-classification: public
+    platform.example/tenant: imaging
+    platform.example/data-classification: public
 ---
 apiVersion: v1
 kind: Node
@@ -21,12 +21,12 @@ metadata:
   name: gc-node-1
   labels:
     kubernetes.io/hostname: gc-node-1
-    mihwar.example/site: global-region-1
+    platform.example/site: global-region-1
 status:
   allocatable:
     cpu: '32'
     memory: 128Gi
-    sim.mihwar.example/gpu: 4
+    sim.platform.example/gpu: 4
 ---
 apiVersion: v1
 kind: Node
@@ -34,12 +34,12 @@ metadata:
   name: sov-node-1
   labels:
     kubernetes.io/hostname: sov-node-1
-    mihwar.example/site: kingdom-provider-1
+    platform.example/site: kingdom-provider-1
 status:
   allocatable:
     cpu: '32'
     memory: 128Gi
-    sim.mihwar.example/gpu: 4
+    sim.platform.example/gpu: 4
 ---
 apiVersion: v1
 kind: Node
@@ -47,19 +47,19 @@ metadata:
   name: dc-node-1
   labels:
     kubernetes.io/hostname: dc-node-1
-    mihwar.example/site: riyadh-dc
+    platform.example/site: riyadh-dc
 status:
   allocatable:
     cpu: '32'
     memory: 128Gi
-    sim.mihwar.example/gpu: 4
+    sim.platform.example/gpu: 4
 ---
 apiVersion: resource.k8s.io/v1
 kind: ResourceSlice
 metadata:
-  name: gc-node-1-gpu.sim.mihwar.example
+  name: gc-node-1-gpu.sim.platform.example
 spec:
-  driver: gpu.sim.mihwar.example
+  driver: gpu.sim.platform.example
   nodeName: gc-node-1
   pool:
     name: gc-node-1
@@ -106,9 +106,9 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceSlice
 metadata:
-  name: sov-node-1-gpu.sim.mihwar.example
+  name: sov-node-1-gpu.sim.platform.example
 spec:
-  driver: gpu.sim.mihwar.example
+  driver: gpu.sim.platform.example
   nodeName: sov-node-1
   pool:
     name: sov-node-1
@@ -155,9 +155,9 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceSlice
 metadata:
-  name: dc-node-1-gpu.sim.mihwar.example
+  name: dc-node-1-gpu.sim.platform.example
 spec:
-  driver: gpu.sim.mihwar.example
+  driver: gpu.sim.platform.example
   nodeName: dc-node-1
   pool:
     name: dc-node-1
@@ -212,4 +212,4 @@ spec:
   matchResources:
     namespaceSelector:
       matchLabels:
-        mihwar.example/data-classification: restricted
+        platform.example/data-classification: restricted

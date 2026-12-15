@@ -1,22 +1,22 @@
-# Khitab: weights pinned by digest (lab 3.1), replicas in the authority's data centre (lab 2.4),
+# The letter assistant: weights pinned by digest (lab 3.1), replicas in the authority's data centre (lab 2.4),
 # an inference pool for the gateway (lab 4.1) and autoscaling on requests in flight (lab 3.2).
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
-  name: khitab
-  namespace: khitab
+  name: letters
+  namespace: letters
 spec:
   predictor:
     minReplicas: 2
     nodeSelector:
-      mihwar.example/hosting-zone: authority-dc
+      platform.example/hosting-zone: authority-dc
     resourceClaims:
     - name: accelerator
       resourceClaimTemplateName: large-accelerator
     model:
       modelFormat:
         name: huggingface
-      storageUri: oci://registry.mihwar.example/models/khitab-s@sha256:6fd609770def72bc99d9ae64e97d09abd6d21c313f23750f012833a57d8688cb
+      storageUri: oci://registry.platform.example/models/letters-s@sha256:7b8f160a707f0a079e81b0aba8741b84810794770b2a83e53f9e7aede3fdb444
       resources:
         requests:
           cpu: "4"
@@ -27,32 +27,32 @@ spec:
 apiVersion: inference.networking.k8s.io/v1
 kind: InferencePool
 metadata:
-  name: khitab
-  namespace: khitab
+  name: letters
+  namespace: letters
 spec:
   selector:
     matchLabels:
-      app: khitab-predictor
+      app: letters-predictor
   targetPorts:
   - number: 8000
   endpointPickerRef:
-    name: khitab-epp
+    name: letters-epp
     port:
       number: 9002
 ---
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
 metadata:
-  name: khitab
-  namespace: khitab
+  name: letters
+  namespace: letters
 spec:
   scaleTargetRef:
-    name: khitab-predictor
+    name: letters-predictor
   minReplicaCount: 2
   maxReplicaCount: 8
   triggers:
   - type: prometheus
     metadata:
       serverAddress: http://prometheus.monitoring:9090
-      query: sum(engine_requests_waiting{namespace="khitab"}) + sum(engine_requests_running{namespace="khitab"})
+      query: sum(engine_requests_waiting{namespace="letters"}) + sum(engine_requests_running{namespace="letters"})
       threshold: "9"

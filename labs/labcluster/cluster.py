@@ -1,4 +1,4 @@
-"""Mihwar lab cluster: a deterministic emulator of the parts of a Kubernetes control plane the
+"""Platform lab cluster: a deterministic emulator of the parts of a Kubernetes control plane the
 labs touch. It accepts the same manifests a real cluster does (for the kinds listed in KINDS),
 places pods on nodes, allocates simulated accelerators through device classes and resource
 claims, applies device taints, and runs admission policies. Nothing here talks to a network:
@@ -15,13 +15,13 @@ import yaml
 
 from .cel import CelError, Quantity, evaluate, parse_quantity
 
-DRIVER = "gpu.sim.mihwar.example"
-PLUGIN_RESOURCE = "sim.mihwar.example/gpu"
-MEM_ANNOTATION = "sim.mihwar.example/device-memory"
-LAZY_ANNOTATION = "sim.mihwar.example/device-memory-lazy"
+DRIVER = "gpu.sim.platform.example"
+PLUGIN_RESOURCE = "sim.platform.example/gpu"
+MEM_ANNOTATION = "sim.platform.example/device-memory"
+LAZY_ANNOTATION = "sim.platform.example/device-memory-lazy"
 QUEUE_LABEL = "kueue.x-k8s.io/queue-name"
 REQUIRED_TOPOLOGY = "kueue.x-k8s.io/podset-required-topology"
-RACK_LABEL = "mihwar.example/rack"
+RACK_LABEL = "platform.example/rack"
 
 # kind -> (served apiVersion, plural, namespaced)
 KINDS = {
@@ -166,7 +166,7 @@ class Driver:
 
 
 class Cluster:
-    def __init__(self, name="mihwar-lab"):
+    def __init__(self, name="platform-lab"):
         self.name = name
         self.objects: dict[tuple, dict] = {}
         self.log: list[dict] = []
@@ -653,7 +653,7 @@ class Cluster:
         runtime = model.get("runtime", "sim-engine")
         tpl_spec = {
             "initContainers": [{"name": "modelcar", "image": f"{resolved['repository']}@{resolved['digest']}", "restartPolicy": "Always"}],
-            "containers": [{"name": "engine", "image": f"registry.mihwar.example/runtimes/{runtime}:1.4", "args": ["--model", "/mnt/models"], "resources": copy.deepcopy(model.get("resources", {})),
+            "containers": [{"name": "engine", "image": f"registry.platform.example/runtimes/{runtime}:1.4", "args": ["--model", "/mnt/models"], "resources": copy.deepcopy(model.get("resources", {})),
                             "readinessProbe": {"httpGet": {"path": "/health", "port": 8000}}}],
             "shareProcessNamespace": True,
         }
@@ -669,7 +669,7 @@ class Cluster:
         old = self.objects.get(key)
         isvc["status"] = {
             "ready": "True", "digest": resolved["digest"], "pinned": "digest" if resolved["pinned"] else "tag (mutable)",
-            "url": f"http://{_name(isvc)}.{_ns(isvc)}.mihwar.example",
+            "url": f"http://{_name(isvc)}.{_ns(isvc)}.platform.example",
             "created": [f"deployment.apps/{name}", f"service/{name}", f"httproute.gateway.networking.k8s.io/{_name(isvc)}"],
         }
         image = tpl_spec["initContainers"][0]["image"]

@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.1.0"
+version: "2027.2.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -13,13 +13,13 @@ source: "https://sdaiaacademy.github.io/ae-307/slides/day4.html"
 
 ## Day 4: Route, size and cost
 
-Inference-aware routing, shedding, capacity arithmetic and three hosting options
+Load-aware routing, priority and preemption, accelerator capacity and three hosting options
 
 #### [day4#title] Route, size and cost
 
 *SDAIA Academy · Container Orchestration and Cloud Infrastructure for AI Workloads*
 
-Day 4: Inference-aware routing, shedding, capacity arithmetic and three hosting options
+Day 4: Load-aware routing, priority and preemption, accelerator capacity and three hosting options
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-307
 
@@ -27,9 +27,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Today*
 
-- **Session 1 · Inference-aware gateways**: A gateway that knows each replica's queue and cached prefixes sends a request where it will start soonest
-- **Session 2 · Priority and load shedding**: When demand exceeds capacity the platform chooses who waits and who is refused; goodput and fairness measure the choice
-- **Session 3 · Capacity from first principles**: Weights, the key-value cache per sequence, sequences per accelerator and replicas for a rate: arithmetic before any quote
+- **Session 1 · Load-aware inference gateways**: A gateway that reads each replica's queue and cached prefixes sends a request where it starts soonest
+- **Session 2 · Priority and preemption between tenants**: When serving needs a device that batch work holds, priority classes decide who is evicted and the grace period what it costs
+- **Session 3 · Accelerator capacity per device**: Weights and the cache per sequence fill a device; the engine's limit and a forecast give the devices to buy
 - **Session 4 · Cloud, on-premises or sovereign**: Owned, rented and sovereign capacity cost differently with utilisation; classification removes options before price does
 
 #### [day4#review-day-3] The pool that shrank at the peak
@@ -43,9 +43,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - C. New replicas took too long to become ready
 - D. The scale-down window was too short
 
-### Session 1: Inference-aware gateways
+### Session 1: Load-aware inference gateways
 
-#### [day4#s1] Inference-aware gateways
+#### [day4#s1] Load-aware inference gateways
 
 *Session 1*
 
@@ -79,15 +79,15 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 apiVersion: inference.networking.k8s.io/v1
 kind: InferencePool
 metadata:
-  name: khitab
+  name: letters
 spec:
   selector:
     matchLabels:
-      app: khitab-predictor
+      app: letters-predictor
   targetPorts:
   - number: 8000
   endpointPickerRef:
-    name: khitab-epp
+    name: letters-epp
     port:
       number: 9002
 ```
@@ -102,7 +102,7 @@ spec:
 
 - **Throughput.** Requests completed per second. Rises with load until the queue is full of late answers.
 - **Goodput.** Requests per second whose first token came within **2 seconds**. A late answer counts as nothing.
-- **Fairness.** How evenly that share is spread over tenants. Session 2 measures it.
+- **Fairness.** How evenly that share is spread over tenants. Jain's index: 1 when equal, 1/n when one takes all.
 
 > **Compare routing policies on the same trace, the same replicas, the same objective.** Anything else compares hardware.
 
@@ -136,12 +136,12 @@ spec:
 
 *Checkpoint*
 
-**Question:** A vendor shows that its gateway completes 9% more requests per second than round robin. Khitab's objective is a first token within 2 seconds. Which evidence would let you recommend it?
+**Question:** A vendor shows that its gateway completes 9% more requests per second than round robin. The letter assistant's objective is a first token within 2 seconds. Which evidence would let you recommend it?
 
 - A. The same result on a longer run of the vendor's test
 - B. A higher share of prefix-cache hits than round robin
 - C. The same throughput on fewer replicas of a faster device
-- D. Goodput against the 2-second objective, on Khitab's own trace and replicas, for both policies
+- D. Goodput against the 2-second objective, on the letter assistant's own trace and replicas, for both policies
 
 #### [day4#lab-4-1] Round robin against an aware picker
 
@@ -158,115 +158,186 @@ Replay a mixed trace through round robin, a queue-aware picker and a queue- and 
 - [ ] Write the routing recommendation (3 min)
 - [ ] ✱ Stretch: A picker that follows the prefix and ignores the queue
 
-### Session 2: Priority and load shedding
+### Session 2: Priority and preemption between tenants
 
-#### [day4#s2] Priority and load shedding
+#### [day4#s2] Priority and preemption between tenants
 
 *Session 2*
 
-- Give interactive requests priority over batch at the gateway
-- Shed load at a threshold chosen from a goodput sweep
-- Measure fairness between tenants before and after
+- Write priority classes that rank serving, deadline batch and training work
+- Replay a morning peak and read who was evicted and what work was lost
+- Choose a grace period from the work lost and the serving replicas kept waiting
 
-#### [day4#routing-cannot-create-capacity] Routing cannot create capacity: one replica fewer, and three in four clinicians wait
+#### [day4#every-device-is-held-when-the-clinics-open] Every device is held when the clinics open; the assistant will want four more
 
-*The same hour with five replicas*
+*Five 48 GiB devices, minute 0 of the morning*
 
-- **23.4%** of interactive requests within 2 seconds, with the best picker of session 1
-- **200 s** 95th percentile, time to first token
+| Devices | Held by | State |
+| --- | --- | --- |
+| 1 | letter assistant, one replica | serving |
+| 2 | nightly run, last job | 28 min left, deadline minute 45 |
+| 2 | imaging training | about 5 h left, checkpoint every 30 min |
+| 0 | imaging training, a second job | waiting, wants 2 |
 
-- Demand is a little above what five replicas can serve.
-- The excess does not disappear: it **queues**, and the queue delays everyone.
-- A clinician waits behind bulk summaries nobody reads before tomorrow.
+- The autoscaler wants **2** replicas at minute 10 and **5** from minute 50.
+- A replica needs one whole device and is ready **45 s** after it gets one.
+- A replica with no device serves nobody.
 
-> **When demand exceeds capacity, somebody waits or is refused.** If the platform does not choose who, order of arrival does.
+> **The service decides which requests to refuse; the cluster decides which pod gets a device.** This session is the second.
 
-#### [day4#priority-orders-the-queue-and-frees-no-slot] Priority orders the queue; it does not free a slot
+#### [day4#a-priority-class-is-a-number-and-a-policy] A priority class is a number and a policy, and pods name it
 
-*Interactive requests leave the queue first*
+*scheduling.k8s.io/v1*
 
-| Policy | Goodput, req/s | Interactive in time | Interactive, 95th | Batch in time |
-| --- | --- | --- | --- | --- |
-| first come, first served | 0.230 | 23.4% | 200 s | 4.1% |
-| interactive first | 0.410 | 43.4% | 12 s | 4.1% |
+```yaml
+# file: priority-classes.yaml
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: serving
+value: 100000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+---
+# in the pod template of each letter-assistant replica
+spec:
+  priorityClassName: serving
+```
 
-> **Better, and still failing.** A request that jumps the queue waits for a slot, and every slot is held for half a minute by a sequence already decoding.
+- **value**: pending pods are tried highest first. At most one billion; higher values belong to the system's own classes.
+- **preemptionPolicy**: `PreemptLowerPriority` may evict pods of a lower value; `Never` only moves ahead in the queue.
+- A pod that names no class gets the **global default**, or 0 when there is none.
 
-#### [day4#refusing-early-serves-more] The earlier batch is refused, the more batch is served in time
+#### [day4#ordering-the-queue-frees-no-device] Ordering the queue frees no device: the letter assistant needs the right to evict
 
-*Refuse batch requests when requests are waiting*
+*The same morning, replayed three ways*
 
-| Shed batch above, waiting per replica | Goodput, req/s | Interactive in time | Batch in time | Batch refused |
-| --- | --- | --- | --- | --- |
-| 0 | 1.229 | 96.2% | 72.0% | 469 |
-| 1 | 0.987 | 76.9% | 58.4% | 326 |
-| 4 | 0.558 | 56.0% | 11.1% | 260 |
-| 16 | 0.488 | 52.2% | 4.1% | 198 |
+| Policy | Letter-assistant replica-minutes short | Evictions | Batch work lost, device-min |
+| --- | --- | --- | --- |
+| no classes | 497 | 0 | 0 |
+| serving first, `Never` evicts | 317 | 0 | 0 |
+| serving over batch, may evict | 4 | 2 | 74 |
 
-> **Refusing a request costs one request. Admitting it to a long queue costs several.** 469 refused of 1,842, and the hour is served.
+> **With no classes, the waiting training job took the nightly run's devices at minute 28.** It was first in line; the letter assistant ran on one replica until that job ended at minute 118.
 
-#### [day4#fairness-between-tenants-is-a-number] Priority alone made the hour less fair; shedding made it fairer
+#### [day4#preemption-evicted-the-job-with-a-deadline] Preemption took the job with a deadline, because the classes did not know it had one
 
-*Share of each tenant's requests served in time*
+*Two classes: serving 100000, batch 1000*
 
-| Policy | discharge | outpatient | records-batch | Jain's index |
-| --- | --- | --- | --- | --- |
-| first come, first served | 23.5% | 23.2% | 4.1% | 0.777 |
-| interactive first | 42.4% | 44.0% | 4.1% | 0.728 |
-| interactive first, shed batch | 96.1% | 96.2% | 72.0% | 0.984 |
+| Minute | Victim | Devices | Work lost, device-min |
+| --- | --- | --- | --- |
+| 10 | nightly run, last job | 2 | 44 |
+| 35 | imaging training | 2 | 30 |
 
-> **Jain's index:** 1.0 when all shares are equal, 1/n when one tenant takes everything. Report it beside the refusals: the index does not show them.
+- The scheduler evicts pods of the **lowest** value that frees enough room.
+- Both jobs had value 1000; among equals the replay takes the job that **started last**.
+- The nightly run went back in the queue behind training and missed its deadline by hours.
 
-#### [day4#check-priority-and-shedding] Interactive first, and still late
+> **Do not design around an order among equals.** Write the difference into the classes.
+
+#### [day4#a-class-for-work-with-a-deadline] A class for work with a deadline puts the loss where the owners agreed
+
+*serving 100000 · batch-deadline 10000 · batch 1000*
+
+| Policy | Letter-assistant replica-minutes short | Nightly run late, min | Batch work lost, device-min |
+| --- | --- | --- | --- |
+| serving over batch | 4 | over 195 | 74 |
+| serving, deadline batch, training | 4 | 0 | 54 |
+
+- **Serving.** Users are waiting now. Evicts anything below it.
+- **Batch with a deadline.** Finishes by a stated time. Evicts training when it must restart.
+- **Training.** Checkpoints and resumes. Pays for the morning peak.
+
+#### [day4#the-grace-period-decides-what-eviction-costs] The grace period decides what an eviction costs, and the replica pays for it
+
+*terminationGracePeriodSeconds on the training pods; a checkpoint takes 75 s*
+
+| Grace period, s | Letter-assistant replica-minutes short | Training work lost, device-min |
+| --- | --- | --- |
+| 0 | 3.2 | 54.3 |
+| 30, the default | 4.0 | 54.3 |
+| 90 | 6.0 | 0 |
+| 300 | 13.0 | 0 |
+
+> **Set it from the checkpoint write, with a margin, on the pods that are evicted.** Two replica-minutes buy back 54 device-minutes.
+
+#### [day4#who-may-use-the-top-class] If any team may name the top class, every team will
+
+*A ResourceQuota scoped by priority class*
+
+```yaml
+# file: serving-pods.yaml
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: serving-pods
+  namespace: letters
+spec:
+  hard:
+    pods: "6"
+  scopeSelector:
+    matchExpressions:
+    - scopeName: PriorityClass
+      operator: In
+      values: ["serving"]
+```
+
+- The API server lists `serving` as a **limited** class in its admission configuration.
+- A pod naming it is admitted only where a quota with this scope exists.
+- The quota also caps the class: six pods, one above today's peak.
+
+#### [day4#check-priority-and-preemption] The wrong job evicted
 
 *Checkpoint*
 
-**Question:** A gateway gives interactive requests priority over batch. During overload, interactive time to first token falls from minutes to about 12 seconds and stays there; the objective is 2. All replicas are full. What do you add?
+**Question:** Serving pods have priority 100000 and all batch pods 1000. At the morning peak a serving replica evicts the nightly indexing job, which then misses its deadline, while a long training job keeps running. What do you change?
 
-- A. A second, higher priority class for urgent interactive requests
-- B. A heavier prefix-affinity weight in the picker
-- C. Shedding of batch requests at a queue threshold chosen from a goodput sweep
-- D. A longer request timeout at the gateway
+- A. Set the serving class's preemption policy to Never
+- B. Raise the nightly job's grace period to five minutes
+- C. Give the deadline job its own class, valued between serving and training
+- D. Let the nightly job use the serving class
 
-#### [day4#lab-4-2] Priority and shedding at the gateway
+#### [day4#lab-4-2] Priority classes and a morning of preemption
 
 Lab 4.2 · 25 min
 
-Replay an overloaded hour, give interactive traffic priority over batch, shed batch at a queue threshold chosen by a sweep, and measure goodput per kind and fairness between tenants.
+Replay the morning ramp on five held devices with no classes, with two and with three priority classes, sweep the victims' grace period, and limit the top class to the letter assistant's namespace with a scoped quota.
 
-[D4_2_give_interactive_traffic.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_give_interactive_traffic.ipynb)
+[D4_2_priority_preemption.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb)
 
-- [ ] Replay the overloaded hour and read goodput per kind (4 min)
-- [ ] Give interactive requests priority in the queues (5 min)
-- [ ] Shed batch requests above a queue threshold (6 min)
-- [ ] Sweep the threshold and choose it by goodput (6 min)
-- [ ] Measure fairness between the tenants (4 min)
-- [ ] ✱ Stretch: A retry-after answer for the batch client
+- [ ] Replay the morning with no priority classes (4 min)
+- [ ] Write two priority classes and replay with preemption (6 min)
+- [ ] Add a class for the job with a deadline (5 min)
+- [ ] Sweep the grace period and choose it (6 min)
+- [ ] Limit the top class to the letter assistant's namespace (4 min)
+- [ ] ✱ Stretch: One replica more than the pool holds
 
-### Session 3: Capacity from first principles
+### Session 3: Accelerator capacity per device
 
-#### [day4#s3] Capacity from first principles
+#### [day4#s3] Accelerator capacity per device
 
 *Session 3*
 
 - Compute memory for weights and for the key-value cache of one sequence
-- Derive concurrency per accelerator from memory and from the engine's limit
-- Compute replicas for a target request rate with headroom
+- Derive sequences per accelerator from memory and from the engine's limit
+- Compute the devices a forecast peak needs, one replica per device, with headroom
 
-#### [day4#capacity-starts-from-four-facts] Capacity starts from four facts and a few lines of arithmetic
+#### [day4#capacity-starts-from-four-facts] Accelerator capacity starts from four facts and a few lines of arithmetic
 
-*Before any quotation*
+*Before any quotation or load test*
 
 - **The model.** Parameters, bytes each, layers, heads.
 - **The context.** Tokens a sequence may hold.
 - **The engine.** Sequences it serves within the objective; seconds a request stays.
 - **The forecast.** Peak requests a second, now and in a year.
 
+Each fact has a source: the model card, the product's requirement, a benchmark of the engine and the business forecast.
+
 > **This lab is done without AI assistance.** In the design review you will be asked to redo one line of it.
 
 #### [day4#weights-once-cache-per-sequence] The weights are paid once; the key-value cache is paid per sequence
 
-*What fills the device*
+*What fills the device · the cache formula of AE-206*
 
 - **Weights.** parameters × bytes per parameter 8 billion × 2 bytes = **14.9 GiB**
 - **Key-value cache.** 2 × layers × key-value heads × head dimension × bytes, per token
@@ -307,6 +378,9 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )
 | now | 1.3 | 42.9 | 9 | 5 | 1.75 kW |
 | in twelve months | 2.1 | 69.3 | 9 | 8 | 2.80 kW |
 
+- **In flight** means inside the service at once: 1.3 requests a second, each staying 33 s, keep about 43 inside.
+- Planning at 75% of the engine's 12 leaves a quarter free for a cold start, forecast error and a lost replica.
+
 #### [day4#check-capacity] A longer context, the same device
 
 *Checkpoint*
@@ -318,11 +392,11 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )
 - C. 3, a quarter of 12
 - D. 26, because memory is the larger limit
 
-#### [day4#lab-4-3] Memory, concurrency and replicas
+#### [day4#lab-4-3] Memory, sequences per device and devices for the forecast
 
 Lab 4.3 · 25 min
 
-Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas Khitab needs now and in twelve months, within 10% of the reference figures.
+Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas the letter assistant needs now and in twelve months, within 10% of the reference figures.
 
 [D4_3_compute_memory_concurrency.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb)
 
@@ -341,11 +415,11 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 
 - Compute monthly cost per accelerator for owned, cloud and sovereign capacity
 - Find the break-even utilisation between renting and owning
-- Allocate cost and energy to tenants and choose a hosting option under the placement rules
+- Compute the fleet's energy per thousand tokens and choose a hosting option under the placement rules
 
 #### [day4#classification-removes-options-before-price-does] Classification removes options before price compares them
 
-*Three places Khitab could run*
+*Three places the letter assistant could run*
 
 | Hosting option | Zone in the register | Patient letters (Restricted) | Public benchmark sets |
 | --- | --- | --- | --- |
@@ -384,20 +458,22 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 - **47.4%** above it, owning beats the sovereign provider on demand
 - **70.5%** above it, owning beats the global cloud on demand
 
-#### [day4#showback-and-energy-per-thousand-tokens] Showback gives each tenant its share; idle hours ride on every token
+#### [day4#idle-accelerators-still-draw-power] An idle accelerator still draws power, so energy per token falls as utilisation rises
 
-*One day of Khitab on five owned accelerators*
+*One day of the letter assistant on five owned accelerators*
 
-| Tenant | Output tokens | SAR for the day |
+|  | Today, 23% use | Fully used |
 | --- | --- | --- |
-| outpatient | 16.1 M | 443.05 |
-| discharge | 9.3 M | 256.60 |
-| referrals | 4.3 M | 119.45 |
+| draw per device | 128 W | 350 W |
+| energy for the day, site included | 21.5 kWh | 58.8 kWh |
+| output tokens | 29.7 M | 127 M |
+| Wh per 1,000 output tokens | 0.72 | 0.46 |
 
-- **0.72 Wh** per 1,000 output tokens at 23% utilisation, cooling included
-- **0.46 Wh** the same fleet fully used
+- A device draws **60 W** when idle and **350 W** at full use.
+- The site multiplies that draw by **1.4** for cooling and power conversion.
+- At 23% use, every token carries a share of the idle hours.
 
-> **Utilisation is an energy figure as much as a cost figure.** An idle accelerator still draws power.
+> **Utilisation is an energy figure as much as a cost figure.** The fleet's total draw is what the site must supply and cool.
 
 #### [day4#check-hosting-options] The cheapest row
 
@@ -414,14 +490,14 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 
 Lab 4.4 · 25 min
 
-Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, write showback per tenant with energy per thousand tokens, and choose the capstone scenario.
+Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, compute the fleet's energy per thousand tokens, and choose the capstone scenario.
 
 [D4_4_fill_cost_model.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb)
 
 - [ ] Compute the on-premises cost per accelerator-month (6 min)
 - [ ] Price the same fleet in the cloud and at the sovereign provider (4 min)
 - [ ] Find the break-even utilisation (5 min)
-- [ ] Write showback per tenant with energy per thousand tokens (6 min)
+- [ ] Compute the fleet's energy per thousand tokens (6 min)
 - [ ] Remove the options the register forbids and choose the capstone scenario (4 min)
 - [ ] ✱ Stretch: A one-year reservation in the cloud price
 
@@ -430,7 +506,7 @@ Fill a cost model for on-premises, cloud and sovereign capacity from synthetic p
 *Day 4 recap*
 
 - **Count what arrived in time.** Goodput on the same trace, replicas and objective. Queue first, cache second.
-- **Choose who waits.** Priority orders the queue; shedding protects it. Report fairness beside the refusals.
+- **Choose who is evicted.** Values that the owners sign, a class for deadlines, a grace period set from the checkpoint.
 - **Arithmetic, then price.** Memory, concurrency, replicas; the register before the price sheet; utilisation decides.
 
 #### [day4#tomorrow-capstone] A hardened cluster and its design review

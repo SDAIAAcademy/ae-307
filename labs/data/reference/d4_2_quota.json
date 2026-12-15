@@ -1,0 +1,1 @@
+"\napiVersion: v1\nkind: ResourceQuota\nmetadata:\n  name: serving-pods\n  namespace: letters\nspec:\n  hard:\n    pods: \"6\"\n  scopeSelector:\n    matchExpressions:\n    - scopeName: PriorityClass\n      operator: In\n      values: [\"serving\"]\n"

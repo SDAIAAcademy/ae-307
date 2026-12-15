@@ -1,0 +1,8 @@
+{
+ "classes": "\napiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: serving\nvalue: 100000\nglobalDefault: false\ndescription: \"Replicas of interactive services. May evict batch pods.\"\n---\napiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: batch\nvalue: 1000\nglobalDefault: false\ndescription: \"Batch and training jobs.\"\n\n---\napiVersion: scheduling.k8s.io/v1\nkind: PriorityClass\nmetadata:\n  name: batch-deadline\nvalue: 10000\nglobalDefault: false\ndescription: \"Batch work that must finish by a stated time, such as the nightly run.\"\n",
+ "assign": {
+  "letters": "serving",
+  "records": "batch-deadline",
+  "imaging": "batch"
+ }
+}

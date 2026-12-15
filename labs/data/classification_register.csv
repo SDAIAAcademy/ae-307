@@ -1,8 +1,8 @@
 asset,owner,classification,personal_data,namespace,permitted_zones
-Patient letters and their source records,Patient communications lead,Restricted,yes (health data),khitab,authority-dc;sovereign-cloud
-Khitab adapter-tuning and evaluation sets (de-identified letters),Patient communications lead,Restricted,yes (pseudonymised),khitab-dev,authority-dc;sovereign-cloud
+Patient letters and their source records,Patient communications lead,Restricted,yes (health data),letters,authority-dc;sovereign-cloud
+Letter-assistant adapter-tuning and evaluation sets (de-identified letters),Patient communications lead,Restricted,yes (pseudonymised),letters-dev,authority-dc;sovereign-cloud
 Imaging studies with patient identifiers,Imaging team lead,Restricted,yes (health data),imaging-train,authority-dc;sovereign-cloud
 Public imaging benchmark sets,Imaging team lead,Public,no,imaging-public,authority-dc;sovereign-cloud;global-cloud
-Clinical record index (Fihris embeddings),Records data engineer,Restricted,yes (health data),fihris,authority-dc;sovereign-cloud
+Clinical record index (embeddings of the indexing job),Records data engineer,Restricted,yes (health data),indexer,authority-dc;sovereign-cloud
 Outbreak surveillance line lists,Data protection officer,Secret,yes (health data),surveillance,authority-dc
 Published service statistics,Finance and capacity analyst,Public,no,open-stats,authority-dc;sovereign-cloud;global-cloud

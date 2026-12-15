@@ -23,14 +23,14 @@
      "containers": [
       {
        "name": "worker",
-       "image": "registry.mihwar.example/imaging/trainer:3.2",
+       "image": "registry.platform.example/imaging/trainer:3.2",
        "resources": {
         "requests": {
          "cpu": "2",
          "memory": "8Gi"
         },
         "limits": {
-         "sim.mihwar.example/gpu": 1
+         "sim.platform.example/gpu": 1
         }
        }
       }
@@ -63,14 +63,14 @@
      "containers": [
       {
        "name": "worker",
-       "image": "registry.mihwar.example/imaging/trainer:3.2",
+       "image": "registry.platform.example/imaging/trainer:3.2",
        "resources": {
         "requests": {
          "cpu": "2",
          "memory": "8Gi"
         },
         "limits": {
-         "sim.mihwar.example/gpu": 1
+         "sim.platform.example/gpu": 1
         }
        }
       }

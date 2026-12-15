@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.1.0"
+version: "2027.2.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -31,7 +31,7 @@ AI Engineering Track · 4 teaching days + capstone day · 10 min talk and demo �
 - **Deadline · publish**: The public repository, with the evidence files and run logs committed
 - **Afternoon · design reviews**: Fifteen minutes per pair: the audit, a live re-run, one scheduling decision, questions
 
-#### [capstone#the-provided-cluster] Mihwar, with two tenants and a number of gaps
+#### [capstone#the-provided-cluster] The platform, with two tenants and a number of gaps
 
 *What you receive*
 
@@ -51,7 +51,7 @@ robust_controller            MUST     FAIL
 restricted_placement         COURSE   FAIL
 ```
 
-- Three nodes, twelve devices, Khitab already serving.
+- Three nodes, twelve devices, the letter assistant already serving.
 - The audit says **what** fails. Finding **why** is the work.
 - Every check writes an evidence file with a timestamp.
 

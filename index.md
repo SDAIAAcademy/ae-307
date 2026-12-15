@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.1.0"
+version: "2027.2.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-307/index.html"
@@ -15,7 +15,7 @@ AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 300
 
 Run a shared accelerator cluster for training, inference and batch tenants: allocate, queue, scale, route, place and cost it, with evidence
 
-Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests through an inference-aware gateway, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.
+Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests by replica load through an inference-aware gateway, decide with priority classes which tenant may evict which, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.
 
 **Who it is for:** Practitioners. Engineers who have completed the level 200 set or can show equivalent work: a deployed model or language model application they built and can explain.
 
@@ -23,7 +23,7 @@ Participants run the shared AI platform of a fictional regional health authority
 
 ## The case study
 
-**Rawasi Regional Health Authority.** Rawasi Regional Health Authority is a fictional regional health authority whose shared AI platform, Mihwar, has eight accelerators and three tenants: an imaging training team, Khitab (the bilingual patient-letter assistant) and Fihris (the nightly embedding job over clinical records). Every lab works on its synthetic, seeded data: a cluster with simulated accelerators, a recorded week of 420 jobs, a day of about 33,000 letter requests, a mixed one-hour trace, a classification register and three price sheets.
+**A regional public health authority.** The case organisation is a fictional regional public health authority whose shared AI platform has eight accelerators and three tenants: an imaging training team, the letter assistant (a bilingual patient-letter assistant) and the indexing job (the nightly embedding job over clinical records). Every lab works on its synthetic, seeded data: a cluster with simulated accelerators, a recorded week of 420 jobs, a day of about 33,000 letter requests, a mixed one-hour trace, a classification register and three price sheets.
 
 ## The course
 
@@ -106,25 +106,25 @@ Slides: https://sdaiaacademy.github.io/ae-307/slides/day3.md
 
 Slides: https://sdaiaacademy.github.io/ae-307/slides/day4.md
 
-- **Session 1: Inference-aware gateways**
+- **Session 1: Load-aware inference gateways**
   - Explain what an endpoint picker reads that a load balancer does not
   - Write a picker that scores queue depth and prefix-cache state
   - Compare routing policies by goodput against an objective
   - [Lab 4.1: Round robin against an aware picker (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb)
-- **Session 2: Priority and load shedding**
-  - Give interactive requests priority over batch at the gateway
-  - Shed load at a threshold chosen from a goodput sweep
-  - Measure fairness between tenants before and after
-  - [Lab 4.2: Priority and shedding at the gateway (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_give_interactive_traffic.ipynb)
-- **Session 3: Capacity from first principles**
+- **Session 2: Priority and preemption between tenants**
+  - Write priority classes that rank serving, deadline batch and training work
+  - Replay a morning peak and read who was evicted and what work was lost
+  - Choose a grace period from the work lost and the serving replicas kept waiting
+  - [Lab 4.2: Priority classes and a morning of preemption (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb)
+- **Session 3: Accelerator capacity per device**
   - Compute memory for weights and for the key-value cache of one sequence
-  - Derive concurrency per accelerator from memory and from the engine's limit
-  - Compute replicas for a target request rate with headroom
-  - [Lab 4.3: Memory, concurrency and replicas (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb)
+  - Derive sequences per accelerator from memory and from the engine's limit
+  - Compute the devices a forecast peak needs, one replica per device, with headroom
+  - [Lab 4.3: Memory, sequences per device and devices for the forecast (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb)
 - **Session 4: Cloud, on-premises or sovereign**
   - Compute monthly cost per accelerator for owned, cloud and sovereign capacity
   - Find the break-even utilisation between renting and owning
-  - Allocate cost and energy to tenants and choose a hosting option under the placement rules
+  - Compute the fleet's energy per thousand tokens and choose a hosting option under the placement rules
   - [Lab 4.4: Three hosting options and the bill (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb)
 
 ### Capstone: Capstone: a hardened cluster and its design review
@@ -148,9 +148,9 @@ In pairs, harden a provided cluster for a training and an inference tenant; subm
 ## Outcomes
 
 - **LO1** Configure accelerator allocation, sharing and health tainting for two tenants on a container cluster, given a single-node cluster with simulated accelerators and a device driver that reports faults (Applied) Evidence: manifests and a test run showing allocation, sharing and the eviction of a pod from a tainted device
-- **LO2** Configure queues, quotas, borrowing and all-or-nothing admission for three teams, given a recorded week of training and batch job submissions (Applied) Evidence: a replay report with wait time per team and no distributed job left partly placed
+- **LO2** Configure queues, quotas, borrowing, all-or-nothing admission and priority classes with preemption for three tenants, given a recorded week of job submissions and a morning of serving demand (Applied) Evidence: a replay report with wait time per team, work lost to eviction and no distributed job left partly placed
 - **LO3** Optimise autoscaling of an inference service on a queue or service-objective metric, including scale to zero and cold start, given a recorded traffic trace and a time-to-first-token objective (Performance) Evidence: a before-and-after comparison of minutes over objective and replica-hours
-- **LO4** Evaluate an inference-aware gateway against round-robin routing for goodput, latency and fairness between tenants, given a mixed interactive and batch trace replayed against several replicas (Performance) Evidence: a measured goodput table and a routing recommendation
+- **LO4** Evaluate an inference-aware gateway against round-robin routing for goodput, latency and the share of each tenant served within the objective, given a mixed interactive and batch trace replayed against several replicas (Performance) Evidence: a measured goodput table and a routing recommendation
 - **LO5** Compute memory, concurrency, replica count, power and monthly cost for a serving workload under cloud, on-premises and sovereign-provider options, given model size, context length, a traffic forecast and price sheets (Applied) Evidence: a capacity and cost model that reproduces the reference figures within 10%
 - **LO6** Design a placement policy driven by data classification and audit the cluster against the conformance checklist, given the authority's classification register and a provided cluster (Performance) Evidence: policy tests that reject a violating deployment and a conformance audit with automated evidence, defended in a design review
 
@@ -195,6 +195,8 @@ In pairs, harden a provided cluster for a training and an inference tenant; subm
 - [Kueue: Topology Aware Scheduling](https://kueue.sigs.k8s.io/docs/concepts/topology_aware_scheduling/)
 - [Kueue: Setup all-or-nothing with ready Pods](https://kueue.sigs.k8s.io/docs/tasks/manage/setup_wait_for_pods_ready/)
 - [Kubernetes: Gang scheduling](https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/)
+- [Kubernetes: Pod Priority and Preemption](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)
+- [Kubernetes: Resource Quotas (PriorityClass scope; limiting priority class consumption)](https://kubernetes.io/docs/concepts/policy/resource-quotas/)
 
 ### Serving, autoscaling and gateways
 
@@ -224,4 +226,4 @@ In pairs, harden a provided cluster for a training and an inference tenant; subm
 
 SDAIA Academy · AI Engineering Track · Container Orchestration and Cloud Infrastructure for AI Workloads
 
-Course version 2027.1.0 · engine 1.0.3 · built 2026-12-14 · commit 5b67781
+Course version 2027.2.0 · engine 1.0.3 · built 2026-12-15 · commit 5cf3eca

@@ -1,13 +1,13 @@
 # Container Orchestration and Cloud Infrastructure for AI Workloads: labs
 
 Hands-on notebooks for the SDAIA Academy course **AE-307 Container Orchestration and Cloud Infrastructure for AI Workloads
-(تنسيق الحاويات والبنية السحابية لأحمال الذكاء الاصطناعي)**. Every lab works on **Mihwar (محور)**, the shared AI
-platform of the fictional **Rawasi Regional Health Authority (هيئة رواسي الصحية الإقليمية)**: eight accelerators, a
-letter-drafting assistant called Khitab, an imaging training team and a nightly indexing job.
+(تنسيق الحاويات والبنية السحابية لأحمال الذكاء الاصطناعي)**. Every lab works on the shared AI platform
+of a fictional **regional public health authority (هيئة صحية إقليمية عامة)**, the case organisation: eight accelerators,
+a letter-drafting assistant (the letter assistant), an imaging training team and a nightly indexing job.
 
 **Nothing here needs an accelerator, a container runtime, a model download or an API key.** The labs run on a laptop
 processor or a Colab CPU runtime with two Python packages. They drive a deterministic emulator of a cluster
-(`labs/mihwar/`) that accepts manifests of the real APIs, and replay recorded, synthetic traffic against a synthetic
+(`labs/labcluster/`) that accepts manifests of the real APIs, and replay recorded, synthetic traffic against a synthetic
 latency profile of a serving engine. No lab runs or calls a model.
 
 ## Quick start
@@ -42,9 +42,9 @@ Run `00_setup_check.ipynb` once before Day 1.
 | Day 3 | Session 2 · Why processor load is the wrong signal | [`D3_2_autoscale_processor_load.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_2_autoscale_processor_load.ipynb) |
 | Day 3 | Session 3 · Scale to zero and cold start | [`D3_3_measure_cold_start.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb) |
 | Day 3 | Session 4 · Node scaling by accelerator type | [`D3_4_simulate_node_scale.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_4_simulate_node_scale.ipynb) |
-| Day 4 | Session 1 · Inference-aware gateways | [`D4_1_replay_trace_through.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb) |
-| Day 4 | Session 2 · Priority and load shedding | [`D4_2_give_interactive_traffic.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_give_interactive_traffic.ipynb) |
-| Day 4 | Session 3 · Capacity from first principles | [`D4_3_compute_memory_concurrency.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb) |
+| Day 4 | Session 1 · Load-aware inference gateways | [`D4_1_replay_trace_through.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb) |
+| Day 4 | Session 2 · Priority and preemption between tenants | [`D4_2_priority_preemption.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb) |
+| Day 4 | Session 3 · Accelerator capacity per device | [`D4_3_compute_memory_concurrency.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb) |
 | Day 4 | Session 4 · Cloud, on-premises or sovereign | [`D4_4_fill_cost_model.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb) |
 
 The capstone kit is in [`capstone/`](capstone/README.md).
@@ -56,7 +56,7 @@ The capstone kit is in [`capstone/`](capstone/README.md).
 - **Exercises.** A cell marked ✏️ holds a function that raises `NotImplementedError` until you write it. The cell after
   it checks your result.
 - **A safety net.** If an exercise is not written, the check says so and continues with the reference result from
-  `data/reference/`, so every later cell still runs. `MIHWAR_STRICT=1` turns the net off.
+  `data/reference/`, so every later cell still runs. `LAB_STRICT=1` turns the net off.
 - **Solutions.** The finished notebooks are in `solutions/`. The capstone has a trainer's reference in
   `solutions/capstone/`, with the evidence files of its audit run.
 - **AI policy.** In the labs an assistant may explain a manifest or an error; it does not write the configuration.
@@ -64,10 +64,10 @@ The capstone kit is in [`capstone/`](capstone/README.md).
 
 ## The emulator, plainly
 
-`mihwar.Cluster` is a model written for this course. It stores objects, validates the fields the labs use, schedules
+`labcluster.Cluster` is a model written for this course. It stores objects, validates the fields the labs use, schedules
 pods, allocates devices to claims, evaluates a subset of CEL for selectors and admission policies, admits jobs through
-queues, and emulates one serving operator. `mihwar.serving`, `mihwar.queues` and `mihwar.nodes` are deterministic
-simulators for traffic, the job week and node groups. The numbers they produce are properties of synthetic data and
+queues, and emulates one serving operator. `labcluster.serving`, `labcluster.queues`, `labcluster.nodes` and `labcluster.priority` are
+deterministic simulators for traffic, the job week, node groups and pod priority with preemption. The numbers they produce are properties of synthetic data and
 synthetic profiles: they show the shape of a trade-off and are not measurements of any product.
 
 [`cluster/README.md`](cluster/README.md) describes the route to a real local cluster with simulated accelerators, for
@@ -77,7 +77,7 @@ trainers. That route was not run when the course was built.
 
 Everything under `data/` is synthetic and is written by `prepare_data.py` (seed 307) and `_tools/make_states.py`:
 a day of 33,646 letter requests, a mixed hour of 5,066, a week of 420 jobs, 96 metric scrapes, a classification
-register, node groups and a day of device demand, a model card with a traffic forecast, and price sheets in Saudi
+register, node groups and a day of device demand, a morning on five held devices, a model card with a traffic forecast, and price sheets in Saudi
 riyals that are not quotations. No real person, organisation, price or measurement appears in it.
 
 ## For authors
@@ -85,4 +85,4 @@ riyals that are not quotations. No real person, organisation, price or measureme
 The notebooks are generated from the percent-format sources in `_src/` by `_tools/py2nb.py`
 (`uv run python _tools/py2nb.py` from `labs/`), which also writes the solutions to `solutions/`. Edit the sources, not
 the notebooks. A solution run that rewrites the reference results:
-`MIHWAR_STRICT=1 MIHWAR_WRITE_REF=1 uv run python _src/<name>.py`.
+`LAB_STRICT=1 LAB_WRITE_REF=1 uv run python _src/<name>.py`.

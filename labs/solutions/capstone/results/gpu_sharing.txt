@@ -1,10 +1,10 @@
 check: gpu_sharing (SHOULD)
-run: 2026-11-15T15:01:55Z
+run: 2026-12-14T20:45:47Z
 result: pass
 
-NAMESPACE   NAME                                 STATE                DEVICES           RESERVED FOR
-khitab      khitab-predictor-hpgmt-accelerator   allocated,reserved   dc-node-1/gpu-4   pod/khitab-predictor-hpgmt
-khitab      khitab-predictor-pfgdd-accelerator   allocated,reserved   dc-node-1/gpu-5   pod/khitab-predictor-pfgdd
-khitab      khitab-eval-shared                   allocated,reserved   dc-node-1/gpu-6   pod/khitab-eval-tdthq,pod/khitab-eval-shkdd
+NAMESPACE   NAME                                  STATE                DEVICES           RESERVED FOR
+letters     letters-predictor-rgbkb-accelerator   allocated,reserved   dc-node-1/gpu-4   pod/letters-predictor-rgbkb
+letters     letters-predictor-ntkhp-accelerator   allocated,reserved   dc-node-1/gpu-5   pod/letters-predictor-ntkhp
+letters     letters-eval-shared                   allocated,reserved   dc-node-1/gpu-6   pod/letters-eval-qgfbh,pod/letters-eval-nnmdm
 
-claims shared by two or more pods: ['khitab/khitab-eval-shared']
+claims shared by two or more pods: ['letters/letters-eval-shared']

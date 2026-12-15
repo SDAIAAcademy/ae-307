@@ -1,7 +1,7 @@
 {
- "_note": "Synthetic model card and forecast for Khitab. The arithmetic of lab 4.3 starts here.",
+ "_note": "Synthetic model card and forecast for the letter assistant. The arithmetic of lab 4.3 starts here.",
  "model": {
-  "name": "khitab-s",
+  "name": "letters-s",
   "parameters": 8000000000.0,
   "bytes_per_parameter": 2,
   "layers": 32,

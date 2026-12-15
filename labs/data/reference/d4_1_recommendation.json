@@ -1,5 +1,5 @@
 {
  "picker": "queue- and prefix-aware",
  "goodput_gain": 0.121,
- "caveat": "One recorded hour on a synthetic engine profile with nine prefixes: repeat on Khitab's own traffic before fixing the weight."
+ "caveat": "One recorded hour on a synthetic engine profile with nine prefixes: repeat on the letter assistant's own traffic before fixing the weight."
 }

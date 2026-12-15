@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.1.0"
+version: "2027.2.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -12,18 +12,18 @@ source: "https://sdaiaacademy.github.io/ae-307/"
 
 Run a shared accelerator cluster for training, inference and batch tenants: allocate, queue, scale, route, place and cost it, with evidence
 
-Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests through an inference-aware gateway, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.
+Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests by replica load through an inference-aware gateway, decide with priority classes which tenant may evict which, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.
 
 - **Audience:** Practitioners. Engineers who have completed the level 200 set or can show equivalent work: a deployed model or language model application they built and can explain.
 - **Prerequisites:** AE-205 Deploying AI Services: Containers, Serving and Monitoring; AE-206 Machine Learning Systems on One Machine; Deploys a containerised service to a local cluster with health probes and resource limits; Estimates model memory from parameter count and numeric precision
-- **Case study:** Rawasi Regional Health Authority: Rawasi Regional Health Authority is a fictional regional health authority whose shared AI platform, Mihwar, has eight accelerators and three tenants: an imaging training team, Khitab (the bilingual patient-letter assistant) and Fihris (the nightly embedding job over clinical records). Every lab works on its synthetic, seeded data: a cluster with simulated accelerators, a recorded week of 420 jobs, a day of about 33,000 letter requests, a mixed one-hour trace, a classification register and three price sheets.
+- **Case study:** A regional public health authority: The case organisation is a fictional regional public health authority whose shared AI platform has eight accelerators and three tenants: an imaging training team, the letter assistant (a bilingual patient-letter assistant) and the indexing job (the nightly embedding job over clinical records). Every lab works on its synthetic, seeded data: a cluster with simulated accelerators, a recorded week of 420 jobs, a day of about 33,000 letter requests, a mixed one-hour trace, a classification register and three price sheets.
 
 ## Outcomes
 
 - LO1 (Applied): Configure accelerator allocation, sharing and health tainting for two tenants on a container cluster, given a single-node cluster with simulated accelerators and a device driver that reports faults
-- LO2 (Applied): Configure queues, quotas, borrowing and all-or-nothing admission for three teams, given a recorded week of training and batch job submissions
+- LO2 (Applied): Configure queues, quotas, borrowing, all-or-nothing admission and priority classes with preemption for three tenants, given a recorded week of job submissions and a morning of serving demand
 - LO3 (Performance): Optimise autoscaling of an inference service on a queue or service-objective metric, including scale to zero and cold start, given a recorded traffic trace and a time-to-first-token objective
-- LO4 (Performance): Evaluate an inference-aware gateway against round-robin routing for goodput, latency and fairness between tenants, given a mixed interactive and batch trace replayed against several replicas
+- LO4 (Performance): Evaluate an inference-aware gateway against round-robin routing for goodput, latency and the share of each tenant served within the objective, given a mixed interactive and batch trace replayed against several replicas
 - LO5 (Applied): Compute memory, concurrency, replica count, power and monthly cost for a serving workload under cloud, on-premises and sovereign-provider options, given model size, context length, a traffic forecast and price sheets
 - LO6 (Performance): Design a placement policy driven by data classification and audit the cluster against the conformance checklist, given the authority's classification register and a provided cluster
 
@@ -46,19 +46,19 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Day 1 · Devices.** Accelerators counted, claimed, shared, tainted and measured.
 - **Day 2 · Admission.** Queues, quotas, borrowing, all-or-nothing jobs, placement by classification.
 - **Day 3 · Serving.** Operators, autoscaling signals, cold start, nodes by accelerator type.
-- **Day 4 · Routing and cost.** Inference-aware gateways, shedding, capacity arithmetic, three hosting options.
+- **Day 4 · Routing and cost.** Load-aware routing, priority and preemption, accelerator capacity, three hosting options.
 
 > **Day 5 · Capstone.** In pairs you harden a provided cluster and defend it in a 15-minute design review, with a conformance audit backed by automated tests.
 
-#### [day1#rawasi-and-mihwar] Rawasi Regional Health Authority runs one platform for three tenants
+#### [day1#authority-and-platform] A regional health authority runs one platform for three tenants
 
 *One case study all week*
 
-A fictional health authority. Its shared AI platform is **Mihwar** (محور): eight accelerators. You are a platform engineer on it.
+A fictional regional public health authority, the case organisation. Its shared AI platform has eight accelerators. You are a platform engineer on it.
 
 - **Imaging training team.** Long jobs, some with four workers. Arrive in bursts at the start of the working week.
-- **Khitab (خطاب).** The bilingual patient-letter assistant. Clerks wait for the first word; the morning peak is steep.
-- **Fihris (فهرس).** The nightly embedding job over clinical records. It must finish before the clinics open.
+- **Letter assistant.** The bilingual patient-letter assistant. Clerks wait for the first word; the morning peak is steep.
+- **Indexing job.** The nightly embedding job over clinical records. It must finish before the clinics open.
 
 #### [day1#emulator-and-real-cluster] The lab cluster is an emulator that accepts real manifests
 
@@ -116,7 +116,7 @@ uv run jupyter lab
 | State | Starts in seconds | Minutes to load weights |
 | Cost of idling | Small | The most expensive part sits still |
 
-- **Scarce.** Mihwar has eight. Every decision is about who gets one.
+- **Scarce.** The platform has eight. Every decision is about who gets one.
 - **Whole.** Half a device is something you must build. The scheduler does not offer it.
 
 #### [day1#three-workload-shapes] Training, interactive inference and batch pull in three directions
@@ -126,8 +126,8 @@ uv run jupyter lab
 | Tenant | Shape | What it needs from the platform | What hurts it |
 | --- | --- | --- | --- |
 | **Imaging training** | Hours, 1 to 4 devices, restartable | Its turn, and all workers at once | Waiting behind others; a job half placed |
-| **Khitab** | Seconds, steep morning peak | A first token within 2 seconds | A queue; a cold start |
-| **Fihris** | Nightly, six jobs of two devices | To finish before the clinics open | Devices still held by day jobs |
+| **Letter assistant** | Seconds, steep morning peak | A first token within 2 seconds | A queue; a cold start |
+| **Indexing job** | Nightly, six jobs of two devices | To finish before the clinics open | Devices still held by day jobs |
 
 > **One platform, three measures.** Wait time per team, minutes over an objective, a deadline met. Day 2 and day 3 give each of them a mechanism.
 
@@ -142,7 +142,7 @@ containers:
   resources:
     requests: {cpu: "4", memory: 24Gi}
     limits:
-      sim.mihwar.example/gpu: 1   # a count
+      sim.platform.example/gpu: 1   # a count
 ```
 
 - The node advertises an **integer**: 8.
@@ -211,12 +211,12 @@ Lab 1.1, three recorded requests against the two synthetic engine profiles.
 
 Lab 1.1 · 25 min
 
-Bring up the lab cluster, deploy Khitab on processors, and watch a job that counts devices land on a device that is too small.
+Bring up the lab cluster, deploy the letter assistant on processors, and watch a job that counts devices land on too small a device.
 
 [D1_1_create_single_node.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_1_create_single_node.ipynb)
 
 - [ ] Bring the cluster up and read its node and its devices (4 min)
-- [ ] Deploy Khitab on processors with a probe, requests and limits (8 min)
+- [ ] Deploy the letter assistant on processors with a probe, requests and limits (8 min)
 - [ ] Replay three letters on processors and on the accelerator profile (4 min)
 - [ ] Request a device by count for a 30 GiB job and read why it fails (5 min)
 - [ ] List the devices that fit and name what a count cannot say (4 min)
@@ -262,9 +262,9 @@ Bring up the lab cluster, deploy Khitab on processors, and watch a job that coun
 ```yaml
 # file: ResourceSlice (one device)
 spec:
-  driver: gpu.sim.mihwar.example
-  nodeName: mihwar-lab-0
-  pool: {name: mihwar-lab-0}
+  driver: gpu.sim.platform.example
+  nodeName: platform-lab-0
+  pool: {name: platform-lab-0}
   devices:
   - name: gpu-2
     attributes:
@@ -291,11 +291,11 @@ spec:
       requests:
       - name: accelerator
         exactly:
-          deviceClassName: accelerator.mihwar.example
+          deviceClassName: accelerator.platform.example
           selectors:
           - cel:
               expression: >-
-                device.capacity["gpu.sim.mihwar.example"].memory
+                device.capacity["gpu.sim.platform.example"].memory
                   .compareTo(quantity("40Gi")) >= 0
 ```
 
@@ -312,7 +312,7 @@ spec:
 # file: pod spec (part)
 resourceClaims:
 - name: accelerator
-  resourceClaimTemplateName: large-accelerator   # or resourceClaimName: khitab-shared
+  resourceClaimTemplateName: large-accelerator   # or resourceClaimName: letters-shared
 containers:
 - name: trainer
   resources: {claims: [{name: accelerator}]}
@@ -327,8 +327,8 @@ containers:
 NAME                             STATE
 finetune-…-accelerator   allocated,reserved
 
-DEVICES              RESERVED FOR
-mihwar-lab-0/gpu-2   pod/finetune-segmenter-hsjlj
+DEVICES                RESERVED FOR
+platform-lab-0/gpu-2   pod/finetune-segmenter-hsjlj
 ```
 
 - **Allocated:** a device is set aside for the claim.
@@ -423,12 +423,12 @@ Write a device class and a claim template that selects on device memory, repair 
 *What unisolated sharing costs*
 
 ```text
-# file: kubectl get pods -n khitab (lab 1.3)
-NAME           STATUS             DEVICES
-khitab-cgdlq   CrashLoopBackOff   gpu-2
-khitab-gjljp   Running            gpu-2
-khitab-lntmf   Running            gpu-2
-khitab-cqhlp   Running            gpu-2
+# file: kubectl get pods -n letters (lab 1.3)
+NAME            STATUS             DEVICES
+letters-pgktr   CrashLoopBackOff   gpu-2
+letters-nrhnt   Running            gpu-2
+letters-ksfmj   Running            gpu-2
+letters-qtlgh   Running            gpu-2
 
 device out of memory on gpu-2:
 14Gi + 14Gi + 14Gi + 14Gi asked of 48Gi
@@ -462,11 +462,11 @@ kind: DeviceTaintRule
 metadata: {name: evict-gpu-2}
 spec:
   deviceSelector:
-    driver: gpu.sim.mihwar.example
-    pool: mihwar-lab-0
+    driver: gpu.sim.platform.example
+    pool: platform-lab-0
     device: gpu-2
   taint:
-    key: mihwar.example/faulty
+    key: platform.example/faulty
     value: memory-errors
     effect: NoExecute
 ```
@@ -483,13 +483,13 @@ spec:
 - **Sharing should.** Offer at least one well-defined sharing strategy for workloads that do not need a whole device.
 - **Secure access must.** Access to accelerators is isolated and mediated by the platform, with no interference between workloads.
 
-> **For the audit.** A shared claim inside the Khitab namespace is evidence for the first. The same claim reachable from two tenants would be a finding against the second.
+> **For the audit.** A shared claim inside the letter-assistant namespace is evidence for the first. The same claim reachable from two tenants would be a finding against the second.
 
 #### [day1#check-sharing-is-not-isolation] Who should share this device?
 
 *Checkpoint*
 
-**Question:** One 48 GiB device is free. The imaging team's notebook needs 10 GiB and Khitab needs one more 14 GiB replica. The platform offers time-slicing only. What do you do?
+**Question:** One 48 GiB device is free. The imaging team's notebook needs 10 GiB and the letter assistant needs one more 14 GiB replica. The platform offers time-slicing only. What do you do?
 
 - A. Time-slice the device between both, since 24 GiB fits in 48
 - B. Taint the device so that only one of them is scheduled at a time
@@ -500,11 +500,11 @@ spec:
 
 Lab 1.3 · 25 min
 
-Share one 48 GiB device between Khitab replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.
+Share one 48 GiB device between letter-assistant replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.
 
 [D1_3_share_one_device.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_3_share_one_device.ipynb)
 
-- [ ] Share one device between two Khitab pods through one claim (7 min)
+- [ ] Share one device between two letter-assistant pods through one claim (7 min)
 - [ ] Scale to four replicas and see which pod pays (5 min)
 - [ ] Let the driver report a fault and see what does not happen (4 min)
 - [ ] Taint the device with a rule and watch the pods move (6 min)
@@ -529,9 +529,9 @@ Share one 48 GiB device between Khitab replicas through one claim, see a neighbo
 # file: GET /metrics (simulated exporter)
 # HELP accelerator_utilization_ratio Share of the last interval in which the device was computing.
 # TYPE accelerator_utilization_ratio gauge
-accelerator_utilization_ratio{device="gpu-2",model="L48",namespace="khitab",pod="khitab-predictor-q8v2n"} 0.921
-accelerator_memory_used_bytes{device="gpu-2",model="L48",namespace="khitab",pod="khitab-predictor-q8v2n"} 44560285696
-accelerator_power_watts{device="gpu-2",model="L48",namespace="khitab",pod="khitab-predictor-q8v2n"} 327.1
+accelerator_utilization_ratio{device="gpu-2",model="L48",namespace="letters",pod="letters-predictor-q8v2n"} 0.921
+accelerator_memory_used_bytes{device="gpu-2",model="L48",namespace="letters",pod="letters-predictor-q8v2n"} 44560285696
+accelerator_power_watts{device="gpu-2",model="L48",namespace="letters",pod="letters-predictor-q8v2n"} 327.1
 ```
 
 - **Core set.** Utilisation and memory for each accelerator.
@@ -556,13 +556,13 @@ Lab 1.4: 96 scrapes of the simulated exporter over one synthetic day.
 | Tenant | Device-hours held | Utilisation while held |
 | --- | --- | --- |
 | imaging-train | 62 | 56.4% |
-| khitab | 48 | 30.1% |
-| khitab-dev | 9 | 34.1% |
-| fihris | 8 | 91.4% |
+| letters | 48 | 30.1% |
+| letters-dev | 9 | 34.1% |
+| indexer | 8 | 91.4% |
 
 > **gpu-5.** Held for 24 hours by `notebook-imaging-0`, computing 1% of the time.
 
-> **Khitab at 30%.** Two devices held all day for a peak of a few hours: the case for autoscaling on day 3.
+> **The letter assistant at 30%.** Two devices held all day for a peak of a few hours: the case for autoscaling on day 3.
 
 #### [day1#utilisation-is-not-usefulness] Utilisation says the device was busy, not that the work was worth it
 
@@ -580,7 +580,7 @@ Lab 1.4: 96 scrapes of the simulated exporter over one synthetic day.
 
 ```text
 # file: one line of the scrape
-engine_requests_total{namespace="khitab",
+engine_requests_total{namespace="letters",
   clinic="outpatient",
   patient_mrn="MRN-…"} 7
 ```
@@ -590,7 +590,7 @@ engine_requests_total{namespace="khitab",
 - Drop it at the scrape today; remove it at the source.
 - Per-tenant metrics need a tenant, not a patient.
 
-> **Rule for Mihwar.** Platform metrics carry no personal data. A label review is part of onboarding a service.
+> **Rule for the platform.** Platform metrics carry no personal data. A label review is part of onboarding a service.
 
 #### [day1#check-allocated-is-not-used] "We need to buy more accelerators"
 
@@ -657,7 +657,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of day 1*
 
-**Question:** The driver has published a taint with effect `None` on a device that three Khitab pods share. You must empty the device today. What do you apply?
+**Question:** The driver has published a taint with effect `None` on a device that three letter-assistant pods share. You must empty the device today. What do you apply?
 
 - A. Delete the three pods and let the deployment recreate them
 - B. A DeviceTaintRule for that device with effect `NoExecute`
@@ -707,18 +707,57 @@ metadata:
 spec:
   namespaceSelector: {}
   resourceGroups:
-  - coveredResources: ["sim.mihwar.example/gpu"]
+  - coveredResources: ["sim.platform.example/gpu"]
     flavors:
     - name: default
       resources:
-      - name: sim.mihwar.example/gpu
+      - name: sim.platform.example/gpu
         nominalQuota: 3
 ```
 
 - **Nominal quota:** what the team is entitled to.
 - A job is admitted when its **whole** request fits the unused quota.
-- Six devices for batch on Mihwar; two serve Khitab.
-- First proposal: imaging 3, khitab-dev 1, records 2.
+- Six devices for batch on the platform; two serve the letter assistant.
+- First proposal: imaging 3, letters-dev 1, records 2.
+
+#### [day2#a-flavour-names-a-kind-of-device] A flavour names a kind of device, and quota is counted per flavour
+
+*Two device sizes, one queue*
+
+```yaml
+# file: ResourceFlavor, and a cluster queue's flavours (part)
+kind: ResourceFlavor
+metadata:
+  name: large
+spec:
+  nodeLabels:
+    platform.example/device-size: large
+---
+flavors:
+- name: large
+  resources:
+  - name: sim.platform.example/gpu
+    nominalQuota: 2
+- name: small
+  resources:
+  - name: sim.platform.example/gpu
+    nominalQuota: 1
+```
+
+- Admitted on a flavour, a job's pods get its node labels as a node selector.
+- Flavours are tried **in the order listed**.
+- Quota is a number per flavour.
+
+#### [day2#a-job-that-cannot-fit-can-block-a-queue] With strict order, a job that cannot fit blocks every job behind it
+
+*Order inside one queue*
+
+| `queueingStrategy` | The first job needs 4 devices, 3 are free | Choose it when |
+| --- | --- | --- |
+| `StrictFIFO` | the one-device jobs behind it wait too | jobs must start in the order sent |
+| `BestEffortFIFO`, the default | the one-device jobs that fit are admitted | jobs are independent of each other |
+
+> **Best effort has its own failure.** Small jobs can keep filling the gap, and the large job waits until a priority lets it through.
 
 #### [day2#the-week-nobody-governed] Jobs of ten minutes waited an hour and a half
 
@@ -727,7 +766,7 @@ spec:
 | Team | Jobs | Typical job | Median wait | 90th percentile |
 | --- | --- | --- | --- | --- |
 | imaging | 150 | 30 to 210 min, up to 4 devices | 154 min | 552 min |
-| khitab-dev | 180 | 5 to 20 min, 1 device | 93 min | 341 min |
+| letters-dev | 180 | 5 to 20 min, 1 device | 93 min | 341 min |
 | records | 90 | nightly run, plus re-indexing | 59 min | 402 min |
 
 Lab 2.1: replay of 420 synthetic jobs on six devices. Utilisation 53.6%; the nightly run was on time on all 7 nights.
@@ -739,7 +778,7 @@ Lab 2.1: replay of 420 synthetic jobs on six devices. Utilisation 53.6%; the nig
 | Team | Median wait before | After |
 | --- | --- | --- |
 | imaging | 154 | 282 |
-| khitab-dev | 93 | 12 |
+| letters-dev | 93 | 12 |
 | records | 59 | 1 |
 
 > **Late on 7 of 7 nights.** The nightly run is four jobs of two devices. With a quota of two they run one after another, while four devices stand idle.
@@ -748,17 +787,48 @@ Lab 2.1: replay of 420 synthetic jobs on six devices. Utilisation 53.6%; the nig
 
 Lab 2.1, minutes. Utilisation fell from 53.6% to 42.1%: 116 more device-hours idle in the week.
 
+#### [day2#measure-waiting-against-the-job] Measure a wait against its job: slowdown is time in the system over run time
+
+*A fairer measure of waiting*
+
+```text
+# file: per job
+slowdown = (wait + run) ÷ run
+```
+
+| Team, median wait with a typical job | Run, min | No queues | Slowdown | Quotas 3 / 1 / 2 | Slowdown |
+| --- | --- | --- | --- | --- | --- |
+| letters-dev | 12 | 93 | 8.8 | 12 | 2.0 |
+| imaging | 120 | 154 | 2.3 | 282 | 3.4 |
+
+In minutes, imaging waited longest. Against the length of its jobs, letters-dev was treated almost four times worse.
+
 #### [day2#no-fixed-split-fits-a-day-and-a-night] No fixed split fits a team that needs four devices at night and none by day
 
 *Packing versus fairness*
 
-| Quotas (imaging / khitab-dev / records) | Nights late | Jobs never admitted | Utilisation |
+| Quotas (imaging / letters-dev / records) | Nights late | Jobs never admitted | Utilisation |
 | --- | --- | --- | --- |
 | none | 0 | 0 | 53.6% |
 | 3 / 1 / 2 | 7 | 21 | 42.1% |
 | 1 / 1 / 4 | 0 | 60 | 28.9% |
 
 > **The durable trade.** Packing fills devices and lets one team crowd out another. Fair shares protect teams and leave devices idle. A platform needs a rule for moving between the two.
+
+#### [day2#each-job-has-a-workload-that-says-why-it-waits] Each queued job has a Workload object, and its conditions say why it waits
+
+*Operating the queues*
+
+```text
+# file: kubectl get workloads -n imaging (shortened)
+NAME             QUEUE     RESERVED IN   ADMITTED   AGE
+job-seg-4dev     imaging                 False      3d
+job-seg-2dev     imaging   imaging       True       12m
+```
+
+- The first one's condition: insufficient quota, 4 requested where at most 3 can exist.
+- Watch per queue: pending jobs, time to admission, and usage against nominal quota.
+- A job pending for days is a setting saying something nobody intended.
 
 #### [day2#check-admission-before-scheduling] The job that never starts
 
@@ -803,7 +873,7 @@ Replay the recorded week of 420 jobs with no governance, then under a cluster qu
 | Item | Value |
 | --- | --- |
 | imaging, quota 3 | uses 5 |
-| khitab-dev, quota 1 | uses 1 |
+| letters-dev, quota 1 | uses 1 |
 | records, quota 2 | uses 0 |
 
 - `cohortName` on each cluster queue.
@@ -813,6 +883,26 @@ Replay the recorded week of 420 jobs with no governance, then under a cluster qu
 
 > **Nominal quota becomes a guarantee, not a ceiling.** Whether it is a guarantee depends on the next slide.
 
+#### [day2#a-lending-limit-keeps-a-device-for-its-owner] A lending limit keeps quota for its owner without an eviction, at the price of an idle device
+
+*Two dials on a cohort*
+
+```yaml
+# file: two cluster queues (part)
+# letters-dev
+- name: sim.platform.example/gpu
+  nominalQuota: 1
+  lendingLimit: 0
+# imaging
+- name: sim.platform.example/gpu
+  nominalQuota: 3
+  borrowingLimit: 1
+```
+
+- Letters-dev lends nothing: its short jobs never wait for an eviction.
+- The price: that device idles whenever the team does.
+- Imaging may borrow one: at most 3 + 1 = 4 devices, never the whole cohort.
+
 #### [day2#lending-without-reclaim-is-no-governance] Lending without taking back gave exactly the ungoverned week
 
 *The replay with borrowing and no reclaim*
@@ -820,7 +910,7 @@ Replay the recorded week of 420 jobs with no governance, then under a cluster qu
 | Median wait (min) | Fixed quotas | Borrowing | No queues at all |
 | --- | --- | --- | --- |
 | imaging | 282 | 154 | 154 |
-| khitab-dev | 12 | 93 | 93 |
+| letters-dev | 12 | 93 | 93 |
 | records | 1 | 59 | 59 |
 
 > **A lender that cannot take its quota back has lent it for as long as the borrower likes.** Unlimited borrowing with no reclaim is first come, first served with more YAML.
@@ -832,7 +922,7 @@ Replay the recorded week of 420 jobs with no governance, then under a cluster qu
 ```yaml
 # file: ClusterQueue (part)
 spec:
-  cohortName: mihwar
+  cohortName: platform
   preemption:
     reclaimWithinCohort: Any
     withinClusterQueue: LowerPriority
@@ -847,11 +937,33 @@ spec:
 
 > **Only borrowed quota is at risk.** A queue inside its nominal quota is never evicted by a neighbour.
 
+#### [day2#a-workload-priority-orders-a-teams-own-jobs] A workload priority orders a team's jobs and decides which of them may evict which
+
+*Priority for jobs, not for pods*
+
+```yaml
+# file: WorkloadPriorityClass, and the job's labels
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: WorkloadPriorityClass
+metadata:
+  name: nightly
+value: 1000
+---
+metadata:
+  labels:
+    kueue.x-k8s.io/queue-name: records
+    kueue.x-k8s.io/priority-class: nightly
+```
+
+- A higher value is admitted earlier from the queue.
+- With `withinClusterQueue: LowerPriority`, it may evict the team's own lower jobs.
+- It does not set the pods' priority: Day 4's priority classes act at the scheduler.
+
 #### [day2#three-policies-one-week] Borrowing with reclaim kept the guarantees and the utilisation
 
 *The measured comparison*
 
-| Policy | khitab-dev median wait | imaging median wait | Nights late | Utilisation | Work lost |
+| Policy | letters-dev median wait | imaging median wait | Nights late | Utilisation | Work lost |
 | --- | --- | --- | --- | --- | --- |
 | No queues | 93 min | 154 min | 0 | 53.6% | 0 |
 | Fixed quotas | 12 min | 282 min | 7 | 42.1% | 0 |
@@ -859,6 +971,18 @@ spec:
 
 - **157** evictions in the week
 - **3.9%** of the week's work done twice
+
+#### [day2#a-guarantee-needs-quotas-that-add-up] A guarantee holds only if the cohort's nominal quotas add up to its devices
+
+*The sum of the nominal quotas*
+
+| Quotas on six devices | Sum | What happens |
+| --- | --- | --- |
+| 3 / 1 / 2 | 6 | every team can always get its quota back |
+| 4 / 1 / 2 | 7 | imaging on 4 is inside its quota; the night run finds no borrower to evict and waits |
+| 3 / 1 / 1 | 5 | one device is in no quota, so no queued job is admitted onto it |
+
+> **Check the sum whenever a device is added or fails.** A failed device turns 6 into 5, and one team's guarantee into a hope.
 
 #### [day2#the-borrower-pays-in-restarts] The borrower pays in restarts, and can pay less
 
@@ -870,6 +994,22 @@ spec:
 
 > **Tell the borrower.** A job that runs on borrowed quota should know it: checkpoint often, or wait for its own quota.
 
+#### [day2#choose-how-often-a-borrower-saves] Save often enough that an eviction costs little, and rarely enough that saving costs little
+
+*How often a borrower should save*
+
+```text
+# file: Young's approximation
+interval ≈ √( 2 × time to write a checkpoint × mean time between evictions )
+```
+
+| Time to write | Mean time between evictions | Interval | Lost per eviction, on average |
+| --- | --- | --- | --- |
+| 1 min | 6 h | about 27 min | about 13 min |
+| 1 min | 2 h | about 15 min | about 8 min |
+
+An eviction lands on average half an interval after the last save. More borrowing brings more evictions, and a shorter interval.
+
 #### [day2#check-borrowing-needs-reclaim] The lender comes back
 
 *Checkpoint*
@@ -879,7 +1019,7 @@ spec:
 - A. Imaging jobs holding borrowed devices are evicted until 2 are free
 - B. The nightly run waits until an imaging job finishes
 - C. All five imaging jobs are evicted and queued again
-- D. The nightly run borrows two devices from khitab-dev
+- D. The nightly run borrows two devices from letters-dev
 
 #### [day2#lab-2-2] Borrowing, then reclaiming
 
@@ -947,6 +1087,25 @@ segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more
 - **One label on the job.** `kueue.x-k8s.io/queue-name: imaging`. The job is created suspended.
 - **Then it is the second job's turn.** When segment-a finishes, its quota is free and segment-b starts with all four.
 
+#### [day2#a-job-whose-pods-are-not-ready-goes-back] If an admitted job's pods are not all ready in time, the queue takes the job back
+
+*A safety net for admission*
+
+```yaml
+# file: Kueue configuration (part)
+waitForPodsReady:
+  timeout: 10m
+  blockAdmission: false
+  requeuingStrategy:
+    timestamp: Eviction
+    backoffBaseSeconds: 60
+    backoffLimitCount: 5
+```
+
+- After the timeout the job is **evicted and requeued**, and its devices are free.
+- Requeues back off from 60 s to an hour; after five, the job is deactivated.
+- `blockAdmission: true` admits one job at a time.
+
 #### [day2#quota-is-not-placement] Admission by quota is all-or-nothing only while the quota is honest
 
 *The limit of the method*
@@ -956,6 +1115,31 @@ segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more
 - **Gang in the scheduler.** A pod group with a minimum count: the scheduler binds the group together or not at all.
 
 > **Two layers.** Admission decides whose turn it is; a gang-aware scheduler guarantees the placement. Mature platforms use both.
+
+#### [day2#some-jobs-may-start-smaller] A job of independent pods may start smaller; synchronous training may not
+
+*Not every multi-pod job is a gang*
+
+- **Independent pods.** Twenty evaluation shards. With `kueue.x-k8s.io/job-min-parallelism: "2"` the queue admits 3 pods when 3 devices are free; all twenty still run.
+- **Synchronous workers.** Four workers exchange gradients at every step. Three train nothing: all or none.
+
+> **Elastic training sits between**, if its code accepts a changing number of workers.
+
+#### [day2#each-step-moves-the-gradients] Every training step sends about one and a half times the gradients through each worker's link
+
+*Why workers want one rack*
+
+```text
+# file: ring all-reduce, per worker, per step
+bytes sent ≈ 2 × (N − 1) ÷ N × size of the gradients
+```
+
+| 1 billion parameters, 16-bit gradients (2 GB), 4 workers: 3 GB a step | Time on the link |
+| --- | --- |
+| 400 Gbit/s inside a rack | 0.06 s |
+| 25 Gbit/s between racks | about 1 s |
+
+A step that computes for half a second nearly triples on the slow link. Placement, not the device, sets the speed.
 
 #### [day2#required-or-preferred-topology] Workers that talk all the time want one rack
 
@@ -971,6 +1155,32 @@ segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more
 - **Required** trades waiting for speed.
 - **Preferred** trades speed for starting.
 - The team that owns the job chooses; the platform offers both.
+
+#### [day2#the-platform-declares-its-topology-once] The platform declares its topology levels once, and a flavour points at them
+
+*What the platform declares*
+
+```yaml
+# file: Topology and ResourceFlavor (part)
+kind: Topology
+metadata:
+  name: datacentre
+spec:
+  levels:
+  - nodeLabel: platform.example/block
+  - nodeLabel: platform.example/rack
+  - nodeLabel: kubernetes.io/hostname
+---
+kind: ResourceFlavor
+metadata:
+  name: large
+spec:
+  topologyName: datacentre
+```
+
+- Levels run from the widest to one node.
+- A job names a level by its label: `podset-required-topology: platform.example/rack`.
+- A wrong rack label places jobs wrongly and silently: label nodes from the inventory, not by hand.
 
 #### [day2#check-partly-placed] Reading a job that makes no progress
 
@@ -1031,18 +1241,28 @@ Submit two four-worker jobs to six free devices and watch each hold three, then 
 
 ```yaml
 # file: the two labels a policy can read
-node:       mihwar.example/hosting-zone: sovereign-cloud
-namespace:  mihwar.example/data-classification: restricted
+node:       platform.example/hosting-zone: sovereign-cloud
+namespace:  platform.example/data-classification: restricted
 ```
+
+#### [day2#who-may-write-the-two-labels] Whoever can write a zone or a classification label can move Restricted data
+
+*The control is only as good as its labels*
+
+| Label | Must not be written by | How |
+| --- | --- | --- |
+| zone, on a node | the node itself | a key under `node-restriction.kubernetes.io/`, which no kubelet may set |
+| zone, on a node | tenants | no tenant role may update nodes |
+| classification, on a namespace | the namespace's own team | only the platform updates namespaces; a policy refuses a change that lowers the level |
 
 #### [day2#by-default-it-lands-where-there-is-room] With no rule, patient letters were drafted outside the Kingdom
 
 *Lab 2.4, before any rule*
 
 ```text
-# file: kubectl get pods -n khitab
-NAME           STATUS    NODE
-khitab-lntmf   Running   gc-node-1
+# file: kubectl get pods -n letters
+NAME            STATUS    NODE
+letters-ksfmj   Running   gc-node-1
 ```
 
 - The deployment said nothing about placement.
@@ -1072,13 +1292,13 @@ khitab-lntmf   Running   gc-node-1
 validations:
 - expression: >-
     has(object.spec.template.spec.nodeSelector) &&
-    "mihwar.example/hosting-zone" in
+    "platform.example/hosting-zone" in
       object.spec.template.spec.nodeSelector &&
     object.spec.template.spec.nodeSelector[
-      "mihwar.example/hosting-zone"]
+      "platform.example/hosting-zone"]
       in ["authority-dc", "sovereign-cloud"]
   message: "Restricted data: set nodeSelector
-    mihwar.example/hosting-zone to
+    platform.example/hosting-zone to
     authority-dc or sovereign-cloud"
 ```
 
@@ -1090,11 +1310,23 @@ spec:
   matchResources:
     namespaceSelector:
       matchLabels:
-        mihwar.example/data-classification:
+        platform.example/data-classification:
           restricted
 ```
 
 > **Audit is not Deny.** With `validationActions: ["Audit"]` the violation is recorded and allowed. Good for a first week; a finding if it stays.
+
+#### [day2#a-rule-on-deployments-misses-jobs] A rule that matches only deployments lets a Job or a bare pod through
+
+*Which requests the policy sees*
+
+| The policy matches | Catches | The tenant sees |
+| --- | --- | --- |
+| Deployments | deployments only | a clear refusal when applying |
+| Each workload kind | each kind listed; the selector's path differs by kind | a clear refusal when applying |
+| Pods | everything that runs | an accepted deployment whose pods never appear |
+
+> **Do both.** Match the workload kinds for a clear message, and pods as the backstop.
 
 #### [day2#a-policy-is-finished-when-its-tests-pass] A policy is finished when its tests pass, both ways
 
@@ -1109,11 +1341,26 @@ spec:
 
 > **And one audit.** The two pods admitted before enforcement were still running outside the Kingdom. Admission does not look back.
 
+#### [day2#a-scheduled-scan-finds-what-runs-outside] A scheduled scan finds what was admitted before the rule, or around it
+
+*Admission does not look back*
+
+```text
+# file: the scan, every hour
+for each pod in namespaces labelled restricted:
+    zone = the hosting-zone label of its node
+    if zone not in {authority-dc, sovereign-cloud}:
+        report namespace, pod, node, zone
+```
+
+- Policy engines run this as an audit: Gatekeeper's audit, Kyverno's background scans and reports.
+- Each finding is a pod to move, and a possible incident for the data protection officer to judge.
+
 #### [day2#check-placement-policy] The policy is applied and the violation still gets in
 
 *Checkpoint*
 
-**Question:** A placement policy for Restricted namespaces exists and its expression is correct. A deployment with no hosting zone is still accepted in the `khitab` namespace. What do you check first?
+**Question:** A placement policy for Restricted namespaces exists and its expression is correct. A deployment with no hosting zone is still accepted in the `letters` namespace. What do you check first?
 
 - A. Whether the nodes carry the hosting-zone label
 - B. The binding: its actions and the namespaces it selects
@@ -1124,13 +1371,13 @@ spec:
 
 Lab 2.4 · 25 min
 
-Label nodes by hosting zone from the classification register, see Khitab land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node.
+Label nodes by hosting zone from the classification register, see the letter assistant land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node.
 
 [D2_4_label_nodes_hosting.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_4_label_nodes_hosting.ipynb)
 
 - [ ] Read the classification register and the three nodes (4 min)
 - [ ] Label the nodes by hosting zone (3 min)
-- [ ] Deploy Khitab with no placement rule and see where it lands (3 min)
+- [ ] Deploy the letter assistant with no placement rule and see where it lands (3 min)
 - [ ] Write the admission policy and find why it does not block (8 min)
 - [ ] Test the policy: reject, admit, leave public alone (7 min)
 - [ ] ✱ Stretch: Cover jobs as well as deployments
@@ -1147,7 +1394,7 @@ Label nodes by hosting zone from the classification register, see Khitab land ou
 
 *Tomorrow · Day 3*
 
-Khitab held two devices all day at 30% utilisation and still made clerks wait at the peak. Tomorrow you deploy it through a serving operator with weights from a registry, autoscale it on the wrong signal and then the right one, measure its cold start, and scale nodes by accelerator type.
+The letter assistant held two devices all day at 30% utilisation and still made clerks wait at the peak. Tomorrow you deploy it through a serving operator with weights from a registry, autoscale it on the wrong signal and then the right one, measure its cold start, and scale nodes by accelerator type.
 
 ## Day 3: Serve and scale on the right signal
 
@@ -1210,8 +1457,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
-  name: khitab
-  namespace: khitab
+  name: letters
+  namespace: letters
 spec:
   predictor:
     minReplicas: 2
@@ -1220,12 +1467,69 @@ spec:
       resourceClaimTemplateName: large-accelerator
     model:
       modelFormat: {name: huggingface}
-      storageUri: oci://…/models/khitab-s:1.2
+      storageUri: oci://…/models/letters-s:1.2
 ```
 
 - A **custom resource** states intent: this model, these replicas, this device.
 - A **controller** creates the deployment, service and route, and repairs them when they drift.
 - Tenants write one object; the platform owns the template.
+
+#### [day3#one-resource-two-sets-of-children] The same resource becomes different objects in the operator's two modes
+
+*What the operator creates*
+
+| Mode | Creates | Scales with | Fits |
+| --- | --- | --- | --- |
+| Standard | a Deployment, a Service, a route on the gateway | the horizontal autoscaler, or KEDA for engine metrics | language models on accelerators |
+| Knative | a Knative Service and its revisions | Knative's autoscaler, down to zero | models that start in seconds |
+
+The course uses the standard mode: every child is an object you can read with the tools of Days 1 and 2.
+
+#### [day3#the-controller-puts-hand-edits-back] The controller compares what the resource asks for with what runs, and puts hand edits back
+
+*Asked for, and running*
+
+1. **Watch** the resource and its children
+2. **Compare** asked for against running
+3. **Act** create, update or delete a child
+4. **Report** readiness and the URL, in its status
+
+> **Change the resource, not its children.** An engine argument edited on the deployment is gone at the next reconcile.
+
+#### [day3#the-platform-owns-the-runtime] The tenant names a model format; the platform's runtime decides the engine
+
+*Who owns the engine*
+
+```yaml
+# file: ClusterServingRuntime (part)
+kind: ClusterServingRuntime
+metadata:
+  name: platform-llm
+spec:
+  supportedModelFormats:
+  - name: huggingface
+    autoSelect: true
+    priority: 2
+  containers:
+  - name: kserve-container
+    image: registry…/engine@sha256:…
+```
+
+- With `autoSelect`, the operator picks this runtime for `modelFormat: huggingface`.
+- Two runtimes for one format: the higher priority wins.
+- An engine upgrade is one tested change, for every tenant.
+
+#### [day3#tenants-get-the-resource-not-its-children] Give tenants the inference service, and only read access to what it creates
+
+*Rights that match the design*
+
+| Object | Tenant | Platform |
+| --- | --- | --- |
+| InferenceService, in the team's namespace | create, update, delete | all |
+| Deployments, Services, pods, routes | read, and logs | through the operator |
+| Runtimes, the gateway | none | all |
+
+> **One way to write.** If tenants can edit the children, they and the operator undo each other's changes.
 
 #### [day3#weights-travel-as-registry-artefacts] Weights travel as registry artefacts, beside the engine and not inside it
 
@@ -1239,6 +1543,16 @@ spec:
 - **One supply chain.** The same registry, signatures, scanning and access rules as for container images.
 - **Two lifecycles.** A new model is a new artefact. The engine image does not change.
 
+#### [day3#three-ways-weights-reach-a-pod] Weights reach a pod in three ways, and only one uses the node's cache
+
+*Download, mount or pull*
+
+| Way | On each start | Watch for |
+| --- | --- | --- |
+| Download: an init container copies from object storage or a model hub | all 15 GB, every time | traffic out, and the hub's limits |
+| Mount: a shared volume holds the weights | read over the network while loading | a volume per zone, and who may write it |
+| Pull: an OCI artefact from the registry | nothing, if the node has it | disk on every node |
+
 #### [day3#a-tag-is-a-name-a-digest-is-the-content] A tag is a name somebody can move; a digest is the content
 
 *Which weights, exactly*
@@ -1246,18 +1560,18 @@ spec:
 ```text
 # file: the registry, lab 3.1
 TAG      DIGEST                SIGNED   EVALUATED   NOTE
-1.2      sha256:6fd609770def   True     True        release 1.2, evaluated on the letter sets
-latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
+1.2      sha256:7b8f160a707f   True     True        release 1.2, evaluated on the letter sets
+latest   sha256:29f5af727354   False    False       nightly build, not evaluated
 ```
 
-- **By tag.** `…/khitab-s:1.2` is resolved each time a pod starts. A push under the same tag changes the next replica.
-- **By digest.** `…/khitab-s@sha256:6fd6…` names the bytes that were evaluated and signed.
+- **By tag.** `…/letters-s:1.2` is resolved each time a pod starts. A push under the same tag changes the next replica.
+- **By digest.** `…/letters-s@sha256:7b8f…` names the bytes that were evaluated and signed.
 
 #### [day3#check-serving-operators] Two replicas, two answers
 
 *Checkpoint*
 
-**Question:** Khitab runs two replicas from an inference service whose weights are given by tag. After a node drain, clinicians report that the same letter is drafted in two different styles. Nobody applied a change. What is the most likely cause?
+**Question:** The letter assistant runs two replicas from an inference service whose weights are given by tag. After a node drain, clinicians report that the same letter is drafted in two different styles. Nobody applied a change. What is the most likely cause?
 
 - A. The tag was moved, and the restarted replica resolved it to new weights
 - B. The restarted replica was placed on a different device
@@ -1268,7 +1582,7 @@ latest   sha256:794e17bbd796   False    False       nightly build, not evaluated
 
 Lab 3.1 · 25 min
 
-Deploy Khitab through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest.
+Deploy the letter assistant through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest.
 
 [D3_1_deploy_small_open.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_1_deploy_small_open.ipynb)
 
@@ -1306,7 +1620,7 @@ desired replicas = ceil( current replicas × metric / target )
 
 #### [day3#processor-load-stops-at-55-percent] Processor load stops at 55% while 5,000 requests wait
 
-*Khitab's morning on two replicas*
+*The letter assistant's morning on two replicas*
 
 | Through the morning | Requests a minute | Processor load | Waiting | 95th percentile, time to first token |
 | --- | --- | --- | --- | --- |
@@ -1362,6 +1676,70 @@ Lab 3.2: 108 minutes over objective, 35.8 replica-hours, 60 scale-downs.
 
 > **The gap pays for the cold start.** A target of 9 on a replica that serves 12 leaves a quarter free while a new replica arrives.
 
+#### [day3#thirty-in-flight-on-two-replicas] 30 requests in flight on 2 replicas: the rule asks for 4, then holds
+
+*The rule with the right metric*
+
+```text
+# file: target 9 in flight per replica
+2 replicas, 30 in flight: 15 each    ceil(2 × 15 ÷ 9)  = ceil(3.33) = 4
+4 replicas, 30 in flight: 7.5 each   ratio 0.83, outside 10%: ceil(3.33) = 4
+4 replicas, 34 in flight: 8.5 each   ratio 0.94, inside 10%: no change
+```
+
+The pool settles where each replica holds a little under 9, and moves again only when the load moves by more than a tenth.
+
+#### [day3#give-keda-the-total] Give KEDA the total in flight; it divides by the threshold
+
+*Writing the trigger*
+
+```yaml
+# file: ScaledObject trigger (part)
+- type: prometheus
+  metadata:
+    serverAddress: http://prometheus.monitoring:9090
+    query: sum(engine_requests_waiting{namespace="letters"}) + sum(engine_requests_running{namespace="letters"})
+    threshold: "9"
+```
+
+- The default metric type is an average value: replicas = total ÷ threshold.
+- A query that returns the **average** per replica gives ceil(average ÷ 9): one or two replicas, whatever the load.
+
+#### [day3#scale-up-fast-and-down-slowly] Scale up fast and down slowly: the behaviour block sets both rates
+
+*Rates of change*
+
+```yaml
+# file: the defaults
+behavior:
+  scaleUp:
+    stabilizationWindowSeconds: 0
+    policies:
+    - {type: Percent, value: 100, periodSeconds: 15}
+    - {type: Pods, value: 4, periodSeconds: 15}
+    selectPolicy: Max
+  scaleDown:
+    stabilizationWindowSeconds: 300
+    policies:
+    - {type: Percent, value: 100, periodSeconds: 15}
+```
+
+- Up: double, or add 4, every 15 seconds, whichever is more.
+- Down: after 5 minutes of lower advice, as far as it says.
+- A down policy of one replica a minute would turn the queue-depth run's fall from 8 to 2 into a slope.
+
+#### [day3#the-autoscaler-sees-the-load-late] From a rise in load to a new replica answering takes up to a minute and a half
+
+*Delays in the loop*
+
+| Item | Value |
+| --- | --- |
+| gauge scraped | up to 30 s |
+| autoscaler's period | up to 15 s |
+| new replica, weights cached | 45 s |
+
+> **The headroom in the target** must carry the rise for that long.
+
 #### [day3#check-autoscaling-signal] A scaler that never scales
 
 *Checkpoint*
@@ -1377,7 +1755,7 @@ Lab 3.2: 108 minutes over objective, 35.8 replica-hours, 60 scale-downs.
 
 Lab 3.2 · 25 min
 
-Replay the recorded morning against Khitab autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours.
+Replay the recorded morning against the letter assistant autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours.
 
 [D3_2_autoscale_processor_load.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_2_autoscale_processor_load.ipynb)
 
@@ -1412,6 +1790,19 @@ Replay the recorded morning against Khitab autoscaled on processor load, on queu
 
 > **170.8 seconds** before the replica answers its first request. The objective is 2.
 
+#### [day3#pull-time-is-size-over-the-slowest-link] Pull time is the artefact's size over the slowest link on its way
+
+*The largest phase, worked*
+
+| Slowest link | 15 GB takes |
+| --- | --- |
+| the registry at 120 MB/s, as in the lab | 125 s |
+| a registry mirror on the site at 1 GB/s | 15 s |
+| a node's disk written at 500 MB/s | 30 s |
+
+- A faster registry helps until the next link is the slowest.
+- Eight nodes pulling at the morning rise share the registry: an eighth each.
+
 #### [day3#cached-weights-remove-the-pull-and-nothing-else] Cached weights remove the pull, and nothing else
 
 *The same start on a node that holds the weights*
@@ -1425,6 +1816,14 @@ Replay the recorded morning against Khitab autoscaled on processor load, on queu
 
 > **The floor is 45 seconds** for this model on this device: more than twenty times the objective.
 
+#### [day3#pre-pull-and-keep-the-cache] Pre-pull the weights to accelerator nodes, and size the disk so they stay
+
+*Keeping weights on the node*
+
+- A DaemonSet whose init container uses the weights image pulls it onto each matching node, new nodes included.
+- The kubelet removes images no container uses once its disk passes 85% full, down to 80%.
+- A node the node autoscaler just added starts empty: its pre-pull races the first replica.
+
 #### [day3#scale-to-zero-charges-the-next-user] Scale to zero saves replica-hours and charges the next user the cold start
 
 *Minimum replica count 0*
@@ -1433,7 +1832,7 @@ Replay the recorded morning against Khitab autoscaled on processor load, on queu
 # file: ScaledObject (KEDA)
 spec:
   scaleTargetRef:
-    name: khitab-predictor
+    name: letters-predictor
   minReplicaCount: 0
   maxReplicaCount: 8
   cooldownPeriod: 300
@@ -1443,9 +1842,20 @@ spec:
 - The next request **wakes** the service and waits the whole cold start.
 - The saving depends on how long the gaps between requests are.
 
-#### [day3#khitabs-night-is-never-idle-for-long] A service that is never idle for five minutes saves nothing at zero
+#### [day3#a-request-at-zero-waits-somewhere] A request at zero replicas is held, and every timeout on its path must outlast the cold start
 
-*Khitab from midnight to morning: 279 requests in six hours*
+*Waking from zero*
+
+1. **Client** timeout over 60 s?
+2. **Gateway** route timeout over 60 s?
+3. **Holder** an activator queues it and wakes the service
+4. **Replica** ready after 45 s
+
+> **A 30-second timeout anywhere** turns every cold start into an error for the user.
+
+#### [day3#letters-night-is-never-idle-for-long] A service that is never idle for five minutes saves nothing at zero
+
+*The letter assistant from midnight to morning: 279 requests in six hours*
 
 | Policy | Replica-hours | Cold starts | Requests that waited over 2 s | Longest wait |
 | --- | --- | --- | --- | --- |
@@ -1453,7 +1863,40 @@ spec:
 | scale to zero, cool-down 300 s | 5.87 | 5 | 8 | 72.8 s |
 | scale to zero, cool-down 60 s | 4.11 | 78 | 121 | 75.4 s |
 
-> **The decision for finance.** At best 1.89 of 6 replica-hours saved, and 121 of 279 clinicians wait about 45 seconds for a draft. Khitab keeps one warm replica.
+> **The decision for finance.** At best 1.89 of 6 replica-hours saved, and 121 of 279 clinicians wait about 45 seconds for a draft. The letter assistant keeps one warm replica.
+
+#### [day3#estimate-zero-from-the-gaps] Only gaps longer than the cool-down save anything, and each of them costs a cold start
+
+*Before you replay*
+
+```text
+# file: 279 requests in 6 hours, arriving at random
+mean gap         = 21,600 s ÷ 279 = 77 s
+share over 300 s = e^(−300 ÷ 77) ≈ 2%      → about 6 gaps
+saved            ≈ 6 gaps × 77 s ≈ 0.13 replica-hours
+```
+
+The replay measured 5 cold starts and 0.13 replica-hours saved.
+
+#### [day3#a-minimum-by-the-clock] Raise the minimum before a rise you know is coming
+
+*Known rises, known quiet*
+
+```yaml
+# file: ScaledObject triggers (part)
+- type: cron
+  metadata:
+    timezone: Etc/GMT-3
+    start: 30 6 * * 0-4
+    end: 0 15 * * 0-4
+    desiredReplicas: "4"
+- type: prometheus
+  metadata: {…, threshold: "9"}
+```
+
+- The autoscaler takes the highest trigger: at least 4 replicas from 06:30 on working days.
+- The first letters of the day meet warm replicas.
+- The price: four replicas from 06:30, even on a quiet day.
 
 #### [day3#check-cold-start] Where the seconds are
 
@@ -1470,7 +1913,7 @@ spec:
 
 Lab 3.3 · 25 min
 
-Measure Khitab's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count.
+Measure the letter assistant's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count.
 
 [D3_3_measure_cold_start.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb)
 
@@ -1500,7 +1943,31 @@ Measure Khitab's cold start with and without cached weights, replay the night wi
 3. **Node autoscaler** picks a node group that would fit it
 4. **New node** 4 to 7 minutes, then the cold start
 
-> **A fixed fleet sized for the peak never waits.** On Mihwar's day it is idle for 288 of 432 accelerator-hours: two thirds.
+> **A fixed fleet sized for the peak never waits.** On the platform's day it is idle for 288 of 432 accelerator-hours: two thirds.
+
+#### [day3#the-node-autoscaler-simulates-pending-pods] Every 10 seconds the node autoscaler asks which new node would let a pending pod run
+
+*How a node group is chosen*
+
+1. **Pending pods** found by the scan
+2. **Template node** one per group: labels, devices, taints
+3. **Simulate** would the scheduler place the pod there?
+4. **Expander** picks among the groups that fit
+
+> **A group no pending pod fits is never grown;** a group whose template is wrong is grown for nothing.
+
+#### [day3#least-waste-counts-processors-and-memory] Choose the expander with accelerators in mind: least waste counts processors and memory
+
+*The expander*
+
+| Expander | Picks the group that | For accelerator nodes |
+| --- | --- | --- |
+| least-waste | leaves the least idle processor, then memory | does not see idle devices |
+| most-pods | places the most pending pods | helps when selectors narrow the choice |
+| priority | has the highest priority the platform set | large-device group first for serving |
+| price | costs least, on some clouds only | depends on the provider |
+
+Expanders chain: `priority,least-waste` settles the priority's ties by waste.
 
 #### [day3#one-device-is-not-enough-to-choose-a-node-group] A pod that asks for "one device" gets the cheapest node, not the right one
 
@@ -1516,7 +1983,7 @@ MINUTE   EVENT           GROUP
 424      node ready      s24-x2
 ```
 
-- Khitab's replicas need the **large** device.
+- The letter assistant's replicas need the **large** device.
 - The expander counted devices and grew the group with the **smallest** node.
 - The replicas stayed pending: a small device cannot hold them.
 
@@ -1534,6 +2001,18 @@ MINUTE   EVENT           GROUP
 
 > **The 58 minutes are the price of not owning the peak.** A large node takes seven minutes to arrive, and pods wait while it does.
 
+#### [day3#when-an-accelerator-node-may-go] An accelerator node goes when its devices are under half requested for ten minutes and its pods can move
+
+*The other direction*
+
+| Setting | Default | In Lab 3.4 |
+| --- | --- | --- |
+| scale-down-gpu-utilization-threshold | 0.5 | devices, not processors |
+| scale-down-unneeded-time | 10 min | the scale-down delay |
+| scale-down-delay-after-add | 10 min | not modelled |
+
+A node stays while a pod on it cannot move: no controller, local storage, a disruption budget at its limit, or `safe-to-evict: "false"`.
+
 #### [day3#the-scale-down-delay-has-a-knee] The scale-down delay has a knee; choose it from two numbers
 
 *How long an unneeded node stays*
@@ -1547,6 +2026,44 @@ MINUTE   EVENT           GROUP
 | 60 | 61.7 | 38 | 3 |
 
 > **Past 20 minutes,** more delay buys idle hours and no shorter waits. What is left is the first rise of the day.
+
+#### [day3#placeholder-pods-keep-a-node-warm] Placeholder pods at negative priority hold a node that a real replica takes at once
+
+*A warm node without a warm replica*
+
+```yaml
+# file: placeholder (part)
+kind: PriorityClass
+metadata:
+  name: overprovisioning
+value: -10
+---
+kind: Deployment
+spec:
+  replicas: 1
+  template:
+    spec:
+      priorityClassName: overprovisioning
+      containers:
+      - name: pause
+        image: registry.k8s.io/pause:3.10
+```
+
+- The placeholder claims the same device as a replica, so it holds the right kind of node.
+- A pending replica evicts it and starts at once.
+- The evicted placeholder is pending, so the next node is bought.
+
+#### [day3#nodes-chosen-per-pod-without-groups] A provisioner without node groups launches the machine type the pending pods need
+
+*Another design*
+
+|  | Node groups | Provisioner (Karpenter) |
+| --- | --- | --- |
+| The platform declares | groups, each one machine type | a pool with requirements: device family, zone, capacity type |
+| Scale-up | grows the group the expander picks | launches a type that fits the pods |
+| Scale-down | removes an unneeded node | also replaces nodes with cheaper ones |
+
+Either way the request must name the device: it is what the choice is made from.
 
 #### [day3#check-node-scaling] Nodes arrive, pods stay pending
 
@@ -1586,17 +2103,17 @@ Simulate a day of pending accelerator pods against a fixed fleet, an autoscaler 
 
 *Tomorrow · Day 4*
 
-Enough replicas are not enough if requests go to the wrong one. Tomorrow you compare round robin with a gateway that reads each replica's queue and cache, decide who waits when demand exceeds capacity, then size Khitab from first principles and price it three ways.
+Enough replicas are not enough if requests go to the wrong one. Tomorrow you compare round robin with a gateway that reads each replica's queue and cache, decide which tenant gives up a device at the morning peak, then size the letter assistant's accelerators from memory and price them three ways.
 
 ## Day 4: Route, size and cost
 
-Inference-aware routing, shedding, capacity arithmetic and three hosting options
+Load-aware routing, priority and preemption, accelerator capacity and three hosting options
 
 #### [day4#title] Route, size and cost
 
 *SDAIA Academy · Container Orchestration and Cloud Infrastructure for AI Workloads*
 
-Day 4: Inference-aware routing, shedding, capacity arithmetic and three hosting options
+Day 4: Load-aware routing, priority and preemption, accelerator capacity and three hosting options
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-307
 
@@ -1604,9 +2121,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Today*
 
-- **Session 1 · Inference-aware gateways**: A gateway that knows each replica's queue and cached prefixes sends a request where it will start soonest
-- **Session 2 · Priority and load shedding**: When demand exceeds capacity the platform chooses who waits and who is refused; goodput and fairness measure the choice
-- **Session 3 · Capacity from first principles**: Weights, the key-value cache per sequence, sequences per accelerator and replicas for a rate: arithmetic before any quote
+- **Session 1 · Load-aware inference gateways**: A gateway that reads each replica's queue and cached prefixes sends a request where it starts soonest
+- **Session 2 · Priority and preemption between tenants**: When serving needs a device that batch work holds, priority classes decide who is evicted and the grace period what it costs
+- **Session 3 · Accelerator capacity per device**: Weights and the cache per sequence fill a device; the engine's limit and a forecast give the devices to buy
 - **Session 4 · Cloud, on-premises or sovereign**: Owned, rented and sovereign capacity cost differently with utilisation; classification removes options before price does
 
 #### [day4#review-day-3] The pool that shrank at the peak
@@ -1620,9 +2137,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - C. New replicas took too long to become ready
 - D. The scale-down window was too short
 
-### Session 1: Inference-aware gateways
+### Session 1: Load-aware inference gateways
 
-#### [day4#s1] Inference-aware gateways
+#### [day4#s1] Load-aware inference gateways
 
 *Session 1*
 
@@ -1656,15 +2173,15 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 apiVersion: inference.networking.k8s.io/v1
 kind: InferencePool
 metadata:
-  name: khitab
+  name: letters
 spec:
   selector:
     matchLabels:
-      app: khitab-predictor
+      app: letters-predictor
   targetPorts:
   - number: 8000
   endpointPickerRef:
-    name: khitab-epp
+    name: letters-epp
     port:
       number: 9002
 ```
@@ -1679,7 +2196,7 @@ spec:
 
 - **Throughput.** Requests completed per second. Rises with load until the queue is full of late answers.
 - **Goodput.** Requests per second whose first token came within **2 seconds**. A late answer counts as nothing.
-- **Fairness.** How evenly that share is spread over tenants. Session 2 measures it.
+- **Fairness.** How evenly that share is spread over tenants. Jain's index: 1 when equal, 1/n when one takes all.
 
 > **Compare routing policies on the same trace, the same replicas, the same objective.** Anything else compares hardware.
 
@@ -1713,12 +2230,12 @@ spec:
 
 *Checkpoint*
 
-**Question:** A vendor shows that its gateway completes 9% more requests per second than round robin. Khitab's objective is a first token within 2 seconds. Which evidence would let you recommend it?
+**Question:** A vendor shows that its gateway completes 9% more requests per second than round robin. The letter assistant's objective is a first token within 2 seconds. Which evidence would let you recommend it?
 
 - A. The same result on a longer run of the vendor's test
 - B. A higher share of prefix-cache hits than round robin
 - C. The same throughput on fewer replicas of a faster device
-- D. Goodput against the 2-second objective, on Khitab's own trace and replicas, for both policies
+- D. Goodput against the 2-second objective, on the letter assistant's own trace and replicas, for both policies
 
 #### [day4#lab-4-1] Round robin against an aware picker
 
@@ -1735,115 +2252,186 @@ Replay a mixed trace through round robin, a queue-aware picker and a queue- and 
 - [ ] Write the routing recommendation (3 min)
 - [ ] ✱ Stretch: A picker that follows the prefix and ignores the queue
 
-### Session 2: Priority and load shedding
+### Session 2: Priority and preemption between tenants
 
-#### [day4#s2] Priority and load shedding
+#### [day4#s2] Priority and preemption between tenants
 
 *Session 2*
 
-- Give interactive requests priority over batch at the gateway
-- Shed load at a threshold chosen from a goodput sweep
-- Measure fairness between tenants before and after
+- Write priority classes that rank serving, deadline batch and training work
+- Replay a morning peak and read who was evicted and what work was lost
+- Choose a grace period from the work lost and the serving replicas kept waiting
 
-#### [day4#routing-cannot-create-capacity] Routing cannot create capacity: one replica fewer, and three in four clinicians wait
+#### [day4#every-device-is-held-when-the-clinics-open] Every device is held when the clinics open; the assistant will want four more
 
-*The same hour with five replicas*
+*Five 48 GiB devices, minute 0 of the morning*
 
-- **23.4%** of interactive requests within 2 seconds, with the best picker of session 1
-- **200 s** 95th percentile, time to first token
+| Devices | Held by | State |
+| --- | --- | --- |
+| 1 | letter assistant, one replica | serving |
+| 2 | nightly run, last job | 28 min left, deadline minute 45 |
+| 2 | imaging training | about 5 h left, checkpoint every 30 min |
+| 0 | imaging training, a second job | waiting, wants 2 |
 
-- Demand is a little above what five replicas can serve.
-- The excess does not disappear: it **queues**, and the queue delays everyone.
-- A clinician waits behind bulk summaries nobody reads before tomorrow.
+- The autoscaler wants **2** replicas at minute 10 and **5** from minute 50.
+- A replica needs one whole device and is ready **45 s** after it gets one.
+- A replica with no device serves nobody.
 
-> **When demand exceeds capacity, somebody waits or is refused.** If the platform does not choose who, order of arrival does.
+> **The service decides which requests to refuse; the cluster decides which pod gets a device.** This session is the second.
 
-#### [day4#priority-orders-the-queue-and-frees-no-slot] Priority orders the queue; it does not free a slot
+#### [day4#a-priority-class-is-a-number-and-a-policy] A priority class is a number and a policy, and pods name it
 
-*Interactive requests leave the queue first*
+*scheduling.k8s.io/v1*
 
-| Policy | Goodput, req/s | Interactive in time | Interactive, 95th | Batch in time |
-| --- | --- | --- | --- | --- |
-| first come, first served | 0.230 | 23.4% | 200 s | 4.1% |
-| interactive first | 0.410 | 43.4% | 12 s | 4.1% |
+```yaml
+# file: priority-classes.yaml
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: serving
+value: 100000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false
+---
+# in the pod template of each letter-assistant replica
+spec:
+  priorityClassName: serving
+```
 
-> **Better, and still failing.** A request that jumps the queue waits for a slot, and every slot is held for half a minute by a sequence already decoding.
+- **value**: pending pods are tried highest first. At most one billion; higher values belong to the system's own classes.
+- **preemptionPolicy**: `PreemptLowerPriority` may evict pods of a lower value; `Never` only moves ahead in the queue.
+- A pod that names no class gets the **global default**, or 0 when there is none.
 
-#### [day4#refusing-early-serves-more] The earlier batch is refused, the more batch is served in time
+#### [day4#ordering-the-queue-frees-no-device] Ordering the queue frees no device: the letter assistant needs the right to evict
 
-*Refuse batch requests when requests are waiting*
+*The same morning, replayed three ways*
 
-| Shed batch above, waiting per replica | Goodput, req/s | Interactive in time | Batch in time | Batch refused |
-| --- | --- | --- | --- | --- |
-| 0 | 1.229 | 96.2% | 72.0% | 469 |
-| 1 | 0.987 | 76.9% | 58.4% | 326 |
-| 4 | 0.558 | 56.0% | 11.1% | 260 |
-| 16 | 0.488 | 52.2% | 4.1% | 198 |
+| Policy | Letter-assistant replica-minutes short | Evictions | Batch work lost, device-min |
+| --- | --- | --- | --- |
+| no classes | 497 | 0 | 0 |
+| serving first, `Never` evicts | 317 | 0 | 0 |
+| serving over batch, may evict | 4 | 2 | 74 |
 
-> **Refusing a request costs one request. Admitting it to a long queue costs several.** 469 refused of 1,842, and the hour is served.
+> **With no classes, the waiting training job took the nightly run's devices at minute 28.** It was first in line; the letter assistant ran on one replica until that job ended at minute 118.
 
-#### [day4#fairness-between-tenants-is-a-number] Priority alone made the hour less fair; shedding made it fairer
+#### [day4#preemption-evicted-the-job-with-a-deadline] Preemption took the job with a deadline, because the classes did not know it had one
 
-*Share of each tenant's requests served in time*
+*Two classes: serving 100000, batch 1000*
 
-| Policy | discharge | outpatient | records-batch | Jain's index |
-| --- | --- | --- | --- | --- |
-| first come, first served | 23.5% | 23.2% | 4.1% | 0.777 |
-| interactive first | 42.4% | 44.0% | 4.1% | 0.728 |
-| interactive first, shed batch | 96.1% | 96.2% | 72.0% | 0.984 |
+| Minute | Victim | Devices | Work lost, device-min |
+| --- | --- | --- | --- |
+| 10 | nightly run, last job | 2 | 44 |
+| 35 | imaging training | 2 | 30 |
 
-> **Jain's index:** 1.0 when all shares are equal, 1/n when one tenant takes everything. Report it beside the refusals: the index does not show them.
+- The scheduler evicts pods of the **lowest** value that frees enough room.
+- Both jobs had value 1000; among equals the replay takes the job that **started last**.
+- The nightly run went back in the queue behind training and missed its deadline by hours.
 
-#### [day4#check-priority-and-shedding] Interactive first, and still late
+> **Do not design around an order among equals.** Write the difference into the classes.
+
+#### [day4#a-class-for-work-with-a-deadline] A class for work with a deadline puts the loss where the owners agreed
+
+*serving 100000 · batch-deadline 10000 · batch 1000*
+
+| Policy | Letter-assistant replica-minutes short | Nightly run late, min | Batch work lost, device-min |
+| --- | --- | --- | --- |
+| serving over batch | 4 | over 195 | 74 |
+| serving, deadline batch, training | 4 | 0 | 54 |
+
+- **Serving.** Users are waiting now. Evicts anything below it.
+- **Batch with a deadline.** Finishes by a stated time. Evicts training when it must restart.
+- **Training.** Checkpoints and resumes. Pays for the morning peak.
+
+#### [day4#the-grace-period-decides-what-eviction-costs] The grace period decides what an eviction costs, and the replica pays for it
+
+*terminationGracePeriodSeconds on the training pods; a checkpoint takes 75 s*
+
+| Grace period, s | Letter-assistant replica-minutes short | Training work lost, device-min |
+| --- | --- | --- |
+| 0 | 3.2 | 54.3 |
+| 30, the default | 4.0 | 54.3 |
+| 90 | 6.0 | 0 |
+| 300 | 13.0 | 0 |
+
+> **Set it from the checkpoint write, with a margin, on the pods that are evicted.** Two replica-minutes buy back 54 device-minutes.
+
+#### [day4#who-may-use-the-top-class] If any team may name the top class, every team will
+
+*A ResourceQuota scoped by priority class*
+
+```yaml
+# file: serving-pods.yaml
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: serving-pods
+  namespace: letters
+spec:
+  hard:
+    pods: "6"
+  scopeSelector:
+    matchExpressions:
+    - scopeName: PriorityClass
+      operator: In
+      values: ["serving"]
+```
+
+- The API server lists `serving` as a **limited** class in its admission configuration.
+- A pod naming it is admitted only where a quota with this scope exists.
+- The quota also caps the class: six pods, one above today's peak.
+
+#### [day4#check-priority-and-preemption] The wrong job evicted
 
 *Checkpoint*
 
-**Question:** A gateway gives interactive requests priority over batch. During overload, interactive time to first token falls from minutes to about 12 seconds and stays there; the objective is 2. All replicas are full. What do you add?
+**Question:** Serving pods have priority 100000 and all batch pods 1000. At the morning peak a serving replica evicts the nightly indexing job, which then misses its deadline, while a long training job keeps running. What do you change?
 
-- A. A second, higher priority class for urgent interactive requests
-- B. A heavier prefix-affinity weight in the picker
-- C. Shedding of batch requests at a queue threshold chosen from a goodput sweep
-- D. A longer request timeout at the gateway
+- A. Set the serving class's preemption policy to Never
+- B. Raise the nightly job's grace period to five minutes
+- C. Give the deadline job its own class, valued between serving and training
+- D. Let the nightly job use the serving class
 
-#### [day4#lab-4-2] Priority and shedding at the gateway
+#### [day4#lab-4-2] Priority classes and a morning of preemption
 
 Lab 4.2 · 25 min
 
-Replay an overloaded hour, give interactive traffic priority over batch, shed batch at a queue threshold chosen by a sweep, and measure goodput per kind and fairness between tenants.
+Replay the morning ramp on five held devices with no classes, with two and with three priority classes, sweep the victims' grace period, and limit the top class to the letter assistant's namespace with a scoped quota.
 
-[D4_2_give_interactive_traffic.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_give_interactive_traffic.ipynb)
+[D4_2_priority_preemption.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb)
 
-- [ ] Replay the overloaded hour and read goodput per kind (4 min)
-- [ ] Give interactive requests priority in the queues (5 min)
-- [ ] Shed batch requests above a queue threshold (6 min)
-- [ ] Sweep the threshold and choose it by goodput (6 min)
-- [ ] Measure fairness between the tenants (4 min)
-- [ ] ✱ Stretch: A retry-after answer for the batch client
+- [ ] Replay the morning with no priority classes (4 min)
+- [ ] Write two priority classes and replay with preemption (6 min)
+- [ ] Add a class for the job with a deadline (5 min)
+- [ ] Sweep the grace period and choose it (6 min)
+- [ ] Limit the top class to the letter assistant's namespace (4 min)
+- [ ] ✱ Stretch: One replica more than the pool holds
 
-### Session 3: Capacity from first principles
+### Session 3: Accelerator capacity per device
 
-#### [day4#s3] Capacity from first principles
+#### [day4#s3] Accelerator capacity per device
 
 *Session 3*
 
 - Compute memory for weights and for the key-value cache of one sequence
-- Derive concurrency per accelerator from memory and from the engine's limit
-- Compute replicas for a target request rate with headroom
+- Derive sequences per accelerator from memory and from the engine's limit
+- Compute the devices a forecast peak needs, one replica per device, with headroom
 
-#### [day4#capacity-starts-from-four-facts] Capacity starts from four facts and a few lines of arithmetic
+#### [day4#capacity-starts-from-four-facts] Accelerator capacity starts from four facts and a few lines of arithmetic
 
-*Before any quotation*
+*Before any quotation or load test*
 
 - **The model.** Parameters, bytes each, layers, heads.
 - **The context.** Tokens a sequence may hold.
 - **The engine.** Sequences it serves within the objective; seconds a request stays.
 - **The forecast.** Peak requests a second, now and in a year.
 
+Each fact has a source: the model card, the product's requirement, a benchmark of the engine and the business forecast.
+
 > **This lab is done without AI assistance.** In the design review you will be asked to redo one line of it.
 
 #### [day4#weights-once-cache-per-sequence] The weights are paid once; the key-value cache is paid per sequence
 
-*What fills the device*
+*What fills the device · the cache formula of AE-206*
 
 - **Weights.** parameters × bytes per parameter 8 billion × 2 bytes = **14.9 GiB**
 - **Key-value cache.** 2 × layers × key-value heads × head dimension × bytes, per token
@@ -1884,6 +2472,9 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )
 | now | 1.3 | 42.9 | 9 | 5 | 1.75 kW |
 | in twelve months | 2.1 | 69.3 | 9 | 8 | 2.80 kW |
 
+- **In flight** means inside the service at once: 1.3 requests a second, each staying 33 s, keep about 43 inside.
+- Planning at 75% of the engine's 12 leaves a quarter free for a cold start, forecast error and a lost replica.
+
 #### [day4#check-capacity] A longer context, the same device
 
 *Checkpoint*
@@ -1895,11 +2486,11 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )
 - C. 3, a quarter of 12
 - D. 26, because memory is the larger limit
 
-#### [day4#lab-4-3] Memory, concurrency and replicas
+#### [day4#lab-4-3] Memory, sequences per device and devices for the forecast
 
 Lab 4.3 · 25 min
 
-Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas Khitab needs now and in twelve months, within 10% of the reference figures.
+Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas the letter assistant needs now and in twelve months, within 10% of the reference figures.
 
 [D4_3_compute_memory_concurrency.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb)
 
@@ -1918,11 +2509,11 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 
 - Compute monthly cost per accelerator for owned, cloud and sovereign capacity
 - Find the break-even utilisation between renting and owning
-- Allocate cost and energy to tenants and choose a hosting option under the placement rules
+- Compute the fleet's energy per thousand tokens and choose a hosting option under the placement rules
 
 #### [day4#classification-removes-options-before-price-does] Classification removes options before price compares them
 
-*Three places Khitab could run*
+*Three places the letter assistant could run*
 
 | Hosting option | Zone in the register | Patient letters (Restricted) | Public benchmark sets |
 | --- | --- | --- | --- |
@@ -1961,20 +2552,22 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 - **47.4%** above it, owning beats the sovereign provider on demand
 - **70.5%** above it, owning beats the global cloud on demand
 
-#### [day4#showback-and-energy-per-thousand-tokens] Showback gives each tenant its share; idle hours ride on every token
+#### [day4#idle-accelerators-still-draw-power] An idle accelerator still draws power, so energy per token falls as utilisation rises
 
-*One day of Khitab on five owned accelerators*
+*One day of the letter assistant on five owned accelerators*
 
-| Tenant | Output tokens | SAR for the day |
+|  | Today, 23% use | Fully used |
 | --- | --- | --- |
-| outpatient | 16.1 M | 443.05 |
-| discharge | 9.3 M | 256.60 |
-| referrals | 4.3 M | 119.45 |
+| draw per device | 128 W | 350 W |
+| energy for the day, site included | 21.5 kWh | 58.8 kWh |
+| output tokens | 29.7 M | 127 M |
+| Wh per 1,000 output tokens | 0.72 | 0.46 |
 
-- **0.72 Wh** per 1,000 output tokens at 23% utilisation, cooling included
-- **0.46 Wh** the same fleet fully used
+- A device draws **60 W** when idle and **350 W** at full use.
+- The site multiplies that draw by **1.4** for cooling and power conversion.
+- At 23% use, every token carries a share of the idle hours.
 
-> **Utilisation is an energy figure as much as a cost figure.** An idle accelerator still draws power.
+> **Utilisation is an energy figure as much as a cost figure.** The fleet's total draw is what the site must supply and cool.
 
 #### [day4#check-hosting-options] The cheapest row
 
@@ -1991,14 +2584,14 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 
 Lab 4.4 · 25 min
 
-Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, write showback per tenant with energy per thousand tokens, and choose the capstone scenario.
+Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, compute the fleet's energy per thousand tokens, and choose the capstone scenario.
 
 [D4_4_fill_cost_model.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb)
 
 - [ ] Compute the on-premises cost per accelerator-month (6 min)
 - [ ] Price the same fleet in the cloud and at the sovereign provider (4 min)
 - [ ] Find the break-even utilisation (5 min)
-- [ ] Write showback per tenant with energy per thousand tokens (6 min)
+- [ ] Compute the fleet's energy per thousand tokens (6 min)
 - [ ] Remove the options the register forbids and choose the capstone scenario (4 min)
 - [ ] ✱ Stretch: A one-year reservation in the cloud price
 
@@ -2007,7 +2600,7 @@ Fill a cost model for on-premises, cloud and sovereign capacity from synthetic p
 *Day 4 recap*
 
 - **Count what arrived in time.** Goodput on the same trace, replicas and objective. Queue first, cache second.
-- **Choose who waits.** Priority orders the queue; shedding protects it. Report fairness beside the refusals.
+- **Choose who is evicted.** Values that the owners sign, a class for deadlines, a grace period set from the checkpoint.
 - **Arithmetic, then price.** Memory, concurrency, replicas; the register before the price sheet; utilisation decides.
 
 #### [day4#tomorrow-capstone] A hardened cluster and its design review
@@ -2036,7 +2629,7 @@ AI Engineering Track · 4 teaching days + capstone day · 10 min talk and demo �
 - **Deadline · publish**: The public repository, with the evidence files and run logs committed
 - **Afternoon · design reviews**: Fifteen minutes per pair: the audit, a live re-run, one scheduling decision, questions
 
-#### [capstone#the-provided-cluster] Mihwar, with two tenants and a number of gaps
+#### [capstone#the-provided-cluster] The platform, with two tenants and a number of gaps
 
 *What you receive*
 
@@ -2056,7 +2649,7 @@ robust_controller            MUST     FAIL
 restricted_placement         COURSE   FAIL
 ```
 
-- Three nodes, twelve devices, Khitab already serving.
+- Three nodes, twelve devices, the letter assistant already serving.
 - The audit says **what** fails. Finding **why** is the work.
 - Every check writes an evidence file with a timestamp.
 

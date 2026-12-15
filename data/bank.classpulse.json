@@ -10,7 +10,7 @@
       },
       {
         "code": "LO2",
-        "description": "Configure queues, quotas, borrowing and all-or-nothing admission for three teams, given a recorded week of training and batch job submissions"
+        "description": "Configure queues, quotas, borrowing, all-or-nothing admission and priority classes with preemption for three tenants, given a recorded week of job submissions and a morning of serving demand"
       },
       {
         "code": "LO3",
@@ -18,7 +18,7 @@
       },
       {
         "code": "LO4",
-        "description": "Evaluate an inference-aware gateway against round-robin routing for goodput, latency and fairness between tenants, given a mixed interactive and batch trace replayed against several replicas"
+        "description": "Evaluate an inference-aware gateway against round-robin routing for goodput, latency and the share of each tenant served within the objective, given a mixed interactive and batch trace replayed against several replicas"
       },
       {
         "code": "LO5",
@@ -63,8 +63,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 14
     },
     {
@@ -99,14 +99,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 24
     },
     {
       "id": "check-sharing-is-not-isolation-q1",
       "type": "single",
-      "prompt": "One 48 GiB device is free. The imaging team's notebook needs 10 GiB and Khitab needs one more 14 GiB replica. The platform offers time-slicing only. What do you do?",
+      "prompt": "One 48 GiB device is free. The imaging team's notebook needs 10 GiB and the letter assistant needs one more 14 GiB replica. The platform offers time-slicing only. What do you do?",
       "options": [
         "Time-slice the device between both, since 24 GiB fits in 48",
         "Taint the device so that only one of them is scheduled at a time",
@@ -135,8 +135,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 33
     },
     {
@@ -171,14 +171,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 41
     },
     {
       "id": "review-day-1-q1",
       "type": "single",
-      "prompt": "The driver has published a taint with effect None on a device that three Khitab pods share. You must empty the device today. What do you apply?",
+      "prompt": "The driver has published a taint with effect None on a device that three letter-assistant pods share. You must empty the device today. What do you apply?",
       "options": [
         "Delete the three pods and let the deployment recreate them",
         "A DeviceTaintRule for that device with effect NoExecute",
@@ -207,8 +207,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 3
     },
     {
@@ -243,9 +243,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 11
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 15
     },
     {
       "id": "check-borrowing-needs-reclaim-q1",
@@ -255,7 +255,7 @@
         "Imaging jobs holding borrowed devices are evicted until 2 are free",
         "The nightly run waits until an imaging job finishes",
         "All five imaging jobs are evicted and queued again",
-        "The nightly run borrows two devices from khitab-dev"
+        "The nightly run borrows two devices from letters-dev"
       ],
       "key": {
         "indices": [
@@ -279,9 +279,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 19
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 27
     },
     {
       "id": "check-partly-placed-q1",
@@ -315,14 +315,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 27
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 39
     },
     {
       "id": "check-placement-policy-q1",
       "type": "single",
-      "prompt": "A placement policy for Restricted namespaces exists and its expression is correct. A deployment with no hosting zone is still accepted in the khitab namespace. What do you check first?",
+      "prompt": "A placement policy for Restricted namespaces exists and its expression is correct. A deployment with no hosting zone is still accepted in the letters namespace. What do you check first?",
       "options": [
         "Whether the nodes carry the hosting-zone label",
         "The binding: its actions and the namespaces it selects",
@@ -351,9 +351,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 36
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 51
     },
     {
       "id": "review-day-2-q1",
@@ -387,14 +387,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 3
     },
     {
       "id": "check-serving-operators-q1",
       "type": "single",
-      "prompt": "Khitab runs two replicas from an inference service whose weights are given by tag. After a node drain, clinicians report that the same letter is drafted in two different styles. Nobody applied a change. What is the most likely cause?",
+      "prompt": "The letter assistant runs two replicas from an inference service whose weights are given by tag. After a node drain, clinicians report that the same letter is drafted in two different styles. Nobody applied a change. What is the most likely cause?",
       "options": [
         "The tag was moved, and the restarted replica resolved it to new weights",
         "The restarted replica was placed on a different device",
@@ -423,9 +423,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 9
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 14
     },
     {
       "id": "check-autoscaling-signal-q1",
@@ -459,9 +459,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 17
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 26
     },
     {
       "id": "check-cold-start-q1",
@@ -495,9 +495,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 24
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 38
     },
     {
       "id": "check-node-scaling-q1",
@@ -531,9 +531,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 31
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 50
     },
     {
       "id": "review-day-3-q1",
@@ -567,19 +567,19 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 3
     },
     {
       "id": "check-inference-aware-routing-q1",
       "type": "single",
-      "prompt": "A vendor shows that its gateway completes 9% more requests per second than round robin. Khitab's objective is a first token within 2 seconds. Which evidence would let you recommend it?",
+      "prompt": "A vendor shows that its gateway completes 9% more requests per second than round robin. The letter assistant's objective is a first token within 2 seconds. Which evidence would let you recommend it?",
       "options": [
         "The same result on a longer run of the vendor's test",
         "A higher share of prefix-cache hits than round robin",
         "The same throughput on fewer replicas of a faster device",
-        "Goodput against the 2-second objective, on Khitab's own trace and replicas, for both policies"
+        "Goodput against the 2-second objective, on the letter assistant's own trace and replicas, for both policies"
       ],
       "key": {
         "indices": [
@@ -603,19 +603,19 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 10
     },
     {
-      "id": "check-priority-and-shedding-q1",
+      "id": "check-priority-and-preemption-q1",
       "type": "single",
-      "prompt": "A gateway gives interactive requests priority over batch. During overload, interactive time to first token falls from minutes to about 12 seconds and stays there; the objective is 2. All replicas are full. What do you add?",
+      "prompt": "Serving pods have priority 100000 and all batch pods 1000. At the morning peak a serving replica evicts the nightly indexing job, which then misses its deadline, while a long training job keeps running. What do you change?",
       "options": [
-        "A second, higher priority class for urgent interactive requests",
-        "A heavier prefix-affinity weight in the picker",
-        "Shedding of batch requests at a queue threshold chosen from a goodput sweep",
-        "A longer request timeout at the gateway"
+        "Set the serving class's preemption policy to Never",
+        "Raise the nightly job's grace period to five minutes",
+        "Give the deadline job its own class, valued between serving and training",
+        "Let the nightly job use the serving class"
       ],
       "key": {
         "indices": [
@@ -623,25 +623,25 @@
         ]
       },
       "lo": [
-        "LO4"
+        "LO2"
       ],
       "weight": 1,
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Slots are held by sequences already admitted. Only admitting less work shortens the wait for a slot.",
+      "explanation": "The scheduler evicts the lowest value first. A deadline counts only once it is written into the values.",
       "misconceptions": [
-        "Reorders a queue that is already ordered: the wait is for a slot, not for a place in line",
-        "Improves which replica is chosen when every replica is full: there is no better replica to find",
+        "Stops all eviction and leaves the replica waiting for a device until some job ends",
+        "Saves the job's work at each eviction and does not change which job is chosen",
         "",
-        "Lets the queue grow longer before anything is refused: more late answers, not fewer"
+        "Puts a batch job level with serving, so no replica can evict it, and empties the top class of meaning"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 17
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 20
     },
     {
       "id": "check-capacity-q1",
@@ -675,9 +675,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 24
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 27
     },
     {
       "id": "check-hosting-options-q1",
@@ -711,9 +711,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 31
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 34
     },
     {
       "id": "q-devices-01",
@@ -747,8 +747,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 11
     },
     {
@@ -758,7 +758,8 @@
       "options": [
         "The assistant: with fewer replicas it serves nobody",
         "The nightly job: with fewer devices it cannot finish its run",
-        "The training job: its workers wait for a missing one"
+        "The training job: its workers wait for a missing one",
+        "None of them: each works, more slowly, with three quarters of its devices"
       ],
       "key": {
         "indices": [
@@ -776,13 +777,14 @@
       "misconceptions": [
         "Treats slower as stopped: fewer replicas serve fewer requests, late",
         "Treats longer as impossible: it finishes later with fewer devices",
-        ""
+        "",
+        "Treats every workload as elastic: workers that exchange data every step need all of them"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 9
     },
     {
@@ -817,9 +819,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 13
+    },
+    {
+      "id": "q-devices-04",
+      "type": "single",
+      "prompt": "The platform's inventory and a failing Deployment:\nNode n1: 4 devices, 2 with 24 GiB and 2 with 48 GiB of memory;\nNode n2: 4 devices, 1 with 24 GiB and 3 with 48 GiB;\nDeployment: one replica asks for 1 device by count and needs 30 GiB;\nLast 8 starts: 3 ended out of memory on a 24 GiB device.\nThe team wants every start to land on a device that fits. Which change does that?",
+      "options": [
+        "Request the device through a claim whose selector requires at least 30 GiB of memory",
+        "Pin the replica to node n2 with a node selector, since most of its devices are large",
+        "Ask for 2 devices by count, so that the replica always has 48 GiB or more",
+        "Keep the count and restart failed replicas until they land on a large device"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "A count says how many devices, not which. Both nodes hold both sizes, so no node rule can choose. A selector on the device's memory matches only the 48 GiB devices, 5 of the 8.",
+      "misconceptions": [
+        "",
+        "A node rule cannot choose a device: 1 device in 4 on node n2 is still 24 GiB",
+        "Memory does not pool across devices for one replica, and the second device is held for nothing",
+        "Leaves placement to chance: 3 starts in 8 fail, and each failure costs a cold start"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 11
     },
     {
       "id": "q-claims-01",
@@ -851,8 +889,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 21
     },
     {
@@ -887,8 +925,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 23
     },
     {
@@ -921,9 +959,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 22
+    },
+    {
+      "id": "q-claims-04",
+      "type": "single",
+      "prompt": "The letter assistant runs 5 replicas, and each replica needs about 30 GiB of device memory for a 14 GiB model and its cache; the cluster's devices have 48 GiB each. An engineer wrote one ResourceClaim for one device and named it in the Deployment's pod template. After the rollout, all 5 pods run on the same device and 4 of them fail out of memory. What should the engineer change?",
+      "options": [
+        "Raise the claim to 5 devices, so the single claim holds enough devices for every replica",
+        "Add pod anti-affinity, so the 5 replicas must start on different nodes",
+        "Name a ResourceClaimTemplate in the pod template, so each replica gets its own claim and device",
+        "Reduce the Deployment to 1 replica, because a claim can serve only one pod"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "A claim is one allocation, and every pod that names it shares it. A claim template creates one claim for each pod, so each replica gets its own device.",
+      "misconceptions": [
+        "Every pod that names one claim shares all of its devices: each replica would see all 5",
+        "The claim is allocated on one node; pods that name it can run only there, and the rest stay pending",
+        "",
+        "A claim can be shared by design; this gives up four fifths of the capacity"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 21
     },
     {
       "id": "q-sharing-01",
@@ -946,8 +1020,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "replicas",
       "slide": 27
     },
@@ -958,7 +1032,8 @@
       "options": [
         "Effect None",
         "Effect NoSchedule",
-        "Effect NoExecute, set on the device"
+        "Effect NoExecute, set on the device",
+        "Cordon the whole node, so that nothing new is placed on it"
       ],
       "key": {
         "indices": [
@@ -976,13 +1051,14 @@
       "misconceptions": [
         "Assumes an informational taint keeps pods away: effect None only informs",
         "",
-        "Reaches for the strongest effect: NoExecute evicts the two running pods"
+        "Reaches for the strongest effect: NoExecute evicts the two running pods",
+        "Cordoning stops new pods on every device of the node, including the healthy ones"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 30
     },
     {
@@ -1017,9 +1093,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 32
+    },
+    {
+      "id": "q-sharing-04",
+      "type": "single",
+      "prompt": "The platform has one free 48 GiB device this quarter, and two tenants want it. The letter assistant's new evaluation replica handles Restricted patient letters and needs 14 GiB. A team of analysts wants to run a benchmark on Public data that needs 20 GiB. The benchmark runs for 3 days without a pause, and the evaluation replica must stay up all week. The data protection officer requires that no process of one tenant can read or exhaust the other's device memory. The device supports hardware partitioning into 2 halves of 24 GiB. The platform lead lists four ways to share it. Which option meets every requirement?",
+      "options": [
+        "Time-slicing, since each tenant's process runs alone on the device during its own slice",
+        "One shared device, with each tenant's engine capped at its own share of 14 and 20 GiB",
+        "The two workloads one after the other, with the evaluation replica stopped during the benchmark",
+        "Two hardware partitions of 24 GiB, one for each tenant, each with its own memory"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 120,
+      "displayMode": "full",
+      "explanation": "Only partitions separate memory, and 14 GiB and 20 GiB each fit in 24 GiB. Time-slicing and engine caps leave one memory space; running in turn stops the replica for 3 days.",
+      "misconceptions": [
+        "Time-slicing shares one memory space: one process can exhaust it and the neighbour fails",
+        "A cap inside each engine is a setting its tenant controls; nothing in the device stops one process reading or exhausting the other's memory",
+        "Stops the evaluation replica for 3 days, which the service cannot accept",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 28
     },
     {
       "id": "q-metrics-01",
@@ -1053,8 +1165,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 37
     },
     {
@@ -1087,8 +1199,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 40
     },
     {
@@ -1123,9 +1235,82 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 39
+    },
+    {
+      "id": "q-metrics-04",
+      "type": "single",
+      "prompt": "A one-day report from the platform's device metrics:\nDevices held: 8 of 8; mean utilisation of held devices: 40%;\nImaging training: 3 devices held all day; mean utilisation 88%;\nLetter assistant: 3 devices held all day; mean utilisation 9%; 71% in the busiest hour;\nIndexing job: 2 devices held all day; its job runs 4 of 24 hours at 90%; mean 15%.\nA finance analyst proposes taking 1 device from each tenant. Which response does the report support?",
+      "options": [
+        "Take a device from the letter assistant, since a mean of 9% on 3 devices fits easily on 2",
+        "Release the indexing job's 2 devices outside its 4-hour run; they are held and idle 20 hours a day",
+        "Take 1 device from each tenant, because 40% use means about 5 devices sit idle",
+        "Change nothing, because all 8 devices are held and the platform is therefore full"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Held is not used, and a mean hides the shape. The indexing job needs its devices 4 hours a day; the letter assistant at 71% of 3 devices would overflow 2; training at 88% would lose a third of its throughput.",
+      "misconceptions": [
+        "Sizes to the mean: at 71% of 3 devices in the busiest hour, 2 devices would overflow",
+        "",
+        "Averages tenants with different shapes: training at 88% would lose a third of its throughput",
+        "Takes held for used: holding a device says nothing about the work done on it"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 37
+    },
+    {
+      "id": "q-metrics-05",
+      "type": "multi",
+      "prompt": "The letter assistant's team asks to add labels to the device metrics that the platform exports every 15 seconds. The metrics are copied to 3 systems and kept for 13 months. The Personal Data Protection Law (PDPL) requires that personal data be limited to what each purpose needs. The team proposes four labels. Which TWO labels may be added? (Choose TWO.)",
+      "options": [
+        "The patient's record number, so that a slow letter can be traced to its case",
+        "The tenant's namespace, which the platform already knows for every pod it runs",
+        "The requesting clinician's user name, so that use can be shown for each person",
+        "The version of the model that the replica serves, taken from the Deployment's labels"
+      ],
+      "key": {
+        "indices": [
+          1,
+          3
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "A label is copied to every system that stores the metric. Namespace and model version describe the platform; record numbers and user names are personal data that device monitoring does not need.",
+      "misconceptions": [
+        "Copies personal data into 3 systems for 13 months, beyond what device monitoring needs",
+        "",
+        "Copies personal data into every metrics store, and one series per person floods them",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 40
     },
     {
       "id": "q-queues-01",
@@ -1159,8 +1344,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 7
     },
     {
@@ -1195,9 +1380,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 9
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 11
     },
     {
       "id": "q-queues-03",
@@ -1229,9 +1414,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 6
+    },
+    {
+      "id": "q-queues-04",
+      "type": "single",
+      "prompt": "Three cluster queues have nominal quotas of 4, 2 and 2 devices, and none of them belongs to a cohort. The imaging queue runs job J1 on its 4 devices. The records queue has 2 devices of unused quota and nothing pending. Imaging submits job J2, which asks for 2 devices. What happens to J2?",
+      "options": [
+        "It is admitted against the records queue's unused quota and gives it back when records needs it",
+        "It evicts J1, because a newer job of the same team goes before a running one",
+        "It is admitted at once, and its pods wait in the scheduler until devices are free",
+        "It waits in the imaging queue until J1 ends, because without a cohort no quota is lent"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "A queue lends idle quota only to queues in its cohort. Without one, J2 waits for its own queue's quota, even while the records queue's quota sits unused.",
+      "misconceptions": [
+        "Describes borrowing, which needs the queues to share a cohort",
+        "Invents preemption by age: preemption follows priority and is off unless configured",
+        "Confuses admission with scheduling: admission checks quota first and admits nothing beyond it",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 7
     },
     {
       "id": "q-borrow-01",
@@ -1265,9 +1486,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 14
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 18
     },
     {
       "id": "q-borrow-02",
@@ -1301,9 +1522,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 16
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 21
     },
     {
       "id": "q-borrow-03",
@@ -1326,10 +1547,46 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "%",
-      "slide": 18
+      "slide": 25
+    },
+    {
+      "id": "q-borrow-04",
+      "type": "single",
+      "prompt": "The imaging team trains on 2 devices borrowed from the records queue's idle quota. When records submits work, the devices are reclaimed by evicting the training job. This happens about 5 times a week, at random moments. The job writes a checkpoint every 60 minutes and resumes from the last one. How much training does the team expect to lose each week, and how much with checkpoints every 20 minutes?",
+      "options": [
+        "About 10 device-hours a week, and about 3.3 device-hours with checkpoints every 20 minutes",
+        "About 5 device-hours a week, and about 1.7 device-hours with checkpoints every 20 minutes",
+        "About 2.5 device-hours a week, and about 0.8 device-hours with checkpoints every 20 minutes",
+        "About 5 device-hours a week either way, because checkpoints do not change how often reclaim happens"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "An eviction at a random moment loses half an interval on average, on both devices: 5 × 0.5 h × 2 = 5 device-hours. Every 20 minutes: 5 × (1/6) h × 2 ≈ 1.7.",
+      "misconceptions": [
+        "Assumes each eviction loses a whole interval; at a random moment it loses half on average",
+        "",
+        "Counts one device: the job loses its work on both devices it holds",
+        "Confuses how often evictions happen with what each one costs"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 25
     },
     {
       "id": "q-gang-01",
@@ -1363,9 +1620,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 23
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 31
     },
     {
       "id": "q-gang-02",
@@ -1397,9 +1654,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 25
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 34
     },
     {
       "id": "q-gang-03",
@@ -1433,9 +1690,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 26
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 37
+    },
+    {
+      "id": "q-gang-04",
+      "type": "single",
+      "prompt": "A cluster has 8 free devices. Three distributed training jobs arrive together, each with 4 workers that need 1 device each. Their pods are created at once, and the scheduler places them as room allows: 3, 3 and 2 workers. No job can train, and all 8 devices stay held. Which change prevents this state?",
+      "options": [
+        "Restart any job whose workers are not all running after 10 minutes of waiting",
+        "Raise the teams' quotas, so that all 3 jobs are admitted together at the same time",
+        "Admit each job through a queue as one unit: all of its workers or none",
+        "Spread each job's workers across racks with a topology rule, so no rack fills first"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "A distributed job trains only with all its workers. Admitting whole jobs against 8 devices starts 2 of them; the third holds no device while it waits.",
+      "misconceptions": [
+        "Recovers after the deadlock and repeats it: devices sit idle until each timeout",
+        "Quota is not devices: 12 workers still do not fit on 8 devices",
+        "",
+        "Changes where workers go, not whether a job gets all of them"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 31
     },
     {
       "id": "q-placement-01",
@@ -1469,9 +1762,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 34
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 47
     },
     {
       "id": "q-placement-02",
@@ -1503,9 +1796,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 35
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 49
     },
     {
       "id": "q-placement-03",
@@ -1539,9 +1832,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 35
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 49
+    },
+    {
+      "id": "q-placement-04",
+      "type": "single",
+      "prompt": "The authority's register classifies patient letters as Restricted personal data. Its rule allows Restricted workloads only on nodes in the authority's own data centre or in a cloud region in the Kingdom. Nodes carry a zone label with one of three values: authority-dc, sovereign-cloud and global-cloud. Last month a new team deployed a drafting service without any placement rule, and for 6 days its pods ran on global-cloud nodes. The Personal Data Protection Law (PDPL) limits the transfer of personal data outside the Kingdom. The data protection officer asks for a control that also covers teams that have not joined yet, and for evidence that it works. Which control should the platform lead choose?",
+      "options": [
+        "A node selector for the permitted zones in every team's Deployment, checked once in review",
+        "A taint on global-cloud nodes, with its toleration in the shared template that Public teams use",
+        "An admission policy rejecting pods without a permitted-zone rule unless the namespace is registered Public, tested both ways",
+        "A monthly audit that compares running pods with the register and reports to the officer"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 120,
+      "displayMode": "full",
+      "explanation": "Only admission covers pods that nobody has reviewed, and it denies by default until a namespace is registered Public. Tests that a non-compliant pod is rejected and a compliant one admitted are the evidence the officer asked for.",
+      "misconceptions": [
+        "Depends on every author remembering: the next new team repeats last month",
+        "New teams copy the shared template and its toleration; nothing checks the data a pod handles, and nothing proves the rule",
+        "",
+        "Detects the transfer weeks after the personal data has left the Kingdom"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 46
     },
     {
       "id": "q-serving-01",
@@ -1573,9 +1902,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 8
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 13
     },
     {
       "id": "q-serving-02",
@@ -1609,8 +1938,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 6
     },
     {
@@ -1643,9 +1972,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 7
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 11
+    },
+    {
+      "id": "q-serving-04",
+      "type": "single",
+      "prompt": "Records from a release of the letter assistant's model weights:\nEvaluation report: weights letters-weights:v7, digest sha256:4be1, passed all gates;\nDeployment manifest: weights letters-weights:v7;\nRegistry log: tag v7 moved to a new push 2 days after the evaluation;\nRunning pods: weights with digest sha256:9a02.\nThe served letters changed tone, and nobody approved new weights. Which rule prevents this?",
+      "options": [
+        "Reference weights by the digest that passed evaluation, and reject manifests without a digest",
+        "Forbid pushes to the registry for 30 days after an evaluation has passed",
+        "Run the evaluation again each time a pod restarts, to catch a tag that moved",
+        "Use longer release tags such as v7.0.1, so that each release has a unique name"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "A tag is a name that anyone with access can move; a digest is the content itself. Deploying the digest that passed evaluation makes what ships the same as what was tested.",
+      "misconceptions": [
+        "",
+        "Guards one route by process: the tag is still a name that can be moved",
+        "Checks after the new weights already serve, at the cost of an evaluation per restart",
+        "A longer tag is still a movable name; only the digest names the content"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 13
     },
     {
       "id": "q-autoscale-01",
@@ -1668,10 +2033,10 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "replicas",
-      "slide": 12
+      "slide": 17
     },
     {
       "id": "q-autoscale-02",
@@ -1703,9 +2068,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 12
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 17
     },
     {
       "id": "q-autoscale-03",
@@ -1739,9 +2104,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 16
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 21
+    },
+    {
+      "id": "q-autoscale-04",
+      "type": "single",
+      "prompt": "The autoscaler of the letter assistant's predictor reads:\nMetric: requests in flight, averaged over replicas;\nTarget: 9 requests in flight per replica;\nCurrent replicas: 4;\nRequests in flight across all replicas: 52.\nThe engine serves at most 12 sequences within the objective. How many replicas does the autoscaler ask for?",
+      "options": [
+        "6 replicas: 52 requests in flight over 9 per replica is 5.8, rounded up",
+        "4 replicas: each replica holds 13, close enough to the target to leave it as it is",
+        "8 replicas: 52 over 9 is 5.8, and a quarter more is added for headroom",
+        "5 replicas: 52 requests in flight over the engine's limit of 12, rounded up"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "The rule is replicas × (metric ÷ target), rounded up: 4 × 13 ÷ 9 = 5.8, so 6. The target of 9 out of 12 already holds the headroom.",
+      "misconceptions": [
+        "",
+        "Treats a 44% excess as noise: the default tolerance is 10%",
+        "Adds headroom twice: the target of 9 out of 12 already holds it",
+        "Scales to the engine's limit and leaves no headroom: the target is 9, not 12"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 21
     },
     {
       "id": "q-coldstart-01",
@@ -1764,10 +2165,10 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "s",
-      "slide": 20
+      "slide": 29
     },
     {
       "id": "q-coldstart-02",
@@ -1801,9 +2202,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 21
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 31
     },
     {
       "id": "q-coldstart-03",
@@ -1837,9 +2238,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 23
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 35
+    },
+    {
+      "id": "q-coldstart-04",
+      "type": "single",
+      "prompt": "An internal policy-search tool gets about 30 requests a day, all within a 9-hour working day. Its objective is a first token within 5 seconds for 90% of requests. A replay with scale to zero after 10 idle minutes shows 21 of 30 requests arriving at zero replicas. A cold start with cached weights takes 45 seconds, and a replica costs SAR 9 an hour. What should the team do?",
+      "options": [
+        "Scale to zero all day, and accept that the first request after each idle spell is slow",
+        "Keep 1 replica all day and night, so no request ever pays a cold start, for SAR 216 a day",
+        "Keep scale to zero, and pre-pull the image on every node so cold starts are faster",
+        "Keep 1 replica warm in the working day and scale to zero at night, for SAR 81 a day"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "21 of 30 requests, 70%, would wait 45 seconds, and the objective allows 10%. One warm replica for 9 hours costs 9 × 9 = SAR 81; the 15 night hours have no requests to serve.",
+      "misconceptions": [
+        "The objective counts requests: 21 of 30, 70%, would wait 45 seconds, and it allows 10%",
+        "Pays for 15 idle hours each night when no request arrives",
+        "The weights are already cached: 45 seconds is the start with the cache, nine times the 5-second objective",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 33
     },
     {
       "id": "q-nodes-01",
@@ -1862,10 +2299,10 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "accelerator-hours",
-      "slide": 27
+      "slide": 41
     },
     {
       "id": "q-nodes-02",
@@ -1897,9 +2334,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 29
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 45
     },
     {
       "id": "q-nodes-03",
@@ -1933,9 +2370,45 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 30
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 47
+    },
+    {
+      "id": "q-nodes-04",
+      "type": "single",
+      "prompt": "Node groups and a pending pod on the platform:\nGroup l48-x4: 4 devices of 48 GiB per node; 7 minutes to provision; SAR 40 per node-hour;\nGroup s24-x2: 2 devices of 24 GiB per node; 4 minutes to provision; SAR 14 per node-hour;\nPending pod: asks for 1 device by count; its model needs 30 GiB;\nNode autoscaler: adds the cheapest group that fits the request.\nWhat happens next, and what fixes it?",
+      "options": [
+        "An l48 node is added, because the autoscaler reads the model's memory need from the pod",
+        "An s24 node is added and the pod fails on it; request the device by memory so l48 is chosen",
+        "An s24 node is added and the pod fails; keep 1 l48 node always on as a minimum",
+        "Nothing is added until the provisioning time of 7 minutes is shortened to 4"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "The autoscaler sees only the request, and 1 device by count fits the cheaper group. A request that states 30 GiB or more makes the s24 group unfit, so the l48 group is added.",
+      "misconceptions": [
+        "The autoscaler sees only the request, and a count of 1 fits the cheaper group",
+        "",
+        "Pays idle node-hours all the time and leaves the request pointing at the wrong group",
+        "Provisioning time changes when a node arrives, not which group is chosen"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 44
     },
     {
       "id": "q-routing-01",
@@ -1958,8 +2431,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "requests/s",
       "slide": 7
     },
@@ -1995,8 +2468,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 5
     },
     {
@@ -2031,77 +2504,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 9
-    },
-    {
-      "id": "q-shed-01",
-      "type": "single",
-      "prompt": "During overload a gateway gives interactive requests priority over batch requests. Interactive requests improve and most are still late. Why?",
-      "options": [
-        "Batch requests ignore the priority setting",
-        "Priority orders the queue; the slots stay occupied",
-        "The picker sends interactive requests to the replica that is fullest"
-      ],
-      "key": {
-        "indices": [
-          1
-        ]
-      },
-      "lo": [
-        "LO4"
-      ],
-      "weight": 1,
-      "scored": true,
-      "timer": 60,
-      "displayMode": "full",
-      "explanation": "A request at the head of the queue still waits for a slot. Only admitting less work frees slots sooner.",
-      "misconceptions": [
-        "Assumes the mechanism failed: the queue is ordered as asked",
-        "",
-        "Blames routing when every replica is full"
-      ],
-      "liveContext": false,
-      "basis": "best",
-      "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 14
-    },
-    {
-      "id": "q-shed-02",
-      "type": "single",
-      "prompt": "A sweep of the shedding threshold for batch requests (waiting requests per replica) gives goodput of 1.20 requests a second at 0, 0.75 at 2 and 0.49 at 8. Which threshold do you choose, and what does a refused client receive?",
-      "options": [
-        "8: it refuses the fewest batch requests; the client receives nothing",
-        "2: a compromise between the tenants; the client receives a late answer",
-        "0: it has the highest goodput; the client is told when to retry"
-      ],
-      "key": {
-        "indices": [
-          2
-        ]
-      },
-      "lo": [
-        "LO4"
-      ],
-      "weight": 1,
-      "scored": true,
-      "timer": 60,
-      "displayMode": "full",
-      "explanation": "Refusing a request costs one request; admitting it to a long queue costs several. A refusal should say when to come back.",
-      "misconceptions": [
-        "Counts refusals and not served requests: admitted requests arrive late and delay others",
-        "Splits the difference although goodput falls for both kinds",
-        ""
-      ],
-      "liveContext": false,
-      "basis": "best",
-      "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 15
     },
     {
       "id": "q-shed-03",
@@ -2124,9 +2529,154 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 7
+    },
+    {
+      "id": "q-routing-04",
+      "type": "single",
+      "prompt": "A gateway sees three replicas of the letter assistant when a new letter request arrives:\nReplica R1: 9 requests waiting; 12 running; holds this request's prefix in its cache;\nReplica R2: 0 waiting; 7 running; no cached prefix;\nReplica R3: 3 waiting; 12 running; no cached prefix;\nEach replica served 210 requests in the last hour; the engine runs at most 12 at once.\nA cached prefix saves about 0.5 seconds of prefill. Where should a queue-aware picker with a small prefix weight send the request?",
+      "options": [
+        "Replica R1: the cached prefix saves prefill, and saved work makes every request faster",
+        "Replica R3: it is next in turn, and turns keep the 3 request counts equal",
+        "Replica R2: it has 5 free slots and no queue, which outweighs 0.5 seconds of cache",
+        "Any of the three: each served 210 requests, so the load is already balanced"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Replica R2 starts the request at once. On R1 it waits behind 9 others for a slot that each holds for many seconds; the cache saves half a second.",
+      "misconceptions": [
+        "Follows the cache into a queue of 9 requests, each holding a slot for many seconds",
+        "Round robin: equal counts hide unequal work, as the queues show",
+        "",
+        "Takes equal request counts for equal load"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 8
+    },
+    {
+      "id": "q-priority-01",
+      "type": "single",
+      "prompt": "Which PriorityClass setting lets a class's pods move ahead in the scheduling queue without ever evicting another pod?",
+      "options": [
+        "globalDefault: true",
+        "preemptionPolicy: Never",
+        "value: 1000000000",
+        "value: 0"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 60,
+      "displayMode": "full",
+      "explanation": "Never keeps the place in the queue that the value gives and takes away the right to evict.",
+      "misconceptions": [
+        "Sets the class for pods that name none; it says nothing about eviction",
+        "",
+        "The highest value a user class may take puts pods first in the queue, and they still evict lower pods to get a device",
+        "A low value moves pods back in the queue, not ahead"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 14
+    },
+    {
+      "id": "q-priority-02",
+      "type": "single",
+      "prompt": "One node with 5 devices, all held, when a new pod arrives:\nPending: letters-3, class serving, value 100000, needs 1 device;\nRunning: train-a, class batch, value 1000, started 3 hours ago, 2 devices;\nRunning: index-b, class batch-deadline, value 10000, started 40 minutes ago, 1 device;\nRunning: eval-c, class batch, value 1000, started 10 minutes ago, 1 device;\nRunning: letters-2, class serving, value 100000, 1 device.\nThe serving class may preempt lower priorities. Which pod is evicted?",
+      "options": [
+        "train-a alone: it has the lowest value and frees the most devices, 2 at once",
+        "index-b alone: any pod below serving may go, and it holds the 1 device needed",
+        "train-a and eval-c together: every pod with the lowest value is evicted",
+        "eval-c alone: it has the lowest value, started last, and its 1 device is enough"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "The scheduler evicts the fewest lower-priority pods that make room. It keeps higher values first and, among equal values, the pod that started earlier, so eval-c alone goes.",
+      "misconceptions": [
+        "Evicts more than needed: the scheduler keeps every pod it can and frees just enough room",
+        "Ignores the order: pods with the lowest value are evicted first",
+        "Evicts a whole class: preemption takes the fewest pods that make room",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "slide": 16
+    },
+    {
+      "id": "q-priority-03",
+      "type": "multi",
+      "prompt": "The shared cluster has two priority classes: serving at 100000 for the letter assistant's replicas and batch at 1000 for all other work. Last week's incident review found two problems. First, at the morning peak a new letter-assistant replica twice evicted the nightly indexing job, which must finish before the clinics open, while training pods in the batch class held 4 devices. Each eviction lost about 50 minutes of work since the job's last checkpoint, and the job finished 70 minutes late. Second, the imaging team set the serving class on its training pods, and a letter-assistant replica waited 20 minutes for a device that training held. The platform lead wants both problems fixed in the cluster. Which TWO changes address the evidence? (Choose TWO.)",
+      "options": [
+        "Raise the grace period of the letter assistant's replicas to 120 seconds, so that evictions end cleanly",
+        "Set the serving class to preemptionPolicy Never, so that no job is evicted at the peak",
+        "Add a class between serving and batch, and assign it only to jobs with a deadline",
+        "Limit the serving class to the letter assistant's namespace with a quota scoped by priority class"
+      ],
+      "key": {
+        "indices": [
+          2,
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 120,
+      "displayMode": "full",
+      "explanation": "A deadline class between the two puts the training pods, not the indexing job, first in line for eviction, and they held 4 devices at the peak. A quota scoped to the serving class stops other namespaces from setting it, so training cannot sit level with the letter assistant.",
+      "misconceptions": [
+        "The grace period that saves work is the victim's, not the evicting pod's",
+        "Stops evictions and leaves replicas waiting for devices for most of the morning",
+        "",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 17
     },
     {
       "id": "q-capacity-01",
@@ -2149,10 +2699,10 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "GiB",
-      "slide": 21
+      "slide": 24
     },
     {
       "id": "q-capacity-02",
@@ -2175,10 +2725,10 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "bytes",
-      "slide": 21
+      "slide": 24
     },
     {
       "id": "q-capacity-03",
@@ -2201,10 +2751,82 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "replicas",
-      "slide": 23
+      "slide": 26
+    },
+    {
+      "id": "q-capacity-04",
+      "type": "single",
+      "prompt": "A model card and a device sheet for a new service:\nModel: 14 billion parameters at 2 bytes each, 26.1 GiB in all;\nAttention: 40 layers; 40 query heads; 8 key-value heads of dimension 128; cache values of 2 bytes;\nContext: 8,192 tokens per sequence;\nDevice: 80 GiB, of which 90% is usable; engine overhead 3 GiB;\nEngine: up to 48 sequences at once within the latency objective.\nHow many sequences can one device serve at once?",
+      "options": [
+        "48 sequences: the engine's limit, because it was measured within the latency objective",
+        "40 sequences: the full 80 GiB less weights and overhead, at 1.25 GiB each",
+        "34 sequences: memory allows 34 at 1.25 GiB each, fewer than the engine's 48",
+        "6 sequences: memory binds once the cache counts all 40 attention heads"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 120,
+      "displayMode": "full",
+      "explanation": "Weights: 14 × 10⁹ × 2 bytes = 26.1 GiB. Cache: 2 × 40 × 8 × 128 × 2 = 163,840 bytes a token, × 8,192 = 1.25 GiB a sequence. Left: 72 − 26.1 − 3 = 42.9 GiB, so 34; the engine allows 48, so memory binds.",
+      "misconceptions": [
+        "Ignores memory: 42.9 GiB left after the weights holds only 34 caches",
+        "Forgets that only 90% of the device's memory is usable",
+        "",
+        "Counts query heads: only the 8 key-value heads store a cache"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 25
+    },
+    {
+      "id": "q-capacity-05",
+      "type": "single",
+      "prompt": "A forecast puts next year's peak at 3.0 requests a second for a drafting service. At that load a request stays on a replica for 20 seconds. One replica serves 16 requests at once within the objective, and the platform plans at 75% of that, as the autoscaler's target. One replica uses one device. How many devices does the peak need?",
+      "options": [
+        "5 devices: 60 requests in flight, over 12 per replica at 75% of 16",
+        "4 devices: 60 requests in flight over 16 per replica, rounded up",
+        "1 device: 3 requests a second fit easily inside one replica's 16 slots",
+        "6 devices: 60 over 12 is 5, plus 1 more replica for headroom"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Requests in flight = 3.0 × 20 = 60. At 75% of 16, a replica plans for 12, so 60 ÷ 12 = 5 devices.",
+      "misconceptions": [
+        "",
+        "Plans at the engine's limit and leaves no room for cold starts or a lost replica",
+        "Confuses arrivals with requests in flight: each request stays 20 seconds",
+        "Adds headroom twice: planning at 75% of 16 already holds it"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 26
     },
     {
       "id": "q-cost-01",
@@ -2227,10 +2849,10 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "SAR",
-      "slide": 28
+      "slide": 31
     },
     {
       "id": "q-cost-02",
@@ -2253,10 +2875,10 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
       "unit": "%",
-      "slide": 29
+      "slide": 32
     },
     {
       "id": "q-hosting-01",
@@ -2290,9 +2912,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 27
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 30
     },
     {
       "id": "q-hosting-02",
@@ -2324,9 +2946,81 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797274791000,
-      "updatedAt": 1797274791000,
-      "slide": 27
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 30
+    },
+    {
+      "id": "q-hosting-03",
+      "type": "single",
+      "prompt": "The letter assistant drafts patient letters, which the register classifies as Restricted personal data. The authority's rule keeps Restricted data in its own data centre or with a sovereign provider in the Kingdom. The service needs 5 devices from its launch in 2 months, at about 45% mean utilisation, for at least 3 years. The finance and capacity analyst gathered three prices for each device. Owned devices in the authority's data centre cost SAR 5,000 a month, busy or idle, and arrive in 6 months. A sovereign provider in the Kingdom charges SAR 7,900 a month on a monthly contract. A public cloud region outside the Kingdom charges SAR 12 per device-hour of use. Which plan should the capacity plan recommend?",
+      "options": [
+        "Public cloud on demand: at 45% use it costs about SAR 19,700 a month, the lowest",
+        "Sovereign devices from launch, then owned devices once they arrive 4 months later",
+        "Owned devices from launch: SAR 25,000 a month is the lowest price the rule allows",
+        "Sovereign devices for all 3 years, since they need no purchase and no lead time"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 120,
+      "displayMode": "full",
+      "explanation": "Classification removes the cloud region outside the Kingdom first. Owned devices cost SAR 25,000 a month against SAR 39,500 sovereign, but arrive 4 months after launch, so sovereign covers the gap.",
+      "misconceptions": [
+        "Compares price before classification: Restricted personal data may not leave the Kingdom",
+        "",
+        "Ignores the lead time: owned devices arrive 4 months after launch",
+        "Pays SAR 14,500 a month more than owning for 32 of the 36 months"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 30
+    },
+    {
+      "id": "q-cost-03",
+      "type": "single",
+      "prompt": "Prices for one device, per month of 730 hours:\nOwned: SAR 4,200 a month for purchase, space and support, at any utilisation;\nOwned: energy SAR 300 a month at full use, in proportion to use;\nRented on demand: SAR 11 per hour of use, energy included.\nAbove which mean utilisation is owning cheaper than renting?",
+      "options": [
+        "About 54%, where 4,200 + 300u equals 11 × 730 × u for utilisation u",
+        "About 52%, where 4,200 equals 8,030u, leaving energy out of the owned cost",
+        "About 56%, where 4,500 equals 8,030u, counting full energy at any use",
+        "About 100%, because owning is cheaper only when the device is busy all month"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 90,
+      "displayMode": "full",
+      "explanation": "Renting costs 11 × 730 × u = 8,030u. Owning costs 4,200 + 300u. They are equal at u = 4,200 ÷ 7,730 = 0.54.",
+      "misconceptions": [
+        "",
+        "Leaves out energy, which the owner pays in proportion to use",
+        "Charges full-use energy at every utilisation",
+        "Misses that renting charges only the hours used, while owning charges every hour"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797319237000,
+      "updatedAt": 1797319237000,
+      "slide": 32
     }
   ]
 }

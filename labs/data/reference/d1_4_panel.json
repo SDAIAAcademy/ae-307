@@ -1,17 +1,17 @@
 {
- "fihris": {
-  "device_hours_held": 8.0,
-  "utilisation_while_held": 0.914
- },
  "imaging-train": {
   "device_hours_held": 62.0,
   "utilisation_while_held": 0.564
  },
- "khitab": {
+ "indexer": {
+  "device_hours_held": 8.0,
+  "utilisation_while_held": 0.914
+ },
+ "letters": {
   "device_hours_held": 48.0,
   "utilisation_while_held": 0.301
  },
- "khitab-dev": {
+ "letters-dev": {
   "device_hours_held": 9.0,
   "utilisation_while_held": 0.341
  }

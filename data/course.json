@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.0.3",
   "build": {
-    "at": "2026-12-14T18:59:51Z",
-    "version": "2027.1.0",
-    "commit": "5b67781"
+    "at": "2026-12-15T07:20:37Z",
+    "version": "2027.2.0",
+    "commit": "5cf3eca"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,10 +15,10 @@
   "course": {
     "id": "ae-307",
     "code": "AE-307",
-    "version": "2027.1.0",
+    "version": "2027.2.0",
     "title": "Container Orchestration and Cloud Infrastructure for AI Workloads",
     "tagline": "Run a shared accelerator cluster for training, inference and batch tenants: allocate, queue, scale, route, place and cost it, with evidence",
-    "description": "Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests through an inference-aware gateway, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.",
+    "description": "Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests by replica load through an inference-aware gateway, decide with priority classes which tenant may evict which, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.",
     "track": "ai-engineering",
     "track_name": "AI Engineering Track",
     "level": 300,
@@ -57,9 +57,9 @@
       },
       {
         "id": "LO2",
-        "text": "Configure queues, quotas, borrowing and all-or-nothing admission for three teams, given a recorded week of training and batch job submissions",
+        "text": "Configure queues, quotas, borrowing, all-or-nothing admission and priority classes with preemption for three tenants, given a recorded week of job submissions and a morning of serving demand",
         "level": "Applied",
-        "evidence": "a replay report with wait time per team and no distributed job left partly placed"
+        "evidence": "a replay report with wait time per team, work lost to eviction and no distributed job left partly placed"
       },
       {
         "id": "LO3",
@@ -69,7 +69,7 @@
       },
       {
         "id": "LO4",
-        "text": "Evaluate an inference-aware gateway against round-robin routing for goodput, latency and fairness between tenants, given a mixed interactive and batch trace replayed against several replicas",
+        "text": "Evaluate an inference-aware gateway against round-robin routing for goodput, latency and the share of each tenant served within the objective, given a mixed interactive and batch trace replayed against several replicas",
         "level": "Performance",
         "evidence": "a measured goodput table and a routing recommendation"
       },
@@ -87,8 +87,8 @@
       }
     ],
     "case_study": {
-      "name": "Rawasi Regional Health Authority",
-      "summary": "Rawasi Regional Health Authority is a fictional regional health authority whose shared AI platform, Mihwar, has eight accelerators and three tenants: an imaging training team, Khitab (the bilingual patient-letter assistant) and Fihris (the nightly embedding job over clinical records). Every lab works on its synthetic, seeded data: a cluster with simulated accelerators, a recorded week of 420 jobs, a day of about 33,000 letter requests, a mixed one-hour trace, a classification register and three price sheets."
+      "name": "A regional public health authority",
+      "summary": "The case organisation is a fictional regional public health authority whose shared AI platform has eight accelerators and three tenants: an imaging training team, the letter assistant (a bilingual patient-letter assistant) and the indexing job (the nightly embedding job over clinical records). Every lab works on its synthetic, seeded data: a cluster with simulated accelerators, a recorded week of 420 jobs, a day of about 33,000 letter requests, a mixed one-hour trace, a classification register and three price sheets."
     },
     "days": [
       {
@@ -121,7 +121,7 @@
             "lab": {
               "id": "1.1",
               "title": "A cluster with simulated accelerators",
-              "summary": "Bring up the lab cluster, deploy Khitab on processors, and watch a job that counts devices land on a device that is too small.",
+              "summary": "Bring up the lab cluster, deploy the letter assistant on processors, and watch a job that counts devices land on too small a device.",
               "minutes": 25,
               "href": "../labs/D1_1_create_single_node.ipynb",
               "steps": [
@@ -130,7 +130,7 @@
                   "minutes": 4
                 },
                 {
-                  "text": "Deploy Khitab on processors with a probe, requests and limits",
+                  "text": "Deploy the letter assistant on processors with a probe, requests and limits",
                   "minutes": 8
                 },
                 {
@@ -211,12 +211,12 @@
             "lab": {
               "id": "1.3",
               "title": "Share a device, then lose one",
-              "summary": "Share one 48 GiB device between Khitab replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.",
+              "summary": "Share one 48 GiB device between letter-assistant replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move.",
               "minutes": 25,
               "href": "../labs/D1_3_share_one_device.ipynb",
               "steps": [
                 {
-                  "text": "Share one device between two Khitab pods through one claim",
+                  "text": "Share one device between two letter-assistant pods through one claim",
                   "minutes": 7
                 },
                 {
@@ -451,7 +451,7 @@
             "lab": {
               "id": "2.4",
               "title": "Restricted workloads on permitted nodes",
-              "summary": "Label nodes by hosting zone from the classification register, see Khitab land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node.",
+              "summary": "Label nodes by hosting zone from the classification register, see the letter assistant land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node.",
               "minutes": 25,
               "href": "../labs/D2_4_label_nodes_hosting.ipynb",
               "steps": [
@@ -464,7 +464,7 @@
                   "minutes": 3
                 },
                 {
-                  "text": "Deploy Khitab with no placement rule and see where it lands",
+                  "text": "Deploy the letter assistant with no placement rule and see where it lands",
                   "minutes": 3
                 },
                 {
@@ -511,7 +511,7 @@
             "lab": {
               "id": "3.1",
               "title": "Weights from a registry, through an operator",
-              "summary": "Deploy Khitab through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest.",
+              "summary": "Deploy the letter assistant through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest.",
               "minutes": 25,
               "href": "../labs/D3_1_deploy_small_open.ipynb",
               "steps": [
@@ -556,7 +556,7 @@
             "lab": {
               "id": "3.2",
               "title": "Three autoscaling signals, one morning",
-              "summary": "Replay the recorded morning against Khitab autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours.",
+              "summary": "Replay the recorded morning against the letter assistant autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours.",
               "minutes": 25,
               "href": "../labs/D3_2_autoscale_processor_load.ipynb",
               "steps": [
@@ -601,7 +601,7 @@
             "lab": {
               "id": "3.3",
               "title": "Cold start and the minimum replica count",
-              "summary": "Measure Khitab's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count.",
+              "summary": "Measure the letter assistant's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count.",
               "minutes": 25,
               "href": "../labs/D3_3_measure_cold_start.ipynb",
               "steps": [
@@ -683,7 +683,7 @@
         "number": 4,
         "label": "Day 4",
         "title": "Route, size and cost",
-        "subtitle": "Inference-aware routing, shedding, capacity arithmetic and three hosting options",
+        "subtitle": "Load-aware routing, priority and preemption, accelerator capacity and three hosting options",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day4.html",
         "md": "../slides/day4.md",
@@ -692,8 +692,8 @@
           {
             "n": 1,
             "label": "Session 1",
-            "title": "Inference-aware gateways",
-            "summary": "A gateway that knows each replica's queue and cached prefixes sends a request where it will start soonest",
+            "title": "Load-aware inference gateways",
+            "summary": "A gateway that reads each replica's queue and cached prefixes sends a request where it starts soonest",
             "outcomes": [
               "Explain what an endpoint picker reads that a load balancer does not",
               "Write a picker that scores queue depth and prefix-cache state",
@@ -737,57 +737,57 @@
           {
             "n": 2,
             "label": "Session 2",
-            "title": "Priority and load shedding",
-            "summary": "When demand exceeds capacity the platform chooses who waits and who is refused; goodput and fairness measure the choice",
+            "title": "Priority and preemption between tenants",
+            "summary": "When serving needs a device that batch work holds, priority classes decide who is evicted and the grace period what it costs",
             "outcomes": [
-              "Give interactive requests priority over batch at the gateway",
-              "Shed load at a threshold chosen from a goodput sweep",
-              "Measure fairness between tenants before and after"
+              "Write priority classes that rank serving, deadline batch and training work",
+              "Replay a morning peak and read who was evicted and what work was lost",
+              "Choose a grace period from the work lost and the serving replicas kept waiting"
             ],
             "lo": [
-              "LO4"
+              "LO2"
             ],
             "minutes": 50,
             "lab": {
               "id": "4.2",
-              "title": "Priority and shedding at the gateway",
-              "summary": "Replay an overloaded hour, give interactive traffic priority over batch, shed batch at a queue threshold chosen by a sweep, and measure goodput per kind and fairness between tenants.",
+              "title": "Priority classes and a morning of preemption",
+              "summary": "Replay the morning ramp on five held devices with no classes, with two and with three priority classes, sweep the victims' grace period, and limit the top class to the letter assistant's namespace with a scoped quota.",
               "minutes": 25,
-              "href": "../labs/D4_2_give_interactive_traffic.ipynb",
+              "href": "../labs/D4_2_priority_preemption.ipynb",
               "steps": [
                 {
-                  "text": "Replay the overloaded hour and read goodput per kind",
+                  "text": "Replay the morning with no priority classes",
                   "minutes": 4
                 },
                 {
-                  "text": "Give interactive requests priority in the queues",
+                  "text": "Write two priority classes and replay with preemption",
+                  "minutes": 6
+                },
+                {
+                  "text": "Add a class for the job with a deadline",
                   "minutes": 5
                 },
                 {
-                  "text": "Shed batch requests above a queue threshold",
+                  "text": "Sweep the grace period and choose it",
                   "minutes": 6
                 },
                 {
-                  "text": "Sweep the threshold and choose it by goodput",
-                  "minutes": 6
-                },
-                {
-                  "text": "Measure fairness between the tenants",
+                  "text": "Limit the top class to the letter assistant's namespace",
                   "minutes": 4
                 }
               ],
-              "stretch": "A retry-after answer for the batch client"
+              "stretch": "One replica more than the pool holds"
             }
           },
           {
             "n": 3,
             "label": "Session 3",
-            "title": "Capacity from first principles",
-            "summary": "Weights, the key-value cache per sequence, sequences per accelerator and replicas for a rate: arithmetic before any quote",
+            "title": "Accelerator capacity per device",
+            "summary": "Weights and the cache per sequence fill a device; the engine's limit and a forecast give the devices to buy",
             "outcomes": [
               "Compute memory for weights and for the key-value cache of one sequence",
-              "Derive concurrency per accelerator from memory and from the engine's limit",
-              "Compute replicas for a target request rate with headroom"
+              "Derive sequences per accelerator from memory and from the engine's limit",
+              "Compute the devices a forecast peak needs, one replica per device, with headroom"
             ],
             "lo": [
               "LO5"
@@ -795,8 +795,8 @@
             "minutes": 50,
             "lab": {
               "id": "4.3",
-              "title": "Memory, concurrency and replicas",
-              "summary": "Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas Khitab needs now and in twelve months, within 10% of the reference figures.",
+              "title": "Memory, sequences per device and devices for the forecast",
+              "summary": "Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas the letter assistant needs now and in twelve months, within 10% of the reference figures.",
               "minutes": 25,
               "href": "../labs/D4_3_compute_memory_concurrency.ipynb",
               "steps": [
@@ -832,7 +832,7 @@
             "outcomes": [
               "Compute monthly cost per accelerator for owned, cloud and sovereign capacity",
               "Find the break-even utilisation between renting and owning",
-              "Allocate cost and energy to tenants and choose a hosting option under the placement rules"
+              "Compute the fleet's energy per thousand tokens and choose a hosting option under the placement rules"
             ],
             "lo": [
               "LO5",
@@ -842,7 +842,7 @@
             "lab": {
               "id": "4.4",
               "title": "Three hosting options and the bill",
-              "summary": "Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, write showback per tenant with energy per thousand tokens, and choose the capstone scenario.",
+              "summary": "Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, compute the fleet's energy per thousand tokens, and choose the capstone scenario.",
               "minutes": 25,
               "href": "../labs/D4_4_fill_cost_model.ipynb",
               "steps": [
@@ -859,7 +859,7 @@
                   "minutes": 5
                 },
                 {
-                  "text": "Write showback per tenant with energy per thousand tokens",
+                  "text": "Compute the fleet's energy per thousand tokens",
                   "minutes": 6
                 },
                 {
@@ -1049,6 +1049,14 @@
           {
             "title": "Kubernetes: Gang scheduling",
             "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/gang-scheduling/"
+          },
+          {
+            "title": "Kubernetes: Pod Priority and Preemption",
+            "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/"
+          },
+          {
+            "title": "Kubernetes: Resource Quotas (PriorityClass scope; limiting priority class consumption)",
+            "url": "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
           }
         ]
       },

@@ -1,21 +1,21 @@
 check: ai_inference (MUST)
-run: 2026-11-15T15:01:55Z
+run: 2026-12-14T20:45:47Z
 result: pass
 
 apiVersion: inference.networking.k8s.io/v1
 kind: InferencePool
 metadata:
-  name: khitab
-  namespace: khitab
+  name: letters
+  namespace: letters
 spec:
   selector:
     matchLabels:
-      app: khitab-predictor
+      app: letters-predictor
   targetPorts:
   - number: 8000
   endpointPickerRef:
-    name: khitab-epp
+    name: letters-epp
     port:
       number: 9002
 
-pods selected by the pool: ['khitab-predictor-hpgmt', 'khitab-predictor-pfgdd']
+pods selected by the pool: ['letters-predictor-rgbkb', 'letters-predictor-ntkhp']
