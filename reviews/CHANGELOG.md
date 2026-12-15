@@ -1,5 +1,9 @@
 # Changes
 
+## 2027.2.1 (2026-12-15)
+
+- Recalls instead of re-teaching. Day 3, session 1: `a-tag-is-a-name-a-digest-is-the-content` now recalls AE-205 for tag and digest in one line and keeps this course's point: the operator resolves a weights tag for every new pod, so replicas drift unless the storage address carries the digest. The session outcome reads "Pin weights by digest so that every replica loads the evaluated bytes". Day 2, session 4: `classification-before-placement` recalls FN-106 for classification deciding where data may be processed and keeps the cluster's part (labels, a policy, tests); the session summary follows. Day 4, session 4: the kicker of `classification-removes-options-before-price-does` names FN-106 and Lab 2.4. No figure, checkpoint or question changed.
+
 ## 2027.2.0 (2026-12-14)
 
 - Replaced: day 4, session 2 "Priority and load shedding" is now "Priority and preemption between tenants". Shedding requests at the service is taught in AE-403; this course keeps the cluster's side: priority classes, preemption, the victims' grace period and a quota that limits the top class. Removed slides: `routing-cannot-create-capacity`, `priority-orders-the-queue-and-frees-no-slot`, `refusing-early-serves-more`, `fairness-between-tenants-is-a-number`, `check-priority-and-shedding`. Added slides: `every-device-is-held-when-the-clinics-open`, `a-priority-class-is-a-number-and-a-policy`, `ordering-the-queue-frees-no-device`, `preemption-evicted-the-job-with-a-deadline`, `a-class-for-work-with-a-deadline`, `the-grace-period-decides-what-eviction-costs`, `who-may-use-the-top-class`, `check-priority-and-preemption`.

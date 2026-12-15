@@ -160,16 +160,16 @@ spec:
 </section>
 
 <section class="slide" data-label="Tag or digest" id="a-tag-is-a-name-a-digest-is-the-content" data-lo="LO3">
-  <div class="kicker">Which weights, exactly</div>
-  <h2>A tag is a name somebody can move; a digest is the content</h2>
+  <div class="kicker">Recall · AE-205: a tag can move; a digest names the content</div>
+  <h2>The operator resolves a weights tag for each new pod, so replicas can drift</h2>
   <pre class="code s" data-file="the registry, lab 3.1"><code class="language-text">TAG      DIGEST                SIGNED   EVALUATED   NOTE
 1.2      sha256:7b8f160a707f   True     True        release 1.2, evaluated on the letter sets
 latest   sha256:29f5af727354   False    False       nightly build, not evaluated</code></pre>
   <div class="cols cols-2 gap-s mt-s">
-    <div class="card c-coral flat"><h4>By tag</h4><p class="small mb0"><code>…/letters-s:1.2</code> is resolved each time a pod starts. A push under the same tag changes the next replica.</p></div>
-    <div class="card c-teal flat"><h4>By digest</h4><p class="small mb0"><code>…/letters-s@sha256:7b8f…</code> names the bytes that were evaluated and signed.</p></div>
+    <div class="card c-coral flat"><h4>Storage address by tag</h4><p class="small mb0"><code>…/letters-s:1.2</code>: a replica started after a push loads other weights.</p></div>
+    <div class="card c-teal flat"><h4>Storage address by digest</h4><p class="small mb0"><code>…/letters-s@sha256:7b8f…</code>: the evaluated, signed row, on every replica.</p></div>
   </div>
-  <aside class="notes"><p>In the lab a pipeline pushes a rebuilt model under the tag 1.2 and nobody touches the cluster. A replica restarts, as happens any week, and clinicians are served weights nobody evaluated. No manifest changed and no review saw it. With the digest, the evaluation report, the signature and the running service are tied to the same bytes. This is the supply-chain half of responsible deployment: you cannot answer "which model wrote this letter" from a tag.</p></aside>
+  <aside class="notes"><p>AE-205 taught tag and digest for container images; do not teach it again. The new part here is that weights are a registry artefact too, and that an operator starts pods on its own schedule: every pod it creates after a drain, a scale-out or a restart resolves the tag again. In the lab a pipeline pushes a rebuilt model under the tag 1.2 and nobody touches the cluster. A replica restarts, as happens any week, and clinicians are served weights nobody evaluated. No manifest changed and no review saw it. With the digest in the inference service's storage address, the evaluation report, the signature and the running service are tied to the same bytes, and the lab's stretch adds an admission policy that refuses weights given by tag. You cannot answer "which model wrote this letter" from a tag.</p></aside>
 </section>
 
 <section class="slide" id="check-serving-operators" data-lo="LO3">

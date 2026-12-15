@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-307",
   "code": "AE-307",
-  "version": "2027.2.0",
+  "version": "2027.2.1",
   "lang": "en",
   "title": {
     "en": "Container Orchestration and Cloud Infrastructure for AI Workloads",
@@ -430,7 +430,7 @@
             ],
             "stretch": "Cover jobs as well as deployments"
           },
-          "summary": "Classification decides where a workload may run before the scheduler looks for space; policy enforces it and tests prove it"
+          "summary": "The register's zones, from the classification recalled from FN-106, reach the cluster as labels before the scheduler looks for space; policy enforces them and tests prove it"
         }
       ],
       "subtitle": "Who may start, who lends, who waits, and where Restricted work may run"
@@ -446,7 +446,7 @@
           "outcomes": [
             "Describe what a serving operator creates from one resource",
             "Deploy a model whose weights are pulled from an artefact registry",
-            "Pin weights by digest and explain why a tag is not a version"
+            "Pin weights by digest so that every replica loads the evaluated bytes"
           ],
           "lo": [
             "LO3"

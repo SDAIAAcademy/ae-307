@@ -562,8 +562,8 @@ spec:
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" data-label="Classification first" id="classification-before-placement" data-lo="LO6">
-  <div class="kicker">Before the scheduler looks for space</div>
-  <h2>Classification decides where a workload may run</h2>
+  <div class="kicker">Recall · FN-106: the data's classification decides where it may be processed</div>
+  <h2>The register's permitted zones come before the scheduler's search for room</h2>
   <table class="t small">
     <tr><th>Asset in the register</th><th>Classification</th><th>Permitted hosting zones</th></tr>
     <tr><td>Patient letters and their source records</td><td>Restricted</td><td>authority-dc, sovereign-cloud</td></tr>
@@ -571,8 +571,8 @@ spec:
     <tr><td>Outbreak surveillance line lists</td><td>Secret</td><td>authority-dc</td></tr>
     <tr><td>Public imaging benchmark sets</td><td>Public</td><td>any</td></tr>
   </table>
-  <div class="callout note mt"><b>The order matters.</b> First what the data is, then where it may be processed, then where there is room. A scheduler only answers the last question.</div>
-  <aside class="notes"><p>The register is synthetic and owned by the data protection officer. The level names follow the national Data Classification Policy; the mapping from a level to permitted zones is this fictional authority's own decision, which a real one takes with its data office and, for personal data leaving the Kingdom, under the transfer regulation. Do not state what the law permits: say where the rule comes from and who signs it. National references: Data Classification Policy; Personal Data Protection Law and the Regulation on Personal Data Transfer Outside the Kingdom; NCA Cloud Cybersecurity Controls.</p></aside>
+  <div class="callout note mt"><b>The cluster's part.</b> The scheduler only finds room, so the register's zones must reach it as labels and a policy.</div>
+  <aside class="notes"><p>FN-106 taught the classification levels and when a copy abroad is a transfer, and AE-205 applied them service by service; do not teach them again. This session's own question is how a shared cluster enforces the register: node and namespace labels, who may write them, a policy that denies, and tests that prove it. The register is synthetic and owned by the data protection officer. The level names follow the national Data Classification Policy; the mapping from a level to permitted zones is this fictional authority's own decision, which a real one takes with its data office and, for personal data leaving the Kingdom, under the transfer regulation. Do not state what the law permits: say where the rule comes from and who signs it. National references: Data Classification Policy; Personal Data Protection Law and the Regulation on Personal Data Transfer Outside the Kingdom; NCA Cloud Cybersecurity Controls.</p></aside>
 </section>
 
 <section class="slide" data-label="Zones" id="three-hosting-zones-as-node-labels" data-lo="LO6">
