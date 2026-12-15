@@ -962,10 +962,10 @@
     {
       "id": "q-placement-04",
       "type": "single",
-      "prompt": "The authority's register classifies patient letters as Restricted personal data. Its rule allows Restricted workloads only on nodes in the Ministry's data centre or in a cloud region in the Kingdom. Nodes carry a zone label with one of three values: ministry, cloud-ksa and cloud-external. Last month a new team deployed a drafting service without any placement rule, and for 6 days its pods ran on cloud-external nodes. The Personal Data Protection Law (PDPL) limits the transfer of personal data outside the Kingdom. The data protection officer asks for a control that also covers teams that have not joined yet, and for evidence that it works. Which control should the platform lead choose?",
+      "prompt": "The authority's register classifies patient letters as Restricted personal data. Its rule allows Restricted workloads only on nodes in the authority's own data centre or in a cloud region in the Kingdom. Nodes carry a zone label with one of three values: authority-dc, sovereign-cloud and global-cloud. Last month a new team deployed a drafting service without any placement rule, and for 6 days its pods ran on global-cloud nodes. The Personal Data Protection Law (PDPL) limits the transfer of personal data outside the Kingdom. The data protection officer asks for a control that also covers teams that have not joined yet, and for evidence that it works. Which control should the platform lead choose?",
       "options": [
         "A node selector for the permitted zones in every team's Deployment, checked once in review",
-        "A taint on cloud-external nodes, with its toleration in the shared template that Public teams use",
+        "A taint on global-cloud nodes, with its toleration in the shared template that Public teams use",
         "An admission policy rejecting pods without a permitted-zone rule unless the namespace is registered Public, tested both ways",
         "A monthly audit that compares running pods with the register and reports to the officer"
       ],
@@ -1887,7 +1887,7 @@
     {
       "id": "q-hosting-03",
       "type": "single",
-      "prompt": "The letter assistant drafts patient letters, which the register classifies as Restricted personal data. The authority's rule keeps Restricted data in the Ministry's data centre or with a sovereign provider in the Kingdom. The service needs 5 devices from its launch in 2 months, at about 45% mean utilisation, for at least 3 years. The finance and capacity analyst gathered three prices for each device. Owned devices in the Ministry's data centre cost SAR 5,000 a month, busy or idle, and arrive in 6 months. A sovereign provider in the Kingdom charges SAR 7,900 a month on a monthly contract. A public cloud region outside the Kingdom charges SAR 12 per device-hour of use. Which plan should the capacity plan recommend?",
+      "prompt": "The letter assistant drafts patient letters, which the register classifies as Restricted personal data. The authority's rule keeps Restricted data in its own data centre or with a sovereign provider in the Kingdom. The service needs 5 devices from its launch in 2 months, at about 45% mean utilisation, for at least 3 years. The finance and capacity analyst gathered three prices for each device. Owned devices in the authority's data centre cost SAR 5,000 a month, busy or idle, and arrive in 6 months. A sovereign provider in the Kingdom charges SAR 7,900 a month on a monthly contract. A public cloud region outside the Kingdom charges SAR 12 per device-hour of use. Which plan should the capacity plan recommend?",
       "options": [
         "Public cloud on demand: at 45% use it costs about SAR 19,700 a month, the lowest",
         "Sovereign devices from launch, then owned devices once they arrive 4 months later",
