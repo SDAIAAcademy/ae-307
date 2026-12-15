@@ -298,12 +298,13 @@ spec:
     <div class="card c-teal"><h4>The engine</h4><p class="small mb0">Sequences it serves within the objective; seconds a request stays.</p></div>
     <div class="card c-coral"><h4>The forecast</h4><p class="small mb0">Peak requests a second, now and in a year.</p></div>
   </div>
+  <p class="small mt-s">Each fact has a source: the model card, the product's requirement, a benchmark of the engine and the business forecast.</p>
   <div class="callout note mt"><b>This lab is done without AI assistance.</b> In the design review you will be asked to redo one line of it.</div>
   <aside class="notes"><p>The catalog entry marks this arithmetic as AI-off: it is the skill an assessor checks by hand. Everything this week that looked like tuning sits on these numbers: the autoscaler's target of 9, the fleet of lab 3.4, the bill of the next session. A calculator or plain Python is fine; an assistant is not. In AE-205 participants sized a fleet from a load test of a service that already ran; this session predicts the devices before the service exists, from memory per device and the engine's limit, and the load test later checks the prediction.</p></aside>
 </section>
 
 <section class="slide" data-label="Memory" id="weights-once-cache-per-sequence" data-lo="LO5">
-  <div class="kicker">What fills the device</div>
+  <div class="kicker">What fills the device · the cache formula of AE-206</div>
   <h2>The weights are paid once; the key-value cache is paid per sequence</h2>
   <div class="cols cols-2">
     <div class="card c-navy"><h4>Weights</h4><p class="small">parameters × bytes per parameter</p><p class="small mb0">8 billion × 2 bytes = <b>14.9 GiB</b></p></div>
@@ -343,6 +344,10 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )</code></pr
     <tr><td>now</td><td class="num">1.3</td><td class="num">42.9</td><td class="num">9</td><td class="num">5</td><td class="num">1.75 kW</td></tr>
     <tr><td>in twelve months</td><td class="num">2.1</td><td class="num">69.3</td><td class="num">9</td><td class="num">8</td><td class="num">2.80 kW</td></tr>
   </table>
+  <ul class="bullets small mt-s">
+    <li><b>In flight</b> means inside the service at once: 1.3 requests a second, each staying 33 s, keep about 43 inside.</li>
+    <li>Planning at 75% of the engine's 12 leaves a quarter free for a cold start, forecast error and a lost replica.</li>
+  </ul>
   <aside class="notes"><p>Lab 4.3, step 4. A request stays 33 seconds at that concurrency. The quarter left free pays for the cold start, for variation around the forecast and for losing one replica. Point at the 9: it is the autoscaler's target from Day 3, and here is where it came from. Power is devices at full draw, 350 watts each, before cooling; the cost model multiplies by the site's overhead factor.</p></aside>
 </section>
 
