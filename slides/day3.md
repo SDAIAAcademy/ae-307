@@ -199,7 +199,7 @@ Lab 3.1 · 25 min
 
 Deploy the letter assistant through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest.
 
-[D3_1_deploy_small_open.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_1_deploy_small_open.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_1_deploy_small_open.ipynb)
 
 - [ ] Read the registry: tags, digests, what was evaluated (4 min)
 - [ ] Write the inference service with weights by tag (7 min)
@@ -372,7 +372,7 @@ Lab 3.2 · 25 min
 
 Replay the recorded morning against the letter assistant autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours.
 
-[D3_2_autoscale_processor_load.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_2_autoscale_processor_load.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_2_autoscale_processor_load.ipynb)
 
 - [ ] Replay the morning on a fixed pool of two replicas (4 min)
 - [ ] Autoscale on processor load and read what the signal saw (6 min)
@@ -530,7 +530,7 @@ Lab 3.3 · 25 min
 
 Measure the letter assistant's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count.
 
-[D3_3_measure_cold_start.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb)
 
 - [ ] Measure the cold start phase by phase, weights not cached (5 min)
 - [ ] Measure again with weights cached on the node (4 min)
@@ -697,7 +697,7 @@ Lab 3.4 · 25 min
 
 Simulate a day of pending accelerator pods against a fixed fleet, an autoscaler that ignores device type and one that scales by type, and compute idle accelerator-hours and pending time.
 
-[D3_4_simulate_node_scale.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_4_simulate_node_scale.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_4_simulate_node_scale.ipynb)
 
 - [ ] Read the day's demand by type and the node groups (4 min)
 - [ ] Size a fixed fleet for the peak and compute idle accelerator-hours (5 min)

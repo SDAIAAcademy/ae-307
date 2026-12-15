@@ -35,22 +35,22 @@ Slides: https://sdaiaacademy.github.io/ae-307/slides/day1.md
   - Explain why accelerators are scarce, whole and stateful resources on a cluster
   - Distinguish the demands of training, interactive inference and batch jobs on one platform
   - Show what a device request by count cannot express
-  - [Lab 1.1: A cluster with simulated accelerators (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_1_create_single_node.ipynb)
+  - [Lab 1.1: A cluster with simulated accelerators](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_1_create_single_node.ipynb)
 - **Session 2: Requesting devices through resource claims**
   - Read the devices a driver publishes and their attributes
   - Write a device class and a claim template with a selector
   - Read an allocation back from the status of a claim
-  - [Lab 1.2: A device through a resource claim (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_2_request_simulated_accelerator.ipynb)
+  - [Lab 1.2: A device through a resource claim](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_2_request_simulated_accelerator.ipynb)
 - **Session 3: Sharing and isolating devices**
   - Compare time-slicing, partitioning and virtual devices by what they isolate
   - Share one device between pods and state what the sharing does not protect
   - Taint a faulty device so that its pods are evicted and placed elsewhere
-  - [Lab 1.3: Share a device, then lose one (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_3_share_one_device.ipynb)
+  - [Lab 1.3: Share a device, then lose one](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_3_share_one_device.ipynb)
 - **Session 4: Accelerator metrics**
   - Parse per-device metrics from a standard text endpoint
   - Build a utilisation panel per tenant that separates held from used
   - Remove a label that carries personal data from platform metrics
-  - [Lab 1.4: A utilisation panel per tenant (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_4_scrape_per_device.ipynb)
+  - [Lab 1.4: A utilisation panel per tenant](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D1_4_scrape_per_device.ipynb)
 
 ### Day 2: Queues, quotas and placement
 
@@ -60,22 +60,22 @@ Slides: https://sdaiaacademy.github.io/ae-307/slides/day2.md
   - Separate admission (who may start) from scheduling (where it runs)
   - Define cluster queues with nominal quotas for three teams
   - Read wait time per team and utilisation from a replay
-  - [Lab 2.1: Three queues and a week of jobs (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_1_define_queues_quotas.ipynb)
+  - [Lab 2.1: Three queues and a week of jobs](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_1_define_queues_quotas.ipynb)
 - **Session 2: Borrowing and preemption**
   - Put queues in a cohort so that idle quota is lent
   - Configure reclaim so that a lender gets its quota back
   - Weigh shorter waits against work lost to eviction
-  - [Lab 2.2: Borrowing, then reclaiming (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_2_enable_borrowing_between.ipynb)
+  - [Lab 2.2: Borrowing, then reclaiming](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_2_enable_borrowing_between.ipynb)
 - **Session 3: Gang and topology-aware placement**
   - Recognise a distributed job that is partly placed and blocked
   - Configure all-or-nothing admission for multi-worker jobs
   - Choose between a required and a preferred topology for a job
-  - [Lab 2.3: Two jobs that block each other (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_3_submit_two_four.ipynb)
+  - [Lab 2.3: Two jobs that block each other](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_3_submit_two_four.ipynb)
 - **Session 4: Placement under data rules**
   - Translate a classification register into hosting zones and node labels
   - Write an admission policy that rejects a Restricted workload without a permitted zone
   - Test a policy with a violating and a compliant deployment
-  - [Lab 2.4: Restricted workloads on permitted nodes (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_4_label_nodes_hosting.ipynb)
+  - [Lab 2.4: Restricted workloads on permitted nodes](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_4_label_nodes_hosting.ipynb)
 
 ### Day 3: Serve and scale on the right signal
 
@@ -85,22 +85,22 @@ Slides: https://sdaiaacademy.github.io/ae-307/slides/day3.md
   - Describe what a serving operator creates from one resource
   - Deploy a model whose weights are pulled from an artefact registry
   - Pin weights by digest so that every replica loads the evaluated bytes
-  - [Lab 3.1: Weights from a registry, through an operator (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_1_deploy_small_open.ipynb)
+  - [Lab 3.1: Weights from a registry, through an operator](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_1_deploy_small_open.ipynb)
 - **Session 2: Why processor load is the wrong signal**
   - Explain why processor load does not track the load of an inference engine
   - Configure autoscaling on an engine metric with the autoscaler's own formula
   - Compare policies by minutes over objective and replica-hours
-  - [Lab 3.2: Three autoscaling signals, one morning (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_2_autoscale_processor_load.ipynb)
+  - [Lab 3.2: Three autoscaling signals, one morning](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_2_autoscale_processor_load.ipynb)
 - **Session 3: Scale to zero and cold start**
   - Break a cold start into its phases and measure each
   - Show what cached weights change and what they do not
   - Choose a minimum replica count from measured cost and delay
-  - [Lab 3.3: Cold start and the minimum replica count (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb)
+  - [Lab 3.3: Cold start and the minimum replica count](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_3_measure_cold_start.ipynb)
 - **Session 4: Node scaling by accelerator type**
   - Explain how pending pods drive node scale-up by accelerator type
   - Simulate node scaling and compute idle accelerator-hours
   - Choose a scale-down delay from pending time and idle hours
-  - [Lab 3.4: Node scale-up by accelerator type (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_4_simulate_node_scale.ipynb)
+  - [Lab 3.4: Node scale-up by accelerator type](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_4_simulate_node_scale.ipynb)
 
 ### Day 4: Route, size and cost
 
@@ -110,22 +110,22 @@ Slides: https://sdaiaacademy.github.io/ae-307/slides/day4.md
   - Explain what an endpoint picker reads that a load balancer does not
   - Write a picker that scores queue depth and prefix-cache state
   - Compare routing policies by goodput against an objective
-  - [Lab 4.1: Round robin against an aware picker (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb)
+  - [Lab 4.1: Round robin against an aware picker](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb)
 - **Session 2: Priority and preemption between tenants**
   - Write priority classes that rank serving, deadline batch and training work
   - Replay a morning peak and read who was evicted and what work was lost
   - Choose a grace period from the work lost and the serving replicas kept waiting
-  - [Lab 4.2: Priority classes and a morning of preemption (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb)
+  - [Lab 4.2: Priority classes and a morning of preemption](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb)
 - **Session 3: Accelerator capacity per device**
   - Compute memory for weights and for the key-value cache of one sequence
   - Derive sequences per accelerator from memory and from the engine's limit
   - Compute the devices a forecast peak needs, one replica per device, with headroom
-  - [Lab 4.3: Memory, sequences per device and devices for the forecast (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb)
+  - [Lab 4.3: Memory, sequences per device and devices for the forecast](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb)
 - **Session 4: Cloud, on-premises or sovereign**
   - Compute monthly cost per accelerator for owned, cloud and sovereign capacity
   - Find the break-even utilisation between renting and owning
   - Compute the fleet's energy per thousand tokens and choose a hosting option under the placement rules
-  - [Lab 4.4: Three hosting options and the bill (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb)
+  - [Lab 4.4: Three hosting options and the bill](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb)
 
 ### Capstone: Capstone: a hardened cluster and its design review
 
@@ -226,4 +226,4 @@ In pairs, harden a provided cluster for a training and an inference tenant; subm
 
 SDAIA Academy · AI Engineering Track · Container Orchestration and Cloud Infrastructure for AI Workloads
 
-Course version 2027.2.1 · engine 1.0.4 · built 2026-12-15 · commit 19d13ba
+Course version 2027.2.1 · engine 1.0.5 · built 2026-12-15 · commit 19d13ba

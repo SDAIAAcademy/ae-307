@@ -226,7 +226,7 @@ Lab 2.1 · 25 min
 
 Replay the recorded week of 420 jobs with no governance, then under a cluster queue with a nominal quota for each team, and compare wait per team, the nightly deadline and utilisation.
 
-[D2_1_define_queues_quotas.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_1_define_queues_quotas.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_1_define_queues_quotas.ipynb)
 
 - [ ] Replay the week without queues and read the wait per team (5 min)
 - [ ] Write three cluster queues with nominal quotas that add up to six devices (8 min)
@@ -406,7 +406,7 @@ Lab 2.2 · 25 min
 
 Put the three queues in one cohort, replay the week with borrowing and with reclaim, and compare each team's wait with the baseline, the nightly deadline and the work lost to eviction.
 
-[D2_2_enable_borrowing_between.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_2_enable_borrowing_between.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_2_enable_borrowing_between.ipynb)
 
 - [ ] Put the three queues in one cohort (5 min)
 - [ ] Replay with borrowing and compare each team's wait with the baseline (6 min)
@@ -578,7 +578,7 @@ Lab 2.3 · 25 min
 
 Submit two four-worker jobs to six free devices and watch each hold three, then admit them through a queue all at once or not at all, and place a job by rack.
 
-[D2_3_submit_two_four.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_3_submit_two_four.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_3_submit_two_four.ipynb)
 
 - [ ] Submit two four-worker jobs to six free devices and read the deadlock (5 min)
 - [ ] Write a cluster queue and a local queue for the imaging team (6 min)
@@ -752,7 +752,7 @@ Lab 2.4 · 25 min
 
 Label nodes by hosting zone from the classification register, see the letter assistant land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node.
 
-[D2_4_label_nodes_hosting.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_4_label_nodes_hosting.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D2_4_label_nodes_hosting.ipynb)
 
 - [ ] Read the classification register and the three nodes (4 min)
 - [ ] Label the nodes by hosting zone (3 min)

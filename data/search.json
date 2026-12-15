@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.4",
+  "engine": "1.0.5",
   "build": {
     "at": "2026-12-15T12:48:20Z",
     "version": "2027.2.1",
@@ -141,7 +141,7 @@
       "n": 15,
       "session": 1,
       "title": "A cluster with simulated accelerators",
-      "text": "Lab 1.1 · 25 min A cluster with simulated accelerators Bring up the lab cluster, deploy the letter assistant on processors, and watch a job that counts devices land on too small a device. D1_1_create_single_node.ipynb Bring the cluster up and read its node and its devices 4 min Deploy the letter assistant on processors with a probe, requests and limits 8 min Replay three letters on processors and on the accelerator profile 4 min Request a device by count for a 30 GiB job and read why it fails 5 min List the devices that fit and name what a count cannot say 4 min ✱ Stretch: Request two devices by count and predict which two the job gets",
+      "text": "Lab 1.1 · 25 min A cluster with simulated accelerators Bring up the lab cluster, deploy the letter assistant on processors, and watch a job that counts devices land on too small a device. Open in Colab Bring the cluster up and read its node and its devices 4 min Deploy the letter assistant on processors with a probe, requests and limits 8 min Replay three letters on processors and on the accelerator profile 4 min Request a device by count for a 30 GiB job and read why it fails 5 min List the devices that fit and name what a count cannot say 4 min ✱ Stretch: Request two devices by count and predict which two the job gets",
       "href": "../slides/day1.html#lab-1-1"
     },
     {
@@ -231,7 +231,7 @@
       "n": 25,
       "session": 2,
       "title": "A device through a resource claim",
-      "text": "Lab 1.2 · 25 min A device through a resource claim Write a device class and a claim template that selects on device memory, repair a template copied from an old guide, run the job and read the allocation back from the claim. D1_2_request_simulated_accelerator.ipynb Read what the driver publishes: attributes and capacity 4 min Write a device class for the driver 4 min Repair a claim template from an old guide and select on memory 7 min Run the job with the claim and read back the allocation 6 min Ask for six large devices and read the pending message 4 min ✱ Stretch: One claim, two devices",
+      "text": "Lab 1.2 · 25 min A device through a resource claim Write a device class and a claim template that selects on device memory, repair a template copied from an old guide, run the job and read the allocation back from the claim. Open in Colab Read what the driver publishes: attributes and capacity 4 min Write a device class for the driver 4 min Repair a claim template from an old guide and select on memory 7 min Run the job with the claim and read back the allocation 6 min Ask for six large devices and read the pending message 4 min ✱ Stretch: One claim, two devices",
       "href": "../slides/day1.html#lab-1-2"
     },
     {
@@ -312,7 +312,7 @@
       "n": 34,
       "session": 3,
       "title": "Share a device, then lose one",
-      "text": "Lab 1.3 · 25 min Share a device, then lose one Share one 48 GiB device between letter-assistant replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move. D1_3_share_one_device.ipynb Share one device between two letter-assistant pods through one claim 7 min Scale to four replicas and see which pod pays 5 min Let the driver report a fault and see what does not happen 4 min Taint the device with a rule and watch the pods move 6 min Collect the test run as evidence 3 min ✱ Stretch: A debug pod that tolerates the taint",
+      "text": "Lab 1.3 · 25 min Share a device, then lose one Share one 48 GiB device between letter-assistant replicas through one claim, see a neighbour fail when the device is overcommitted, then taint a faulty device and watch the pods move. Open in Colab Share one device between two letter-assistant pods through one claim 7 min Scale to four replicas and see which pod pays 5 min Let the driver report a fault and see what does not happen 4 min Taint the device with a rule and watch the pods move 6 min Collect the test run as evidence 3 min ✱ Stretch: A debug pod that tolerates the taint",
       "href": "../slides/day1.html#lab-1-3"
     },
     {
@@ -384,7 +384,7 @@
       "n": 42,
       "session": 4,
       "title": "A utilisation panel per tenant",
-      "text": "Lab 1.4 · 25 min A utilisation panel per tenant Parse a day of scrapes from the simulated exporter, compute device-hours held and utilisation per tenant, and find an idle device and a label that carries record numbers. D1_4_scrape_per_device.ipynb Scrape once and parse the exposition format 6 min Collect the day and compute utilisation per device 5 min Build the panel per tenant: device-hours held and utilisation 6 min Find the device that is held and idle 4 min Find the label that carries personal data and drop it 4 min ✱ Stretch: Energy per tenant from the power metric",
+      "text": "Lab 1.4 · 25 min A utilisation panel per tenant Parse a day of scrapes from the simulated exporter, compute device-hours held and utilisation per tenant, and find an idle device and a label that carries record numbers. Open in Colab Scrape once and parse the exposition format 6 min Collect the day and compute utilisation per device 5 min Build the panel per tenant: device-hours held and utilisation 6 min Find the device that is held and idle 4 min Find the label that carries personal data and drop it 4 min ✱ Stretch: Energy per tenant from the power metric",
       "href": "../slides/day1.html#lab-1-4"
     },
     {
@@ -546,7 +546,7 @@
       "n": 16,
       "session": 1,
       "title": "Three queues and a week of jobs",
-      "text": "Lab 2.1 · 25 min Three queues and a week of jobs Replay the recorded week of 420 jobs with no governance, then under a cluster queue with a nominal quota for each team, and compare wait per team, the nightly deadline and utilisation. D2_1_define_queues_quotas.ipynb Replay the week without queues and read the wait per team 5 min Write three cluster queues with nominal quotas that add up to six devices 8 min Replay under the quotas and compare waits and the nightly deadline 6 min Read utilisation: what fairness cost 3 min Change one quota and predict the effect before the replay 3 min ✱ Stretch: Strict or best-effort order inside the imaging queue",
+      "text": "Lab 2.1 · 25 min Three queues and a week of jobs Replay the recorded week of 420 jobs with no governance, then under a cluster queue with a nominal quota for each team, and compare wait per team, the nightly deadline and utilisation. Open in Colab Replay the week without queues and read the wait per team 5 min Write three cluster queues with nominal quotas that add up to six devices 8 min Replay under the quotas and compare waits and the nightly deadline 6 min Read utilisation: what fairness cost 3 min Change one quota and predict the effect before the replay 3 min ✱ Stretch: Strict or best-effort order inside the imaging queue",
       "href": "../slides/day2.html#lab-2-1"
     },
     {
@@ -654,7 +654,7 @@
       "n": 28,
       "session": 2,
       "title": "Borrowing, then reclaiming",
-      "text": "Lab 2.2 · 25 min Borrowing, then reclaiming Put the three queues in one cohort, replay the week with borrowing and with reclaim, and compare each team's wait with the baseline, the nightly deadline and the work lost to eviction. D2_2_enable_borrowing_between.ipynb Put the three queues in one cohort 5 min Replay with borrowing and compare each team's wait with the baseline 6 min Find who lost what the quota had given them 4 min Add reclaim within the cohort and replay 6 min Count the work lost to eviction and decide 4 min ✱ Stretch: A borrowing limit for the imaging queue",
+      "text": "Lab 2.2 · 25 min Borrowing, then reclaiming Put the three queues in one cohort, replay the week with borrowing and with reclaim, and compare each team's wait with the baseline, the nightly deadline and the work lost to eviction. Open in Colab Put the three queues in one cohort 5 min Replay with borrowing and compare each team's wait with the baseline 6 min Find who lost what the quota had given them 4 min Add reclaim within the cohort and replay 6 min Count the work lost to eviction and decide 4 min ✱ Stretch: A borrowing limit for the imaging queue",
       "href": "../slides/day2.html#lab-2-2"
     },
     {
@@ -762,7 +762,7 @@
       "n": 40,
       "session": 3,
       "title": "Two jobs that block each other",
-      "text": "Lab 2.3 · 25 min Two jobs that block each other Submit two four-worker jobs to six free devices and watch each hold three, then admit them through a queue all at once or not at all, and place a job by rack. D2_3_submit_two_four.ipynb Submit two four-worker jobs to six free devices and read the deadlock 5 min Write a cluster queue and a local queue for the imaging team 6 min Resubmit through the queue: four workers or none 6 min Finish the first job and see the second start 3 min Require one rack for a four-worker job and read why it waits 5 min ✱ Stretch: A quota larger than the cluster: what admission cannot see",
+      "text": "Lab 2.3 · 25 min Two jobs that block each other Submit two four-worker jobs to six free devices and watch each hold three, then admit them through a queue all at once or not at all, and place a job by rack. Open in Colab Submit two four-worker jobs to six free devices and read the deadlock 5 min Write a cluster queue and a local queue for the imaging team 6 min Resubmit through the queue: four workers or none 6 min Finish the first job and see the second start 3 min Require one rack for a four-worker job and read why it waits 5 min ✱ Stretch: A quota larger than the cluster: what admission cannot see",
       "href": "../slides/day2.html#lab-2-3"
     },
     {
@@ -870,7 +870,7 @@
       "n": 52,
       "session": 4,
       "title": "Restricted workloads on permitted nodes",
-      "text": "Lab 2.4 · 25 min Restricted workloads on permitted nodes Label nodes by hosting zone from the classification register, see the letter assistant land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node. D2_4_label_nodes_hosting.ipynb Read the classification register and the three nodes 4 min Label the nodes by hosting zone 3 min Deploy the letter assistant with no placement rule and see where it lands 3 min Write the admission policy and find why it does not block 8 min Test the policy: reject, admit, leave public alone 7 min ✱ Stretch: Cover jobs as well as deployments",
+      "text": "Lab 2.4 · 25 min Restricted workloads on permitted nodes Label nodes by hosting zone from the classification register, see the letter assistant land outside the Kingdom by default, then write and test an admission policy that rejects a Restricted workload on a disallowed node. Open in Colab Read the classification register and the three nodes 4 min Label the nodes by hosting zone 3 min Deploy the letter assistant with no placement rule and see where it lands 3 min Write the admission policy and find why it does not block 8 min Test the policy: reject, admit, leave public alone 7 min ✱ Stretch: Cover jobs as well as deployments",
       "href": "../slides/day2.html#lab-2-4"
     },
     {
@@ -1023,7 +1023,7 @@
       "n": 15,
       "session": 1,
       "title": "Weights from a registry, through an operator",
-      "text": "Lab 3.1 · 25 min Weights from a registry, through an operator Deploy the letter assistant through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest. D3_1_deploy_small_open.ipynb Read the registry: tags, digests, what was evaluated 4 min Write the inference service with weights by tag 7 min Read what the operator created 4 min Move the tag and watch the service change 4 min Pin the weights by digest and prove the tag no longer matters 6 min ✱ Stretch: An admission policy that refuses weights by tag",
+      "text": "Lab 3.1 · 25 min Weights from a registry, through an operator Deploy the letter assistant through a serving operator with weights from the artefact registry, see a moved tag change what is served, and pin the weights by digest. Open in Colab Read the registry: tags, digests, what was evaluated 4 min Write the inference service with weights by tag 7 min Read what the operator created 4 min Move the tag and watch the service change 4 min Pin the weights by digest and prove the tag no longer matters 6 min ✱ Stretch: An admission policy that refuses weights by tag",
       "href": "../slides/day3.html#lab-3-1"
     },
     {
@@ -1131,7 +1131,7 @@
       "n": 27,
       "session": 2,
       "title": "Three autoscaling signals, one morning",
-      "text": "Lab 3.2 · 25 min Three autoscaling signals, one morning Replay the recorded morning against the letter assistant autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours. D3_2_autoscale_processor_load.ipynb Replay the morning on a fixed pool of two replicas 4 min Autoscale on processor load and read what the signal saw 6 min Autoscale on queue depth against the same trace 5 min Read the minutes still lost and say why 4 min Scale on requests in flight and compare the policies 6 min ✱ Stretch: A longer scale-down window for the queue policy",
+      "text": "Lab 3.2 · 25 min Three autoscaling signals, one morning Replay the recorded morning against the letter assistant autoscaled on processor load, on queue depth and on requests in flight, and compare minutes over the time-to-first-token objective and replica-hours. Open in Colab Replay the morning on a fixed pool of two replicas 4 min Autoscale on processor load and read what the signal saw 6 min Autoscale on queue depth against the same trace 5 min Read the minutes still lost and say why 4 min Scale on requests in flight and compare the policies 6 min ✱ Stretch: A longer scale-down window for the queue policy",
       "href": "../slides/day3.html#lab-3-2"
     },
     {
@@ -1239,7 +1239,7 @@
       "n": 39,
       "session": 3,
       "title": "Cold start and the minimum replica count",
-      "text": "Lab 3.3 · 25 min Cold start and the minimum replica count Measure the letter assistant's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count. D3_3_measure_cold_start.ipynb Measure the cold start phase by phase, weights not cached 5 min Measure again with weights cached on the node 4 min Replay the night with scale to zero 6 min Replay with one warm replica and compare 5 min Choose the minimum replica count and write the reason 5 min ✱ Stretch: A longer cool-down before scaling to zero",
+      "text": "Lab 3.3 · 25 min Cold start and the minimum replica count Measure the letter assistant's cold start with and without cached weights, replay the night with scale to zero and with one warm replica, and choose the minimum replica count. Open in Colab Measure the cold start phase by phase, weights not cached 5 min Measure again with weights cached on the node 4 min Replay the night with scale to zero 6 min Replay with one warm replica and compare 5 min Choose the minimum replica count and write the reason 5 min ✱ Stretch: A longer cool-down before scaling to zero",
       "href": "../slides/day3.html#lab-3-3"
     },
     {
@@ -1347,7 +1347,7 @@
       "n": 51,
       "session": 4,
       "title": "Node scale-up by accelerator type",
-      "text": "Lab 3.4 · 25 min Node scale-up by accelerator type Simulate a day of pending accelerator pods against a fixed fleet, an autoscaler that ignores device type and one that scales by type, and compute idle accelerator-hours and pending time. D3_4_simulate_node_scale.ipynb Read the day's demand by type and the node groups 4 min Size a fixed fleet for the peak and compute idle accelerator-hours 5 min Autoscale with an expander that ignores accelerator type 5 min Autoscale by type and compare pending time and idle hours 6 min Choose a scale-down delay from the two numbers 5 min ✱ Stretch: A warm minimum of one large node",
+      "text": "Lab 3.4 · 25 min Node scale-up by accelerator type Simulate a day of pending accelerator pods against a fixed fleet, an autoscaler that ignores device type and one that scales by type, and compute idle accelerator-hours and pending time. Open in Colab Read the day's demand by type and the node groups 4 min Size a fixed fleet for the peak and compute idle accelerator-hours 5 min Autoscale with an expander that ignores accelerator type 5 min Autoscale by type and compare pending time and idle hours 6 min Choose a scale-down delay from the two numbers 5 min ✱ Stretch: A warm minimum of one large node",
       "href": "../slides/day3.html#lab-3-4"
     },
     {
@@ -1464,7 +1464,7 @@
       "n": 11,
       "session": 1,
       "title": "Round robin against an aware picker",
-      "text": "Lab 4.1 · 25 min Round robin against an aware picker Replay a mixed trace through round robin, a queue-aware picker and a queue- and prefix-aware picker on six replicas, and compare goodput, latency and prefix hits. D4_1_replay_trace_through.ipynb Replay the trace through round robin on six replicas 5 min Write a picker that scores queue depth 6 min Add prefix-cache affinity to the score 7 min Build the goodput table for the three pickers 4 min Write the routing recommendation 3 min ✱ Stretch: A picker that follows the prefix and ignores the queue",
+      "text": "Lab 4.1 · 25 min Round robin against an aware picker Replay a mixed trace through round robin, a queue-aware picker and a queue- and prefix-aware picker on six replicas, and compare goodput, latency and prefix hits. Open in Colab Replay the trace through round robin on six replicas 5 min Write a picker that scores queue depth 6 min Add prefix-cache affinity to the score 7 min Build the goodput table for the three pickers 4 min Write the routing recommendation 3 min ✱ Stretch: A picker that follows the prefix and ignores the queue",
       "href": "../slides/day4.html#lab-4-1"
     },
     {
@@ -1554,7 +1554,7 @@
       "n": 21,
       "session": 2,
       "title": "Priority classes and a morning of preemption",
-      "text": "Lab 4.2 · 25 min Priority classes and a morning of preemption Replay the morning ramp on five held devices with no classes, with two and with three priority classes, sweep the victims' grace period, and limit the top class to the letter assistant's namespace with a scoped quota. D4_2_priority_preemption.ipynb Replay the morning with no priority classes 4 min Write two priority classes and replay with preemption 6 min Add a class for the job with a deadline 5 min Sweep the grace period and choose it 6 min Limit the top class to the letter assistant's namespace 4 min ✱ Stretch: One replica more than the pool holds",
+      "text": "Lab 4.2 · 25 min Priority classes and a morning of preemption Replay the morning ramp on five held devices with no classes, with two and with three priority classes, sweep the victims' grace period, and limit the top class to the letter assistant's namespace with a scoped quota. Open in Colab Replay the morning with no priority classes 4 min Write two priority classes and replay with preemption 6 min Add a class for the job with a deadline 5 min Sweep the grace period and choose it 6 min Limit the top class to the letter assistant's namespace 4 min ✱ Stretch: One replica more than the pool holds",
       "href": "../slides/day4.html#lab-4-2"
     },
     {
@@ -1617,7 +1617,7 @@
       "n": 28,
       "session": 3,
       "title": "Memory, sequences per device and devices for the forecast",
-      "text": "Lab 4.3 · 25 min Memory, sequences per device and devices for the forecast Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas the letter assistant needs now and in twelve months, within 10% of the reference figures. D4_3_compute_memory_concurrency.ipynb Compute the memory of the weights 4 min Compute the key-value cache per token and per sequence 6 min Derive sequences per accelerator by memory and by the engine's limit 5 min Compute replicas for the peak now and in twelve months 6 min Check every figure against the reference within 10% 4 min ✱ Stretch: The same arithmetic at twice the context length",
+      "text": "Lab 4.3 · 25 min Memory, sequences per device and devices for the forecast Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas the letter assistant needs now and in twelve months, within 10% of the reference figures. Open in Colab Compute the memory of the weights 4 min Compute the key-value cache per token and per sequence 6 min Derive sequences per accelerator by memory and by the engine's limit 5 min Compute replicas for the peak now and in twelve months 6 min Check every figure against the reference within 10% 4 min ✱ Stretch: The same arithmetic at twice the context length",
       "href": "../slides/day4.html#lab-4-3"
     },
     {
@@ -1680,7 +1680,7 @@
       "n": 35,
       "session": 4,
       "title": "Three hosting options and the bill",
-      "text": "Lab 4.4 · 25 min Three hosting options and the bill Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, compute the fleet's energy per thousand tokens, and choose the capstone scenario. D4_4_fill_cost_model.ipynb Compute the on-premises cost per accelerator-month 6 min Price the same fleet in the cloud and at the sovereign provider 4 min Find the break-even utilisation 5 min Compute the fleet's energy per thousand tokens 6 min Remove the options the register forbids and choose the capstone scenario 4 min ✱ Stretch: A one-year reservation in the cloud price",
+      "text": "Lab 4.4 · 25 min Three hosting options and the bill Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, compute the fleet's energy per thousand tokens, and choose the capstone scenario. Open in Colab Compute the on-premises cost per accelerator-month 6 min Price the same fleet in the cloud and at the sovereign provider 4 min Find the break-even utilisation 5 min Compute the fleet's energy per thousand tokens 6 min Remove the options the register forbids and choose the capstone scenario 4 min ✱ Stretch: A one-year reservation in the cloud price",
       "href": "../slides/day4.html#lab-4-4"
     },
     {

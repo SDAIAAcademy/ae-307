@@ -149,7 +149,7 @@ Lab 4.1 · 25 min
 
 Replay a mixed trace through round robin, a queue-aware picker and a queue- and prefix-aware picker on six replicas, and compare goodput, latency and prefix hits.
 
-[D4_1_replay_trace_through.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_1_replay_trace_through.ipynb)
 
 - [ ] Replay the trace through round robin on six replicas (5 min)
 - [ ] Write a picker that scores queue depth (6 min)
@@ -303,7 +303,7 @@ Lab 4.2 · 25 min
 
 Replay the morning ramp on five held devices with no classes, with two and with three priority classes, sweep the victims' grace period, and limit the top class to the letter assistant's namespace with a scoped quota.
 
-[D4_2_priority_preemption.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_2_priority_preemption.ipynb)
 
 - [ ] Replay the morning with no priority classes (4 min)
 - [ ] Write two priority classes and replay with preemption (6 min)
@@ -398,7 +398,7 @@ Lab 4.3 · 25 min
 
 Without AI assistance, compute weights and key-value cache memory, sequences per accelerator and the replicas the letter assistant needs now and in twelve months, within 10% of the reference figures.
 
-[D4_3_compute_memory_concurrency.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_3_compute_memory_concurrency.ipynb)
 
 - [ ] Compute the memory of the weights (4 min)
 - [ ] Compute the key-value cache per token and per sequence (6 min)
@@ -492,7 +492,7 @@ Lab 4.4 · 25 min
 
 Fill a cost model for on-premises, cloud and sovereign capacity from synthetic price sheets, find the break-even utilisation, compute the fleet's energy per thousand tokens, and choose the capstone scenario.
 
-[D4_4_fill_cost_model.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D4_4_fill_cost_model.ipynb)
 
 - [ ] Compute the on-premises cost per accelerator-month (6 min)
 - [ ] Price the same fleet in the cloud and at the sovereign provider (4 min)
