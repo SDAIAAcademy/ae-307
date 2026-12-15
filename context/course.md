@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.2.0"
+version: "2027.2.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -651,7 +651,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 1 · Admission before scheduling**: The scheduler places pods; admission decides which jobs may start. Queues, quotas and the price of fairness
 - **Session 2 · Borrowing and preemption**: Cohorts lend idle quota; preemption takes it back. What each costs, measured on the same week
 - **Session 3 · Gang and topology-aware placement**: Distributed jobs need all workers or none; partial placement deadlocks. Racks matter when workers talk
-- **Session 4 · Placement under data rules**: Classification decides where a workload may run before the scheduler looks for space; policy enforces it and tests prove it
+- **Session 4 · Placement under data rules**: The register's zones, from the classification recalled from FN-106, reach the cluster as labels before the scheduler looks for space; policy enforces them and tests prove it
 
 #### [day2#review-day-1] A faulty device, three running pods
 
@@ -1218,9 +1218,9 @@ Submit two four-worker jobs to six free devices and watch each hold three, then 
 - Write an admission policy that rejects a Restricted workload without a permitted zone
 - Test a policy with a violating and a compliant deployment
 
-#### [day2#classification-before-placement] Classification decides where a workload may run
+#### [day2#classification-before-placement] The register's permitted zones come before the scheduler's search for room
 
-*Before the scheduler looks for space*
+*Recall · FN-106: the data's classification decides where it may be processed*
 
 | Asset in the register | Classification | Permitted hosting zones |
 | --- | --- | --- |
@@ -1229,7 +1229,7 @@ Submit two four-worker jobs to six free devices and watch each hold three, then 
 | Outbreak surveillance line lists | Secret | authority-dc |
 | Public imaging benchmark sets | Public | any |
 
-> **The order matters.** First what the data is, then where it may be processed, then where there is room. A scheduler only answers the last question.
+> **The cluster's part.** The scheduler only finds room, so the register's zones must reach it as labels and a policy.
 
 #### [day2#three-hosting-zones-as-node-labels] A hosting zone becomes a node label, and the register a namespace label
 
@@ -1436,7 +1436,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 - Describe what a serving operator creates from one resource
 - Deploy a model whose weights are pulled from an artefact registry
-- Pin weights by digest and explain why a tag is not a version
+- Pin weights by digest so that every replica loads the evaluated bytes
 
 #### [day3#a-served-model-is-several-objects-that-must-agree] A served model is several objects that must agree
 
@@ -1553,9 +1553,9 @@ spec:
 | Mount: a shared volume holds the weights | read over the network while loading | a volume per zone, and who may write it |
 | Pull: an OCI artefact from the registry | nothing, if the node has it | disk on every node |
 
-#### [day3#a-tag-is-a-name-a-digest-is-the-content] A tag is a name somebody can move; a digest is the content
+#### [day3#a-tag-is-a-name-a-digest-is-the-content] The operator resolves a weights tag for each new pod, so replicas can drift
 
-*Which weights, exactly*
+*Recall · AE-205: a tag can move; a digest names the content*
 
 ```text
 # file: the registry, lab 3.1
@@ -1564,8 +1564,8 @@ TAG      DIGEST                SIGNED   EVALUATED   NOTE
 latest   sha256:29f5af727354   False    False       nightly build, not evaluated
 ```
 
-- **By tag.** `…/letters-s:1.2` is resolved each time a pod starts. A push under the same tag changes the next replica.
-- **By digest.** `…/letters-s@sha256:7b8f…` names the bytes that were evaluated and signed.
+- **Storage address by tag.** `…/letters-s:1.2`: a replica started after a push loads other weights.
+- **Storage address by digest.** `…/letters-s@sha256:7b8f…`: the evaluated, signed row, on every replica.
 
 #### [day3#check-serving-operators] Two replicas, two answers
 
@@ -2513,7 +2513,7 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 
 #### [day4#classification-removes-options-before-price-does] Classification removes options before price compares them
 
-*Three places the letter assistant could run*
+*Recall · FN-106 and Lab 2.4: three places the letter assistant could run*
 
 | Hosting option | Zone in the register | Patient letters (Restricted) | Public benchmark sets |
 | --- | --- | --- | --- |

@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.0.4",
   "build": {
-    "at": "2026-12-15T07:20:37Z",
-    "version": "2027.2.0",
-    "commit": "5cf3eca"
+    "at": "2026-12-15T12:48:20Z",
+    "version": "2027.2.1",
+    "commit": "19d13ba"
   },
   "lang": "en",
   "dir": "ltr",
@@ -420,7 +420,7 @@
       "n": 2,
       "session": 0,
       "title": "Queues, quotas and placement",
-      "text": "Today Queues, quotas and placement Session 1 · Admission before scheduling The scheduler places pods; admission decides which jobs may start. Queues, quotas and the price of fairness Session 2 · Borrowing and preemption Cohorts lend idle quota; preemption takes it back. What each costs, measured on the same week Session 3 · Gang and topology-aware placement Distributed jobs need all workers or none; partial placement deadlocks. Racks matter when workers talk Session 4 · Placement under data rules Classification decides where a workload may run before the scheduler looks for space; policy enforces it and tests prove it",
+      "text": "Today Queues, quotas and placement Session 1 · Admission before scheduling The scheduler places pods; admission decides which jobs may start. Queues, quotas and the price of fairness Session 2 · Borrowing and preemption Cohorts lend idle quota; preemption takes it back. What each costs, measured on the same week Session 3 · Gang and topology-aware placement Distributed jobs need all workers or none; partial placement deadlocks. Racks matter when workers talk Session 4 · Placement under data rules The register's zones, from the classification recalled from FN-106, reach the cluster as labels before the scheduler looks for space; policy enforces them and tests prove it",
       "href": "../slides/day2.html#agenda"
     },
     {
@@ -779,8 +779,8 @@
       "id": "classification-before-placement",
       "n": 42,
       "session": 4,
-      "title": "Classification decides where a workload may run",
-      "text": "Before the scheduler looks for space Classification decides where a workload may run Asset in the register Classification Permitted hosting zones Patient letters and their source records Restricted authority-dc, sovereign-cloud Imaging studies with patient identifiers Restricted authority-dc, sovereign-cloud Outbreak surveillance line lists Secret authority-dc Public imaging benchmark sets Public any The order matters. First what the data is, then where it may be processed, then where there is room. A scheduler only answers the last question.",
+      "title": "The register's permitted zones come before the scheduler's search for room",
+      "text": "Recall · FN-106: the data's classification decides where it may be processed The register's permitted zones come before the scheduler's search for room Asset in the register Classification Permitted hosting zones Patient letters and their source records Restricted authority-dc, sovereign-cloud Imaging studies with patient identifiers Restricted authority-dc, sovereign-cloud Outbreak surveillance line lists Secret authority-dc Public imaging benchmark sets Public any The cluster's part. The scheduler only finds room, so the register's zones must reach it as labels and a policy.",
       "href": "../slides/day2.html#classification-before-placement"
     },
     {
@@ -924,7 +924,7 @@
       "n": 4,
       "session": 1,
       "title": "Serving operators and weights as artefacts",
-      "text": "Session 1 Serving operators and weights as artefacts Describe what a serving operator creates from one resource Deploy a model whose weights are pulled from an artefact registry Pin weights by digest and explain why a tag is not a version 01",
+      "text": "Session 1 Serving operators and weights as artefacts Describe what a serving operator creates from one resource Deploy a model whose weights are pulled from an artefact registry Pin weights by digest so that every replica loads the evaluated bytes 01",
       "href": "../slides/day3.html#s1"
     },
     {
@@ -1004,8 +1004,8 @@
       "id": "a-tag-is-a-name-a-digest-is-the-content",
       "n": 13,
       "session": 1,
-      "title": "A tag is a name somebody can move; a digest is the content",
-      "text": "Which weights, exactly A tag is a name somebody can move; a digest is the content TAG DIGEST SIGNED EVALUATED NOTE 1.2 sha256:7b8f160a707f True True release 1.2, evaluated on the letter sets latest sha256:29f5af727354 False False nightly build, not evaluated By tag …/letters-s:1.2 is resolved each time a pod starts. A push under the same tag changes the next replica. By digest …/letters-s@sha256:7b8f… names the bytes that were evaluated and signed.",
+      "title": "The operator resolves a weights tag for each new pod, so replicas can drift",
+      "text": "Recall · AE-205: a tag can move; a digest names the content The operator resolves a weights tag for each new pod, so replicas can drift TAG DIGEST SIGNED EVALUATED NOTE 1.2 sha256:7b8f160a707f True True release 1.2, evaluated on the letter sets latest sha256:29f5af727354 False False nightly build, not evaluated Storage address by tag …/letters-s:1.2: a replica started after a push loads other weights. Storage address by digest …/letters-s@sha256:7b8f…: the evaluated, signed row, on every replica.",
       "href": "../slides/day3.html#a-tag-is-a-name-a-digest-is-the-content"
     },
     {
@@ -1635,7 +1635,7 @@
       "n": 30,
       "session": 4,
       "title": "Classification removes options before price compares them",
-      "text": "Three places the letter assistant could run Classification removes options before price compares them Hosting option Zone in the register Patient letters (Restricted) Public benchmark sets the authority's data centre, owned authority-dc permitted permitted a licensed provider inside the Kingdom sovereign-cloud permitted permitted a global cloud region outside it global-cloud not permitted permitted The register decides, and the cluster enforces it. The policy of lab 2.4 is the same rule, stated to the API server.",
+      "text": "Recall · FN-106 and Lab 2.4: three places the letter assistant could run Classification removes options before price compares them Hosting option Zone in the register Patient letters (Restricted) Public benchmark sets the authority's data centre, owned authority-dc permitted permitted a licensed provider inside the Kingdom sovereign-cloud permitted permitted a global cloud region outside it global-cloud not permitted permitted The register decides, and the cluster enforces it. The policy of lab 2.4 is the same rule, stated to the API server.",
       "href": "../slides/day4.html#classification-removes-options-before-price-does"
     },
     {

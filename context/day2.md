@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.2.0"
+version: "2027.2.1"
 deck: "day2"
 day: 2
 language: "en"
@@ -30,7 +30,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 1 · Admission before scheduling**: The scheduler places pods; admission decides which jobs may start. Queues, quotas and the price of fairness
 - **Session 2 · Borrowing and preemption**: Cohorts lend idle quota; preemption takes it back. What each costs, measured on the same week
 - **Session 3 · Gang and topology-aware placement**: Distributed jobs need all workers or none; partial placement deadlocks. Racks matter when workers talk
-- **Session 4 · Placement under data rules**: Classification decides where a workload may run before the scheduler looks for space; policy enforces it and tests prove it
+- **Session 4 · Placement under data rules**: The register's zones, from the classification recalled from FN-106, reach the cluster as labels before the scheduler looks for space; policy enforces them and tests prove it
 
 #### [day2#review-day-1] A faulty device, three running pods
 
@@ -597,9 +597,9 @@ Submit two four-worker jobs to six free devices and watch each hold three, then 
 - Write an admission policy that rejects a Restricted workload without a permitted zone
 - Test a policy with a violating and a compliant deployment
 
-#### [day2#classification-before-placement] Classification decides where a workload may run
+#### [day2#classification-before-placement] The register's permitted zones come before the scheduler's search for room
 
-*Before the scheduler looks for space*
+*Recall · FN-106: the data's classification decides where it may be processed*
 
 | Asset in the register | Classification | Permitted hosting zones |
 | --- | --- | --- |
@@ -608,7 +608,7 @@ Submit two four-worker jobs to six free devices and watch each hold three, then 
 | Outbreak surveillance line lists | Secret | authority-dc |
 | Public imaging benchmark sets | Public | any |
 
-> **The order matters.** First what the data is, then where it may be processed, then where there is room. A scheduler only answers the last question.
+> **The cluster's part.** The scheduler only finds room, so the register's zones must reach it as labels and a policy.
 
 #### [day2#three-hosting-zones-as-node-labels] A hosting zone becomes a node label, and the register a namespace label
 

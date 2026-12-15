@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.2.0"
+version: "2027.2.1"
 deck: "day4"
 day: 4
 language: "en"
@@ -419,7 +419,7 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 
 #### [day4#classification-removes-options-before-price-does] Classification removes options before price compares them
 
-*Three places the letter assistant could run*
+*Recall · FN-106 and Lab 2.4: three places the letter assistant could run*
 
 | Hosting option | Zone in the register | Patient letters (Restricted) | Public benchmark sets |
 | --- | --- | --- | --- |

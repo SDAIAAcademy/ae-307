@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.2.0"
+version: "2027.2.1"
 deck: "day3"
 day: 3
 language: "en"
@@ -51,7 +51,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 - Describe what a serving operator creates from one resource
 - Deploy a model whose weights are pulled from an artefact registry
-- Pin weights by digest and explain why a tag is not a version
+- Pin weights by digest so that every replica loads the evaluated bytes
 
 #### [day3#a-served-model-is-several-objects-that-must-agree] A served model is several objects that must agree
 
@@ -168,9 +168,9 @@ spec:
 | Mount: a shared volume holds the weights | read over the network while loading | a volume per zone, and who may write it |
 | Pull: an OCI artefact from the registry | nothing, if the node has it | disk on every node |
 
-#### [day3#a-tag-is-a-name-a-digest-is-the-content] A tag is a name somebody can move; a digest is the content
+#### [day3#a-tag-is-a-name-a-digest-is-the-content] The operator resolves a weights tag for each new pod, so replicas can drift
 
-*Which weights, exactly*
+*Recall · AE-205: a tag can move; a digest names the content*
 
 ```text
 # file: the registry, lab 3.1
@@ -179,8 +179,8 @@ TAG      DIGEST                SIGNED   EVALUATED   NOTE
 latest   sha256:29f5af727354   False    False       nightly build, not evaluated
 ```
 
-- **By tag.** `…/letters-s:1.2` is resolved each time a pod starts. A push under the same tag changes the next replica.
-- **By digest.** `…/letters-s@sha256:7b8f…` names the bytes that were evaluated and signed.
+- **Storage address by tag.** `…/letters-s:1.2`: a replica started after a push loads other weights.
+- **Storage address by digest.** `…/letters-s@sha256:7b8f…`: the evaluated, signed row, on every replica.
 
 #### [day3#check-serving-operators] Two replicas, two answers
 

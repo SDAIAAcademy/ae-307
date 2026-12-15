@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.2.0"
+version: "2027.2.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-307/index.html"
@@ -84,7 +84,7 @@ Slides: https://sdaiaacademy.github.io/ae-307/slides/day3.md
 - **Session 1: Serving operators and weights as artefacts**
   - Describe what a serving operator creates from one resource
   - Deploy a model whose weights are pulled from an artefact registry
-  - Pin weights by digest and explain why a tag is not a version
+  - Pin weights by digest so that every replica loads the evaluated bytes
   - [Lab 3.1: Weights from a registry, through an operator (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-307/blob/main/labs/D3_1_deploy_small_open.ipynb)
 - **Session 2: Why processor load is the wrong signal**
   - Explain why processor load does not track the load of an inference engine
@@ -226,4 +226,4 @@ In pairs, harden a provided cluster for a training and an inference tenant; subm
 
 SDAIA Academy · AI Engineering Track · Container Orchestration and Cloud Infrastructure for AI Workloads
 
-Course version 2027.2.0 · engine 1.0.4 · built 2026-12-15 · commit 5cf3eca
+Course version 2027.2.1 · engine 1.0.4 · built 2026-12-15 · commit 19d13ba
