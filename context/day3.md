@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Deploy a model whose weights are pulled from an artefact registry
 - Pin weights by digest so that every replica loads the evaluated bytes
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#a-served-model-is-several-objects-that-must-agree] A served model is several objects that must agree
 
 *Before the operator*
@@ -217,6 +219,8 @@ Deploy the letter assistant through a serving operator with weights from the art
 - Explain why processor load does not track the load of an inference engine
 - Configure autoscaling on an engine metric with the autoscaler's own formula
 - Compare policies by minutes over objective and replica-hours
+
+Course map: Day 3 of 4, session 2 of 4
 
 #### [day3#the-autoscaler-has-one-rule] The autoscaler has one rule, and it believes its metric
 
@@ -391,6 +395,8 @@ Replay the recorded morning against the letter assistant autoscaled on processor
 - Show what cached weights change and what they do not
 - Choose a minimum replica count from measured cost and delay
 
+Course map: Day 3 of 4, session 3 of 4
+
 #### [day3#a-cold-start-has-five-phases] A cold start is mostly 15 GB crossing the network
 
 *One new replica, weights not on the node*
@@ -548,6 +554,8 @@ Measure the letter assistant's cold start with and without cached weights, repla
 - Explain how pending pods drive node scale-up by accelerator type
 - Simulate node scaling and compute idle accelerator-hours
 - Choose a scale-down delay from pending time and idle hours
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#replicas-need-devices-devices-come-with-nodes] Replicas need devices, and devices come with nodes that take minutes
 

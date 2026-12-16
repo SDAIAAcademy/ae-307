@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Write a picker that scores queue depth and prefix-cache state
 - Compare routing policies by goodput against an objective
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#equal-counts-are-unequal-work] Every replica got the same number of requests, and one in seven was late
 
 *Round robin, one mixed hour, six replicas*
@@ -167,6 +169,8 @@ Replay a mixed trace through round robin, a queue-aware picker and a queue- and 
 - Write priority classes that rank serving, deadline batch and training work
 - Replay a morning peak and read who was evicted and what work was lost
 - Choose a grace period from the work lost and the serving replicas kept waiting
+
+Course map: Day 4 of 4, session 2 of 4
 
 #### [day4#every-device-is-held-when-the-clinics-open] Every device is held when the clinics open; the assistant will want four more
 
@@ -322,6 +326,8 @@ Replay the morning ramp on five held devices with no classes, with two and with 
 - Derive sequences per accelerator from memory and from the engine's limit
 - Compute the devices a forecast peak needs, one replica per device, with headroom
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#capacity-starts-from-four-facts] Accelerator capacity starts from four facts and a few lines of arithmetic
 
 *Before any quotation or load test*
@@ -416,6 +422,8 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 - Compute monthly cost per accelerator for owned, cloud and sovereign capacity
 - Find the break-even utilisation between renting and owning
 - Compute the fleet's energy per thousand tokens and choose a hosting option under the placement rules
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#classification-removes-options-before-price-does] Classification removes options before price compares them
 

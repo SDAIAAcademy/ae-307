@@ -88,6 +88,8 @@ uv run jupyter lab
 - Distinguish the demands of training, interactive inference and batch jobs on one platform
 - Show what a device request by count cannot express
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#clusters-assume-divisible-work] A cluster assumes work that divides; accelerators do not
 
 *What the scheduler was built for*
@@ -215,6 +217,8 @@ Bring up the lab cluster, deploy the letter assistant on processors, and watch a
 - Read the devices a driver publishes and their attributes
 - Write a device class and a claim template with a selector
 - Read an allocation back from the status of a claim
+
+Course map: Day 1 of 4, session 2 of 4
 
 #### [day1#two-ways-to-ask] One way counts devices; the other describes them
 
@@ -374,6 +378,8 @@ Write a device class and a claim template that selects on device memory, repair 
 - Share one device between pods and state what the sharing does not protect
 - Taint a faulty device so that its pods are evicted and placed elsewhere
 
+Course map: Day 1 of 4, session 3 of 4
+
 #### [day1#why-share-a-device] A replica that needs 14 GiB leaves 34 GiB of a 48 GiB device unused
 
 *The pressure to share*
@@ -504,6 +510,8 @@ Share one 48 GiB device between letter-assistant replicas through one claim, see
 - Parse per-device metrics from a standard text endpoint
 - Build a utilisation panel per tenant that separates held from used
 - Remove a label that carries personal data from platform metrics
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#metrics-are-lines-of-text] An exporter answers in lines of text: a name, labels, a number
 

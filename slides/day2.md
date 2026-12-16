@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Define cluster queues with nominal quotas for three teams
 - Read wait time per team and utilisation from a replay
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#admission-and-scheduling-ask-different-things] The scheduler asks where a pod fits; admission asks whether a job may start
 
 *Two decisions, two components*
@@ -245,6 +247,8 @@ Replay the recorded week of 420 jobs with no governance, then under a cluster qu
 - Configure reclaim so that a lender gets its quota back
 - Weigh shorter waits against work lost to eviction
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#a-cohort-lends-unused-quota] Queues in one cohort lend each other the quota they are not using
 
 *Cohorts and borrowing*
@@ -425,6 +429,8 @@ Put the three queues in one cohort, replay the week with borrowing and with recl
 - Configure all-or-nothing admission for multi-worker jobs
 - Choose between a required and a preferred topology for a job
 
+Course map: Day 2 of 4, session 3 of 4
+
 #### [day2#a-distributed-job-needs-all-its-workers] Three of four workers train nothing
 
 *Gang placement*
@@ -596,6 +602,8 @@ Submit two four-worker jobs to six free devices and watch each hold three, then 
 - Translate a classification register into hosting zones and node labels
 - Write an admission policy that rejects a Restricted workload without a permitted zone
 - Test a policy with a violating and a compliant deployment
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#classification-before-placement] The register's permitted zones come before the scheduler's search for room
 

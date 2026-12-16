@@ -104,6 +104,8 @@ uv run jupyter lab
 - Distinguish the demands of training, interactive inference and batch jobs on one platform
 - Show what a device request by count cannot express
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#clusters-assume-divisible-work] A cluster assumes work that divides; accelerators do not
 
 *What the scheduler was built for*
@@ -231,6 +233,8 @@ Bring up the lab cluster, deploy the letter assistant on processors, and watch a
 - Read the devices a driver publishes and their attributes
 - Write a device class and a claim template with a selector
 - Read an allocation back from the status of a claim
+
+Course map: Day 1 of 4, session 2 of 4
 
 #### [day1#two-ways-to-ask] One way counts devices; the other describes them
 
@@ -390,6 +394,8 @@ Write a device class and a claim template that selects on device memory, repair 
 - Share one device between pods and state what the sharing does not protect
 - Taint a faulty device so that its pods are evicted and placed elsewhere
 
+Course map: Day 1 of 4, session 3 of 4
+
 #### [day1#why-share-a-device] A replica that needs 14 GiB leaves 34 GiB of a 48 GiB device unused
 
 *The pressure to share*
@@ -520,6 +526,8 @@ Share one 48 GiB device between letter-assistant replicas through one claim, see
 - Parse per-device metrics from a standard text endpoint
 - Build a utilisation panel per tenant that separates held from used
 - Remove a label that carries personal data from platform metrics
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#metrics-are-lines-of-text] An exporter answers in lines of text: a name, labels, a number
 
@@ -673,6 +681,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Separate admission (who may start) from scheduling (where it runs)
 - Define cluster queues with nominal quotas for three teams
 - Read wait time per team and utilisation from a replay
+
+Course map: Day 2 of 4, session 1 of 4
 
 #### [day2#admission-and-scheduling-ask-different-things] The scheduler asks where a pod fits; admission asks whether a job may start
 
@@ -866,6 +876,8 @@ Replay the recorded week of 420 jobs with no governance, then under a cluster qu
 - Configure reclaim so that a lender gets its quota back
 - Weigh shorter waits against work lost to eviction
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#a-cohort-lends-unused-quota] Queues in one cohort lend each other the quota they are not using
 
 *Cohorts and borrowing*
@@ -1046,6 +1058,8 @@ Put the three queues in one cohort, replay the week with borrowing and with recl
 - Configure all-or-nothing admission for multi-worker jobs
 - Choose between a required and a preferred topology for a job
 
+Course map: Day 2 of 4, session 3 of 4
+
 #### [day2#a-distributed-job-needs-all-its-workers] Three of four workers train nothing
 
 *Gang placement*
@@ -1217,6 +1231,8 @@ Submit two four-worker jobs to six free devices and watch each hold three, then 
 - Translate a classification register into hosting zones and node labels
 - Write an admission policy that rejects a Restricted workload without a permitted zone
 - Test a policy with a violating and a compliant deployment
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#classification-before-placement] The register's permitted zones come before the scheduler's search for room
 
@@ -1438,6 +1454,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Deploy a model whose weights are pulled from an artefact registry
 - Pin weights by digest so that every replica loads the evaluated bytes
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#a-served-model-is-several-objects-that-must-agree] A served model is several objects that must agree
 
 *Before the operator*
@@ -1602,6 +1620,8 @@ Deploy the letter assistant through a serving operator with weights from the art
 - Explain why processor load does not track the load of an inference engine
 - Configure autoscaling on an engine metric with the autoscaler's own formula
 - Compare policies by minutes over objective and replica-hours
+
+Course map: Day 3 of 4, session 2 of 4
 
 #### [day3#the-autoscaler-has-one-rule] The autoscaler has one rule, and it believes its metric
 
@@ -1776,6 +1796,8 @@ Replay the recorded morning against the letter assistant autoscaled on processor
 - Show what cached weights change and what they do not
 - Choose a minimum replica count from measured cost and delay
 
+Course map: Day 3 of 4, session 3 of 4
+
 #### [day3#a-cold-start-has-five-phases] A cold start is mostly 15 GB crossing the network
 
 *One new replica, weights not on the node*
@@ -1933,6 +1955,8 @@ Measure the letter assistant's cold start with and without cached weights, repla
 - Explain how pending pods drive node scale-up by accelerator type
 - Simulate node scaling and compute idle accelerator-hours
 - Choose a scale-down delay from pending time and idle hours
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#replicas-need-devices-devices-come-with-nodes] Replicas need devices, and devices come with nodes that take minutes
 
@@ -2147,6 +2171,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Write a picker that scores queue depth and prefix-cache state
 - Compare routing policies by goodput against an objective
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#equal-counts-are-unequal-work] Every replica got the same number of requests, and one in seven was late
 
 *Round robin, one mixed hour, six replicas*
@@ -2261,6 +2287,8 @@ Replay a mixed trace through round robin, a queue-aware picker and a queue- and 
 - Write priority classes that rank serving, deadline batch and training work
 - Replay a morning peak and read who was evicted and what work was lost
 - Choose a grace period from the work lost and the serving replicas kept waiting
+
+Course map: Day 4 of 4, session 2 of 4
 
 #### [day4#every-device-is-held-when-the-clinics-open] Every device is held when the clinics open; the assistant will want four more
 
@@ -2416,6 +2444,8 @@ Replay the morning ramp on five held devices with no classes, with two and with 
 - Derive sequences per accelerator from memory and from the engine's limit
 - Compute the devices a forecast peak needs, one replica per device, with headroom
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#capacity-starts-from-four-facts] Accelerator capacity starts from four facts and a few lines of arithmetic
 
 *Before any quotation or load test*
@@ -2510,6 +2540,8 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 - Compute monthly cost per accelerator for owned, cloud and sovereign capacity
 - Find the break-even utilisation between renting and owning
 - Compute the fleet's energy per thousand tokens and choose a hosting option under the placement rules
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#classification-removes-options-before-price-does] Classification removes options before price compares them
 

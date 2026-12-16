@@ -226,4 +226,4 @@ In pairs, harden a provided cluster for a training and an inference tenant; subm
 
 SDAIA Academy · AI Engineering Track · Container Orchestration and Cloud Infrastructure for AI Workloads
 
-Course version 2027.2.1 · engine 1.0.6 · built 2026-12-15 · commit 19d13ba
+Course version 2027.2.1 · engine 1.1.1 · built 2026-12-15 · commit 19d13ba
