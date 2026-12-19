@@ -162,7 +162,7 @@ uv run jupyter lab</code></pre>
     <table class="t small">
       <tr><th>Group</th><th>Examples of requirements</th></tr>
       <tr><td>Accelerators</td><td>shared in a defined way</td></tr>
-      <tr><td>Scheduling</td><td>a job's workers start together; nodes are added on demand</td></tr>
+      <tr><td>Scheduling</td><td>a job's workers start together; nodes are added when needed</td></tr>
       <tr><td>Networking</td><td>requests routed by each replica's load</td></tr>
       <tr><td>Observability</td><td>metrics for devices and services</td></tr>
       <tr><td>Security</td><td>accelerators isolated between workloads</td></tr>
@@ -521,7 +521,7 @@ accelerator_power_watts{device="gpu-2",namespace="letters",pod="letters-predicto
 
 <section class="slide" data-label="Labels" id="labels-carry-no-personal-data" data-lo="LO1 LO6">
   <div class="kicker">Labels on a metric</div>
-  <h2>What is wrong with this line?</h2>
+  <h2>Find the fault in this line</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="one line of the scrape"><code class="language-text">engine_requests_total{namespace="letters",
   clinic="outpatient",

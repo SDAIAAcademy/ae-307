@@ -9,14 +9,14 @@
   <div class="kicker">Review of day 2</div>
   <h2>Borrowing gave back the ungoverned week</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">Three cluster queues share a cohort, with no borrowing limit and no preemption setting. The team with the smallest quota waits as long as it did with no queues at all. What is missing?</p>
+    <p class="lead">Three queues share a cohort, with no borrowing limit and no preemption. The smallest team waits as long as with no queues. What is missing?</p>
     <div class="opts">
       <div class="opt" data-why="Raises a number that is not binding: with unlimited borrowing every queue can already take any free device">A larger nominal quota for the small team</div>
       <div class="opt" data-why="Changes the order inside one queue: the team waits behind other teams' jobs, not behind its own">Strict first-in, first-out order in the small team's queue</div>
       <div class="opt" data-ok>Reclaim within the cohort, so that a lender can take its quota back</div>
       <div class="opt" data-why="Confuses placement with admission: topology decides where an admitted job runs, not whose turn it is">A required topology on the borrowers' jobs</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> A lender that cannot reclaim has lent for as long as the borrower likes. Quotas bind only when lending can be undone or borrowing is limited.</div>
+    <div class="callout tip why"><b>Why.</b> Quotas bind only when lending can be undone or borrowing is limited.</div>
   </div>
   <aside class="notes"><p>Answer: the third option. Two minutes. This was the surprise of lab 2.2: borrowing without reclaim reproduced first come, first served exactly.</p></aside>
 </section>
@@ -25,26 +25,23 @@
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
 <section class="slide" data-label="By hand" id="a-served-model-is-several-objects-that-must-agree" data-lo="LO3">
-  <div class="kicker">Before the operator</div>
+  <div class="kicker">Serving a model by hand</div>
   <h2>A served model is several objects that must agree</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-navy"><h4>Deployment</h4><p class="small mb0">The engine, its device claim, the weights, probes, replicas.</p></div>
-    <div class="card c-purple"><h4>Service</h4><p class="small mb0">A stable name in front of the replicas, selected by label.</p></div>
-    <div class="card c-teal"><h4>Route</h4><p class="small mb0">The address clients call, attached to the gateway.</p></div>
+    <div class="card c-navy frag"><h4>Deployment</h4><p class="small mb0">The engine that runs the model, its claim, its probes.</p></div>
+    <div class="card c-purple frag"><h4>Service</h4><p class="small mb0">A stable name in front of the replicas.</p></div>
+    <div class="card c-teal frag"><h4>Route</h4><p class="small mb0">The address clients call.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> Names, labels and ports are repeated in three files. One edit in one file, and the route points at nothing.</div>
-  <aside class="notes"><p>Days 1 and 2 deployed the letter assistant with a hand-written deployment because the subject was the device. From today it is a service. Ask who has debugged a selector that did not match its pods. An autoscaler and a monitor add a fourth and fifth object with the same names again.</p></aside>
+  <div class="callout warn mt frag"><b>Three files repeat the same names.</b> One edit, and the route points at nothing.</div>
+  <aside class="notes"><p>Presses 1 to 3: the three objects. Before press 4, ask who has debugged a selector that did not match its pods. Press 4: why that happens.</p><p>Days 1 and 2 deployed the letter assistant with a hand-written deployment because the subject was the device. From today it is a service. Scaling and monitoring add a fourth and fifth object with the same names again.</p></aside>
 </section>
 
 <section class="slide" data-label="One resource" id="an-operator-derives-them-from-one-resource" data-lo="LO3">
-  <div class="kicker">The serving operator</div>
-  <h2>An operator derives them from one resource and keeps them in step</h2>
+  <div class="kicker">One file in place of three</div>
+  <h2>One resource can describe the whole service</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="InferenceService"><code class="language-yaml">apiVersion: serving.kserve.io/v1beta1
-kind: InferenceService
-metadata:
-  name: letters
-  namespace: letters
+    <pre class="code s" data-file="InferenceService (part)"><code class="language-yaml">kind: InferenceService
+metadata: {name: letters, namespace: letters}
 spec:
   predictor:
     minReplicas: 2
@@ -55,49 +52,47 @@ spec:
       modelFormat: {name: huggingface}
       storageUri: oci://…/models/letters-s:1.2</code></pre>
     <ul class="bullets">
-      <li>A <b>custom resource</b> states intent: this model, these replicas, this device.</li>
-      <li>A <b>controller</b> creates the deployment, service and route, and repairs them when they drift.</li>
-      <li>Tenants write one object; the platform owns the template.</li>
+      <li class="frag">A <dfn>custom resource</dfn> is an added kind of object. This one states intent: model, replicas, device.</li>
+      <li class="frag">An <dfn>operator</dfn> creates the three objects from it, and repairs them.</li>
     </ul>
   </div>
-  <aside class="notes"><p>KServe is the example; the resource and API version are the ones of the release checked for this course. The conformance checklist has a requirement for exactly this: a complex AI operator with its own resource type installs and works reliably. Lab 3.1 is the evidence for it. In the lab the operator is emulated; the manifest is real.</p></aside>
+  <aside class="notes"><p>Have the room find the model, the replicas and the device in the file. Press 1: what kind of object this is. Press 2: who turns it into a deployment, a service and a route. The tenant writes one object; the platform owns the template.</p><p>KServe is the example; its API version is serving.kserve.io/v1beta1 in the release checked for this course. The conformance checklist has a requirement for exactly this: a complex AI operator with its own resource type installs and works reliably. Lab 3.1 is the evidence for it. In the lab the operator is emulated; the manifest is real.</p></aside>
 </section>
 
 <section class="slide" data-label="Two modes" id="one-resource-two-sets-of-children" data-lo="LO3">
   <div class="kicker">What the operator creates</div>
-  <h2>The same resource becomes different objects in the operator's two modes</h2>
+  <h2>The operator has two modes, which create different objects</h2>
   <table class="t small">
-    <tr><th>Mode</th><th>Creates</th><th>Scales with</th><th>Fits</th></tr>
-    <tr class="hl"><td>Standard</td><td>a Deployment, a Service, a route on the gateway</td><td>the horizontal autoscaler, or KEDA for engine metrics</td><td>language models on accelerators</td></tr>
-    <tr><td>Knative</td><td>a Knative Service and its revisions</td><td>Knative's autoscaler, down to zero</td><td>models that start in seconds</td></tr>
+    <tr><th>Mode</th><th>Creates</th><th>Fits</th></tr>
+    <tr><td>Standard</td><td class="frag" data-frag="a">a Deployment, a Service, a route</td><td class="frag" data-frag="a">language models on accelerators</td></tr>
+    <tr><td>Knative</td><td class="frag" data-frag="b">a Knative Service and its revisions</td><td class="frag" data-frag="b">models that start in seconds</td></tr>
   </table>
-  <p class="small mt-s">The course uses the standard mode: every child is an object you can read with the tools of Days 1 and 2.</p>
-  <aside class="notes"><p>KServe recommends its standard mode for serving language models; the Knative mode adds request-driven scaling and revisions, and a dependency on Knative and a mesh or gateway it supports. Older guides call the two modes RawDeployment and Serverless. Sources: KServe documentation, Architecture; Control Plane.</p></aside>
+  <p class="small mt-s frag">The course uses the standard mode.</p>
+  <aside class="notes"><p>Press 1: the standard mode. Press 2: the Knative mode. Press 3: the course's choice, because every child is an object of Days 1 and 2.</p><p>The modes also scale differently: the standard mode uses the cluster's own autoscaler, or KEDA for engine metrics; Knative brings its own, which goes down to zero. Sessions 2 and 3 explain both ideas. KServe recommends its standard mode for serving language models; the Knative mode adds request-driven scaling and revisions, and a dependency on Knative and a mesh or gateway it supports. Older guides call the two modes RawDeployment and Serverless. Sources: KServe documentation, Architecture; Control Plane.</p></aside>
 </section>
 
-<section class="slide" data-label="Reconcile" id="the-controller-puts-hand-edits-back" data-lo="LO3">
+<section class="slide" data-label="A hand edit" id="the-controller-puts-hand-edits-back" data-lo="LO3">
   <div class="kicker">Asked for, and running</div>
-  <h2>The controller compares what the resource asks for with what runs, and puts hand edits back</h2>
+  <h2>Someone edits the deployment by hand. What does the operator do?</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Watch</b>the resource and its children</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Compare</b>asked for against running</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Act</b>create, update or delete a child</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Report</b>readiness and the URL, in its status</div>
+    <div class="step c-navy frag" data-frag="a"><b>Watch</b>the resource and its children</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-purple frag" data-frag="b"><b>Compare</b>asked for against running</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>Act</b>create, update or delete a child</div>
+    <div class="arrow frag" data-frag="d">→</div>
+    <div class="step c-coral frag" data-frag="d"><b>Report</b>readiness, in its status</div>
   </div>
-  <div class="callout warn mt"><b>Change the resource, not its children.</b> An engine argument edited on the deployment is gone at the next reconcile.</div>
-  <aside class="notes"><p>This is the operator pattern: a custom resource plus a controller that drives the cluster towards it, again and again. It is what "keeps them in step" means on the previous slide. Read the inference service's status first when something is wrong: it says which child is not ready. Source: Kubernetes documentation, Operator pattern.</p></aside>
+  <div class="callout warn mt frag">This loop is called <dfn data-term="reconciliation|reconcile|reconciles">reconciliation</dfn>. <b>Change the resource, not its children:</b> a hand edit is undone.</div>
+  <aside class="notes"><p>Take two answers to the heading first. Press 1: it watches. Press 2: it compares. Press 3: it acts, so the edit is put back. Press 4: it reports. Press 5: the loop's name, and the rule for everyone who works on the service.</p><p>This is the operator pattern: a custom resource plus a controller that drives the cluster towards it, again and again. Read the inference service's status first when something is wrong: it says which child is not ready. Source: Kubernetes documentation, Operator pattern.</p></aside>
 </section>
 
 <section class="slide" data-label="Runtimes" id="the-platform-owns-the-runtime" data-lo="LO3">
   <div class="kicker">Who owns the engine</div>
-  <h2>The tenant names a model format; the platform's runtime decides the engine</h2>
+  <h2>The tenant names a model format. Who chooses the engine?</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="ClusterServingRuntime (part)"><code class="language-yaml">kind: ClusterServingRuntime
-metadata:
-  name: platform-llm
+metadata: {name: platform-llm}
 spec:
   supportedModelFormats:
   - name: huggingface
@@ -107,83 +102,82 @@ spec:
   - name: kserve-container
     image: registry…/engine@sha256:…</code></pre>
     <ul class="bullets small">
-      <li>With <code>autoSelect</code>, the operator picks this runtime for <code>modelFormat: huggingface</code>.</li>
-      <li>Two runtimes for one format: the higher priority wins.</li>
-      <li>An engine upgrade is one tested change, for every tenant.</li>
+      <li class="frag">The platform: its <dfn data-term="serving runtime|serving runtimes">serving runtime</dfn> maps a format to an engine image.</li>
+      <li class="frag">If two match, the higher priority wins.</li>
+      <li class="frag">An engine upgrade is one change for every tenant.</li>
     </ul>
   </div>
-  <aside class="notes"><p>A ClusterServingRuntime is available to every namespace; a ServingRuntime belongs to one. Without priorities the operator takes the most recently created matching runtime, so set them. The engine image is pinned by digest for the same reason as the weights. Source: KServe documentation, Serving Runtime.</p></aside>
+  <aside class="notes"><p>The inference service said only huggingface; ask where the engine was decided. Press 1: in the platform's runtime; autoSelect lets the operator pick it. Press 2: how a tie is settled. Press 3: why the platform wants it this way.</p><p>A ClusterServingRuntime is available to every namespace; a ServingRuntime belongs to one. Without priorities the operator takes the most recently created matching runtime, so set them. The engine image is pinned by its content address, for the reason the last slide of this session gives. Source: KServe documentation, Serving Runtime.</p></aside>
 </section>
 
 <section class="slide" data-label="Tenant rights" id="tenants-get-the-resource-not-its-children" data-lo="LO3">
   <div class="kicker">Rights that match the design</div>
-  <h2>Give tenants the inference service, and only read access to what it creates</h2>
+  <h2>What may a tenant write, and what may it only read?</h2>
   <table class="t small">
     <tr><th>Object</th><th>Tenant</th><th>Platform</th></tr>
-    <tr class="hl"><td>InferenceService, in the team's namespace</td><td>create, update, delete</td><td>all</td></tr>
-    <tr><td>Deployments, Services, pods, routes</td><td>read, and logs</td><td>through the operator</td></tr>
-    <tr><td>Runtimes, the gateway</td><td>none</td><td>all</td></tr>
+    <tr><td>The team's InferenceService</td><td class="frag" data-frag="a">create, update, delete</td><td class="frag" data-frag="a">all</td></tr>
+    <tr><td>Deployments, Services, pods, routes</td><td class="frag" data-frag="b">read, and logs</td><td class="frag" data-frag="b">through the operator</td></tr>
+    <tr><td>Runtimes, the gateway</td><td class="frag" data-frag="c">none</td><td class="frag" data-frag="c">all</td></tr>
   </table>
-  <div class="callout note mt"><b>One way to write.</b> If tenants can edit the children, they and the operator undo each other's changes.</div>
-  <aside class="notes"><p>A Role per team namespace with verbs on inferenceservices.serving.kserve.io, and get, list and watch on the rest, plus pods/log. This is what makes "tenants write one object; the platform owns the template" true rather than hoped for.</p></aside>
+  <div class="callout note mt frag"><b>Otherwise</b> tenants and the operator undo each other's changes.</div>
+  <aside class="notes"><p>Ask the room to fill each row before you press. Press 1: the one object a tenant writes. Press 2: its children, read only. Press 3: the platform's own objects. Press 4: the reason.</p><p>In practice: a Role per team namespace with verbs on inferenceservices.serving.kserve.io, and get, list and watch on the rest, plus pods/log.</p></aside>
 </section>
 
 <section class="slide" data-label="Weights as artefacts" id="weights-travel-as-registry-artefacts" data-lo="LO3">
   <div class="kicker">Where the weights come from</div>
-  <h2>Weights travel as registry artefacts, beside the engine and not inside it</h2>
+  <h2>Weights travel beside the engine, not inside it</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Registry</b>weights pushed as an image, signed</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Node</b>pulls and caches the layers once</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Pod</b>a side container exposes the weights</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Engine</b>reads them from a mounted path</div>
+    <div class="step c-navy frag" data-frag="a"><b>Registry</b>weights pushed as an image, signed</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-purple frag" data-frag="b"><b>Node</b>pulls and caches them once</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>Pod</b>the engine reads them from a mounted path</div>
   </div>
   <div class="cols cols-2 gap-s mt-s">
-    <div class="card c-teal flat"><h4>One supply chain</h4><p class="small mb0">The same registry, signatures, scanning and access rules as for container images.</p></div>
-    <div class="card c-purple flat"><h4>Two lifecycles</h4><p class="small mb0">A new model is a new artefact. The engine image does not change.</p></div>
+    <div class="card c-teal flat frag"><h4>One supply chain</h4><p class="small mb0">The same signatures, scanning and access rules as container images.</p></div>
+    <div class="card c-purple flat frag"><h4>Two lifecycles</h4><p class="small mb0">A new model leaves the engine image unchanged.</p></div>
   </div>
-  <aside class="notes"><p>The address starts with oci:// and names a repository in the registry. The operator adds a container that carries the weights and shares them with the engine. The node's image cache matters twice today: here, and in session 3, where it removes two minutes from a cold start. Weights baked into the engine image couple two release cycles and make every engine upgrade a 15 GB push.</p></aside>
+  <aside class="notes"><p>Press 1: the registry. Press 2: the node. Press 3: the pod, where a side container exposes the weights to the engine. Before press 4, ask what the platform gains by treating weights like images. Press 4: one supply chain. Press 5: two lifecycles.</p><p>The address starts with oci:// and names a repository in the registry. The node's image cache matters twice today: here, and in session 3. Weights baked into the engine image couple two release cycles and make every engine upgrade a 15 GB push.</p></aside>
 </section>
 
-<section class="slide" data-label="Three ways in" id="three-ways-weights-reach-a-pod" data-lo="LO3">
-  <div class="kicker">Download, mount or pull</div>
-  <h2>Weights reach a pod in three ways, and only one uses the node's cache</h2>
+<section class="slide" data-label="Into the pod" id="three-ways-weights-reach-a-pod" data-lo="LO3">
+  <div class="kicker">Three ways in</div>
+  <h2>Which way into a pod uses the node's cache?</h2>
   <table class="t small">
     <tr><th>Way</th><th>On each start</th><th>Watch for</th></tr>
-    <tr><td>Download: an init container copies from object storage or a model hub</td><td>all 15 GB, every time</td><td>traffic out, and the hub's limits</td></tr>
-    <tr><td>Mount: a shared volume holds the weights</td><td>read over the network while loading</td><td>a volume per zone, and who may write it</td></tr>
-    <tr class="hl"><td>Pull: an OCI artefact from the registry</td><td>nothing, if the node has it</td><td>disk on every node</td></tr>
+    <tr><td>Download from object storage or a model hub</td><td class="frag" data-frag="a">all 15 GB, every time</td><td class="frag" data-frag="a">the hub's limits</td></tr>
+    <tr><td>Mount a shared volume</td><td class="frag" data-frag="b">read over the network</td><td class="frag" data-frag="b">who may write it</td></tr>
+    <tr><td>Pull an image from the registry</td><td class="frag" data-frag="c">nothing, if the node has it</td><td class="frag" data-frag="c">disk on every node</td></tr>
   </table>
-  <aside class="notes"><p>KServe's storage initializer is the first row; the third, modelcars, must be switched on in the operator's configuration and needs a shared process namespace in the pod. Only the third gives the 45-second start of session 3, because only images live in the node's cache. Sources: KServe documentation, Storage overview; serving models from OCI images.</p></aside>
+  <aside class="notes"><p>Before each press, ask what crosses the network when a replica starts. Press 1: everything. Press 2: everything again, while loading. Press 3: nothing, once the node holds the image.</p><p>KServe's storage initializer, an init container, is the first row; a volume usually exists per zone, so the second needs one in each. The third, modelcars, must be switched on in the operator's configuration and needs a shared process namespace in the pod. Only images live in the node's cache. Sources: KServe documentation, Storage overview; serving models from OCI images.</p></aside>
 </section>
 
 <section class="slide" data-label="Tag or digest" id="a-tag-is-a-name-a-digest-is-the-content" data-lo="LO3">
-  <div class="kicker">Recall · AE-205: a tag can move; a digest names the content</div>
-  <h2>The operator resolves a weights tag for each new pod, so replicas can drift</h2>
-  <pre class="code s" data-file="the registry, lab 3.1"><code class="language-text">TAG      DIGEST                SIGNED   EVALUATED   NOTE
-1.2      sha256:7b8f160a707f   True     True        release 1.2, evaluated on the letter sets
-latest   sha256:29f5af727354   False    False       nightly build, not evaluated</code></pre>
+  <div class="kicker">Which weights did a replica load?</div>
+  <h2>Each new pod looks up the name again, so replicas can drift</h2>
+  <div class="callout recap"><b>Recap.</b> A <dfn>tag</dfn> is a name that can move; a <dfn>digest</dfn> is computed from the content.</div>
+  <pre class="code s mt-s" data-file="the registry, lab 3.1 (part)"><code class="language-text">TAG      DIGEST                SIGNED   EVALUATED
+1.2      sha256:7b8f160a707f   True     True
+latest   sha256:29f5af727354   False    False</code></pre>
   <div class="cols cols-2 gap-s mt-s">
-    <div class="card c-coral flat"><h4>Storage address by tag</h4><p class="small mb0"><code>…/letters-s:1.2</code>: a replica started after a push loads other weights.</p></div>
-    <div class="card c-teal flat"><h4>Storage address by digest</h4><p class="small mb0"><code>…/letters-s@sha256:7b8f…</code>: the evaluated, signed row, on every replica.</p></div>
+    <div class="card c-coral flat frag"><h4>Address by tag</h4><p class="small mb0"><code>letters-s:1.2</code>: after a push, a new replica loads other weights.</p></div>
+    <div class="card c-teal flat frag"><h4>Address by digest</h4><p class="small mb0"><code>letters-s@sha256:7b8f…</code>: the evaluated weights, on every replica.</p></div>
   </div>
-  <aside class="notes"><p>AE-205 taught tag and digest for container images; do not teach it again. The new part here is that weights are a registry artefact too, and that an operator starts pods on its own schedule: every pod it creates after a drain, a scale-out or a restart resolves the tag again. In the lab a pipeline pushes a rebuilt model under the tag 1.2 and nobody touches the cluster. A replica restarts, as happens any week, and clinicians are served weights nobody evaluated. No manifest changed and no review saw it. With the digest in the inference service's storage address, the evaluation report, the signature and the running service are tied to the same bytes, and the lab's stretch adds an admission policy that refuses weights given by tag. You cannot answer "which model wrote this letter" from a tag.</p></aside>
+  <aside class="notes"><p>Say that a pipeline pushes a rebuilt model under the tag 1.2, and ask what the running replicas serve, and what a restarted one serves. Press 1: by tag, two answers. Press 2: by digest, one.</p><p>The recap line is all the room needs; depth is in AE-205. The new part is that weights are a registry artefact too, and that an operator starts pods on its own schedule: every pod it creates after a drain, a scale-out or a restart resolves the tag again. In the lab nobody touches the cluster; a replica restarts, as happens any week, and clinicians are served weights nobody evaluated. No manifest changed and no review saw it. With the digest in the storage address, the evaluation report, the signature and the running service are tied to the same bytes, and the lab's stretch adds an admission policy that refuses weights given by tag.</p></aside>
 </section>
 
 <section class="slide" id="check-serving-operators" data-lo="LO3">
   <div class="kicker">Checkpoint</div>
   <h2>Two replicas, two answers</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">The letter assistant runs two replicas from an inference service whose weights are given by tag. After a node drain, clinicians report that the same letter is drafted in two different styles. Nobody applied a change. What is the most likely cause?</p>
+    <p class="lead">Two replicas get their weights by tag. After a node drain, the same letter is drafted in two styles. Nobody applied a change. What is the most likely cause?</p>
     <div class="opts">
       <div class="opt" data-ok>The tag was moved, and the restarted replica resolved it to new weights</div>
       <div class="opt" data-why="Blames the device: a different device changes speed, not which weights are loaded">The restarted replica was placed on a different device</div>
       <div class="opt" data-why="Blames the operator for drift it exists to prevent: it rebuilt the same template it had before">The operator created the new pod from an older template</div>
       <div class="opt" data-why="Blames the route: both replicas sit behind the same service, which is why answers alternate">The route sends some clinicians to another service</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> A tag is resolved when a pod starts. Old and new replicas can hold different content under one name until the weights are pinned by digest.</div>
+    <div class="callout tip why"><b>Why.</b> A tag is resolved when a pod starts. Pin the weights by digest.</div>
   </div>
   <aside class="notes"><p>Answer: the first option. The follow-up worth a minute: how would you prove it? Compare the digest in each pod's weights container. That listing is the lab's evidence too.</p></aside>
 </section>
@@ -196,110 +190,114 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" data-label="The rule" id="the-autoscaler-has-one-rule" data-lo="LO3">
-  <div class="kicker">Horizontal autoscaling</div>
-  <h2>The autoscaler has one rule, and it believes its metric</h2>
+  <div class="kicker">Changing the number of replicas</div>
+  <h2>The <dfn data-term="autoscaler|autoscaling|autoscale|autoscaled">autoscaler</dfn> sets the replica count by one rule</h2>
   <pre class="code" data-file="every 15 seconds"><code class="language-text">desired replicas = ceil( current replicas × metric / target )</code></pre>
   <div class="cols cols-3 gap-s mt-s">
-    <div class="card c-teal flat"><h4>Tolerance</h4><p class="small mb0">No change while metric / target is within 10% of 1.</p></div>
-    <div class="card c-purple flat"><h4>Scale-down window</h4><p class="small mb0">The highest recommendation of the last 5 minutes wins.</p></div>
-    <div class="card c-coral flat"><h4>Bounds</h4><p class="small mb0">A minimum and a maximum replica count.</p></div>
+    <div class="card c-teal flat frag"><h4>Tolerance</h4><p class="small mb0">No change within 10% of the target.</p></div>
+    <div class="card c-purple flat frag"><h4>Scale-down window</h4><p class="small mb0">The highest advice of the last 5 minutes wins.</p></div>
+    <div class="card c-coral flat frag"><h4>Bounds</h4><p class="small mb0">A minimum and a maximum.</p></div>
   </div>
-  <div class="callout note mt"><b>Everything else is the metric.</b> A metric that does not move with the load gives a rule that does not move with the load.</div>
-  <aside class="notes"><p>The rule and its defaults are those of the Kubernetes horizontal autoscaler. KEDA, used in the lab's manifests, feeds metrics to the same autoscaler and adds scaling to zero. Work one case aloud: 2 replicas, metric 0.55, target 0.60: ratio 0.92, inside the tolerance, no change. Participants write this rule in the lab.</p></aside>
+  <div class="callout note mt frag"><b>Everything else is the metric.</b> The rule believes it.</div>
+  <aside class="notes"><p>Read the rule aloud; ceil rounds up. Press 1: the tolerance. Then work one case: 2 replicas, metric 0.55, target 0.60: ratio 0.92, inside the tolerance, no change. Press 2: the window. Press 3: the bounds. Press 4: what the rest of the session is about; a metric that does not move with the load gives a pool that does not move with the load.</p><p>The rule and its defaults are those of the Kubernetes horizontal autoscaler. KEDA, used in the lab's manifests, feeds metrics to the same autoscaler and adds scaling down to no replica at all. Participants write this rule in the lab.</p></aside>
 </section>
 
-<section class="slide" data-label="Flat signal" id="processor-load-stops-at-55-percent" data-lo="LO3">
-  <div class="kicker">The letter assistant's morning on two replicas</div>
-  <h2>Processor load stops at 55% while 5,000 requests wait</h2>
-  <table class="t">
-    <tr><th>Through the morning</th><th class="num">Requests a minute</th><th class="num">Processor load</th><th class="num">Waiting</th><th class="num">95th percentile, time to first token</th></tr>
+<section class="slide" data-label="Processor load" id="processor-load-stops-at-55-percent" data-lo="LO3">
+  <div class="kicker">One morning on two replicas</div>
+  <h2>The load grows sevenfold. What does processor load show?</h2>
+  <table class="t small">
+    <tr><th>Morning</th><th class="num">Requests a minute</th><th class="num">Processor load</th><th class="num">Waiting</th><th class="num">First token, 95th percentile</th></tr>
     <tr><td>start</td><td class="num">10</td><td class="num">22%</td><td class="num">0</td><td class="num">0.5 s</td></tr>
     <tr><td>first rise</td><td class="num">26</td><td class="num">55%</td><td class="num">0</td><td class="num">0.6 s</td></tr>
-    <tr class="hl"><td>mid-morning</td><td class="num">76</td><td class="num">55%</td><td class="num">1,046</td><td class="num">27 min</td></tr>
-    <tr class="hl"><td>late morning</td><td class="num">55</td><td class="num">55%</td><td class="num">5,447</td><td class="num">2 h 20 min</td></tr>
+    <tr><td>mid-morning</td><td class="num">76</td><td class="num frag" data-frag="a">55%</td><td class="num frag" data-frag="b">1,046</td><td class="num frag" data-frag="b">27 min</td></tr>
+    <tr><td>late morning</td><td class="num">55</td><td class="num frag" data-frag="a">55%</td><td class="num frag" data-frag="b">5,447</td><td class="num frag" data-frag="b">2 h 20 min</td></tr>
   </table>
-  <div class="callout warn mt"><b>Why.</b> The engine's work is on the accelerator. Its processor load is one busy loop, as busy at half load as at ten times the load.</div>
-  <aside class="notes"><p>From lab 3.2, step 1: the recorded morning replayed on a fixed pool of two replicas. The engine is a synthetic latency profile, so the 55% is a modelling choice with the shape of the real thing: a serving engine pins a processor thread or two regardless of how many sequences it batches. If a real accelerator node is available, this is the second of the week's two demonstrations: open the engine's metrics page under load and show processor use flat while the count of waiting requests climbs.</p></aside>
+  <p class="xsmall muted">95th percentile: 19 requests in 20 were faster.</p>
+  <div class="callout warn mt-s frag"><b>The work is on the accelerator.</b></div>
+  <aside class="notes"><p>Ask for the processor load at 76 requests a minute, given the first two rows. Press 1: 55% again, and at every load after that. Before press 2, ask how many requests are waiting by now. Press 2: the queue and the wait for a first token. Press 3: the reason; on the processor the engine runs one busy loop.</p><p>The 95th percentile is the value that 95 in 100 requests stay under; the room meets it all day. From lab 3.2, step 1: the recorded morning replayed on a fixed pool of two replicas. The engine is a synthetic latency profile, so the 55% is a modelling choice with the shape of the real thing: a serving engine pins a processor thread or two regardless of how many sequences it batches. If a real accelerator node is available, this is the second of the week's two demonstrations: open the engine's metrics page under load and show processor use flat while the count of waiting requests climbs.</p></aside>
 </section>
 
 <section class="slide" data-label="On processor load" id="scaling-on-processor-load-fails-both-ways" data-lo="LO3">
-  <div class="kicker">The platform default, and the usual repair</div>
-  <h2>Scaling on processor load fails in both directions</h2>
+  <div class="kicker">Choosing a target</div>
+  <h2>The signal stops at 55%. Which target would you set?</h2>
   <div class="cols cols-2">
-    <div class="card c-coral"><h4>Target 60%</h4><p class="small">The signal never passes 55%, so the ratio never passes 0.92. The rule says "no change" all morning.</p><p class="small mb0"><b>251</b> minutes over objective · <b>12</b> replica-hours</p></div>
-    <div class="card c-amber"><h4>Target 40%</h4><p class="small">The signal says "busy" from a third of capacity. The pool climbs to its maximum of eight and stays.</p><p class="small mb0"><b>0</b> minutes over objective · <b>42.2</b> replica-hours</p></div>
+    <div class="card c-coral"><h4>Target 60%</h4><p class="small mb0 frag">No change all morning. <b>251</b> minutes over objective, <b>12</b> replica-hours.</p></div>
+    <div class="card c-amber"><h4>Target 40%</h4><p class="small mb0 frag">Eight replicas, and they stay. <b>0</b> minutes over objective, <b>42.2</b> replica-hours.</p></div>
   </div>
-  <div class="callout note mt"><b>Lowering the target does not repair a signal.</b> It turns the autoscaler into a fixed pool at the maximum.</div>
-  <aside class="notes"><p>Lab 3.2, step 2. The objective is a time to first token of 2 seconds at the 95th percentile, per minute; a minute over objective is a minute in which that percentile was above 2 seconds. Six hours have 360 minutes. The second card looks like success until the bill arrives, and it works only while the maximum happens to be enough.</p></aside>
+  <p class="xsmall muted mt-s">A minute is over objective when its 95th percentile passes 2 seconds.</p>
+  <div class="callout note mt-s frag"><b>A lower target does not repair a signal.</b> It makes a fixed pool.</div>
+  <aside class="notes"><p>Ask what the rule does with each target, using the tolerance. Press 1: at 60% the ratio never passes 0.92, inside the tolerance. Press 2: at 40% the signal says "busy" from a third of capacity, so the pool climbs to its maximum. Press 3: why the second is no repair.</p><p>Lab 3.2, step 2. The objective is a time to first token of 2 seconds at the 95th percentile, per minute. The replay covers six hours, 360 minutes. The second card looks like success until the bill arrives, and it works only while the maximum happens to be enough.</p></aside>
 </section>
 
-<section class="slide" data-label="Queue depth" id="an-empty-queue-says-nothing-about-headroom" data-lo="LO3">
-  <div class="kicker">Scaling on waiting requests</div>
-  <h2>The queue sees overload and is blind to headroom</h2>
+<section class="slide" data-label="Waiting requests" id="an-empty-queue-says-nothing-about-headroom" data-lo="LO3">
+  <div class="kicker">Another signal</div>
+  <h2>Would waiting requests be a better signal?</h2>
   <div class="cols cols-2 mid">
-    <pre class="code s" data-file="queue depth, target 1 per replica"><code class="language-text">REPLICAS   WAITING   P95 TTFT S
+    <ul class="bullets">
+      <li class="frag">Eight replicas, nothing waits: the metric is <b>0</b>.</li>
+      <li class="frag" data-frag="b">The rule answers "the minimum will do", <b>in the middle of the peak</b>.</li>
+      <li class="frag">An empty queue looks the same at 30% load and at 95%.</li>
+    </ul>
+    <pre class="code s frag" data-frag="b" data-file="target 1 waiting per replica"><code class="language-text">REPLICAS   WAITING   P95 TTFT S
 8          0         0.6
 8          0         0.6
 2          0         42.4
 8          27        33.0
 8          5         0.7
 8          0         0.6</code></pre>
-    <ul class="bullets">
-      <li>Eight replicas, nothing waits: the metric is <b>0</b>.</li>
-      <li>The rule answers "the minimum will do".</li>
-      <li>Five minutes later the pool drops to two, <b>in the middle of the peak</b>.</li>
-      <li>Requests wait half a minute or more; each new replica needs 45 seconds.</li>
-    </ul>
   </div>
-  <p class="xsmall muted mt-s">Lab 3.2: 108 minutes over objective, 35.8 replica-hours, 60 scale-downs.</p>
-  <aside class="notes"><p>The pattern repeats every seven or eight minutes through the peak. An empty queue is true at 30% load and at 95% load, so scaling down on it is a guess. The listing is six consecutive minutes of the lab run; participants read their own 24 rows in step 4. A long scale-down window hides the problem (the stretch task measures it) and is a patch: it costs replica-hours and still guesses.</p></aside>
+  <p class="xsmall muted mt-s frag">Lab 3.2: 108 minutes over objective, 60 scale-downs.</p>
+  <aside class="notes"><p>Press 1: the moment when all is well. Before press 2, ask what the rule does with a metric of 0. Press 2: six consecutive minutes of the lab run; the pool falls to two after the five-minute window, and first tokens take over 30 seconds. Press 3: the reason; scaling down on this number is a guess. Press 4: the whole morning.</p><p>The pattern repeats every seven or eight minutes through the peak, because each new replica needs 45 seconds. Participants read their own 24 rows in step 4. A long scale-down window hides the problem (the stretch task measures it) and is a patch: it costs replica-hours and still guesses.</p></aside>
 </section>
 
-<section class="slide" data-label="In flight" id="requests-in-flight-measure-how-full-a-replica-is" data-lo="LO3">
-  <div class="kicker">Waiting plus running, per replica</div>
-  <h2>Requests in flight measure how full a replica is</h2>
+<section class="slide" data-label="How full" id="requests-in-flight-measure-how-full-a-replica-is" data-lo="LO3">
+  <div class="kicker">A fifth policy</div>
+  <h2>What would tell you how full a replica is?</h2>
+  <p class="lead frag"><dfn data-term="requests in flight|in flight">Requests in flight</dfn>: those waiting plus those running.</p>
   <table class="t small">
-    <tr><th>Policy, same morning</th><th class="num">Minutes over objective</th><th class="num">Replica-hours</th><th class="num">Requests within objective</th></tr>
-    <tr><td>fixed pool of 2</td><td class="num">251</td><td class="num">12.0</td><td class="num">12.0%</td></tr>
-    <tr><td>processor load, target 60%</td><td class="num">251</td><td class="num">12.0</td><td class="num">12.0%</td></tr>
-    <tr><td>processor load, target 40%</td><td class="num">0</td><td class="num">42.2</td><td class="num">100%</td></tr>
-    <tr><td>queue depth, target 1</td><td class="num">108</td><td class="num">35.8</td><td class="num">84.5%</td></tr>
-    <tr class="hl"><td>requests in flight, target 9 of 12</td><td class="num">5</td><td class="num">28.1</td><td class="num">99.8%</td></tr>
+    <tr><th>Policy, same morning</th><th class="num">Minutes over objective</th><th class="num">Replica-hours</th><th class="num">Requests in time</th></tr>
+    <tr><td>processor load, 60%, or a fixed 2</td><td class="num">251</td><td class="num">12.0</td><td class="num">12.0%</td></tr>
+    <tr><td>processor load, 40%</td><td class="num">0</td><td class="num">42.2</td><td class="num">100%</td></tr>
+    <tr><td>waiting requests, 1</td><td class="num">108</td><td class="num">35.8</td><td class="num">84.5%</td></tr>
+    <tr class="frag"><td>in flight, 9</td><td class="num">5</td><td class="num">28.1</td><td class="num">99.8%</td></tr>
   </table>
-  <div class="callout tip mt"><b>The gap pays for the cold start.</b> A target of 9 on a replica that serves 12 leaves a quarter free while a new replica arrives.</div>
-  <aside class="notes"><p>Lab 3.2, step 5. This table is the evidence of outcome 3: before and after, by minutes over objective and replica-hours. The last row costs 14 replica-hours less than the 40% row every morning and loses 5 minutes, all at the steepest rise. Real engines publish these gauges: vLLM, for example, exposes running requests and queue time; the lab uses neutral names. Scaling directly on the objective (time to first token) is possible and lags, because latency rises only after the queue has formed.</p></aside>
+  <div class="callout tip mt-s frag"><b><dfn>Headroom</dfn></b> is capacity kept free for a rise: a replica serves 12, the target is 9.</div>
+  <aside class="notes"><p>Collect ideas for the heading. Press 1: the measure. Before press 2, ask where the new row will fall between the others. Press 2: its result. Press 3: why the target is 9 and not 12; a quarter stays free while a new replica arrives.</p><p>Lab 3.2, step 5. This table is the evidence of outcome 3: before and after, by minutes over objective and replica-hours. The last row costs 14 replica-hours less than the 40% row every morning and loses 5 minutes, all at the steepest rise. Real engines publish these gauges: vLLM, for example, exposes running requests and queue time; the lab uses neutral names. Scaling directly on the objective (time to first token) is possible and lags, because latency rises only after the queue has formed.</p></aside>
 </section>
 
 <section class="slide" data-label="Worked case" id="thirty-in-flight-on-two-replicas" data-lo="LO3">
-  <div class="kicker">The rule with the right metric</div>
-  <h2>30 requests in flight on 2 replicas: the rule asks for 4, then holds</h2>
-  <pre class="code" data-file="target 9 in flight per replica"><code class="language-text">2 replicas, 30 in flight: 15 each    ceil(2 × 15 ÷ 9)  = ceil(3.33) = 4
-4 replicas, 30 in flight: 7.5 each   ratio 0.83, outside 10%: ceil(3.33) = 4
-4 replicas, 34 in flight: 8.5 each   ratio 0.94, inside 10%: no change</code></pre>
-  <p class="small mt-s">The pool settles where each replica holds a little under 9, and moves again only when the load moves by more than a tenth.</p>
-  <aside class="notes"><p>Work the first line aloud, then let the room do the second. Since Kubernetes v1.37 the tolerance can be set per autoscaler, for scaling up and down separately; the default stays 10%. Source: Kubernetes documentation, Horizontal Pod Autoscaling.</p></aside>
+  <div class="kicker">Target: 9 in flight each</div>
+  <h2>Two replicas hold 30. What does the rule ask for?</h2>
+  <table class="t">
+    <tr><th>Replicas, in flight</th><th class="num">Each</th><th>The rule</th></tr>
+    <tr><td>2 replicas, 30</td><td class="num">15</td><td class="frag">ceil(2 × 15 ÷ 9) = <b>4</b></td></tr>
+    <tr><td>4 replicas, 30</td><td class="num">7.5</td><td class="frag">ratio 0.83, outside 10%: ceil(3.33) = <b>4</b></td></tr>
+    <tr><td>4 replicas, 34</td><td class="num">8.5</td><td class="frag">ratio 0.94, inside 10%: <b>no change</b></td></tr>
+  </table>
+  <p class="small mt-s frag">The pool settles a little under 9 each.</p>
+  <aside class="notes"><p>Work the first row aloud. Press 1: four replicas. Let the room do the second row. Press 2: still four. Press 3: the third row, held by the tolerance. Press 4: where it settles; it moves again only when the load moves by more than a tenth.</p><p>Since Kubernetes v1.37 the tolerance can be set per autoscaler, for scaling up and down separately; the default stays 10%. Source: Kubernetes documentation, Horizontal Pod Autoscaling.</p></aside>
 </section>
 
 <section class="slide" data-label="The trigger" id="give-keda-the-total" data-lo="LO3">
   <div class="kicker">Writing the trigger</div>
-  <h2>Give KEDA the total in flight; it divides by the threshold</h2>
+  <h2>KEDA feeds the autoscaler: the total, or the average?</h2>
   <pre class="code s" data-file="ScaledObject trigger (part)"><code class="language-yaml">- type: prometheus
   metadata:
     serverAddress: http://prometheus.monitoring:9090
     query: sum(engine_requests_waiting{namespace="letters"}) + sum(engine_requests_running{namespace="letters"})
     threshold: "9"</code></pre>
   <ul class="bullets small mt-s">
-    <li>The default metric type is an average value: replicas = total ÷ threshold.</li>
-    <li>A query that returns the <b>average</b> per replica gives ceil(average ÷ 9): one or two replicas, whatever the load.</li>
+    <li class="frag"><b>The total.</b> KEDA divides it: replicas = total ÷ threshold.</li>
+    <li class="frag">An <b>average</b> per replica would give one or two replicas, whatever the load.</li>
   </ul>
-  <aside class="notes"><p>The trigger of Lab 3.2, step 5. KEDA's documentation puts it as a queue of 20 with a threshold of 5 giving 4 replicas, whatever the current count. The mistake in the second bullet is common because dashboards show averages. Source: KEDA documentation, ScaledObject specification (metricType); Prometheus scaler.</p></aside>
+  <aside class="notes"><p>Ask what the query returns, a total or an average, and what happens if somebody changes it. Press 1: the total, divided by the threshold. Press 2: the common mistake; ceil(average ÷ 9) is one or two. It is common because dashboards show averages.</p><p>The trigger of Lab 3.2, step 5. The default metric type is an average value. KEDA's documentation puts it as a queue of 20 with a threshold of 5 giving 4 replicas, whatever the current count. Source: KEDA documentation, ScaledObject specification (metricType); Prometheus scaler.</p></aside>
 </section>
 
 <section class="slide" data-label="Rates" id="scale-up-fast-and-down-slowly" data-lo="LO3">
   <div class="kicker">Rates of change</div>
-  <h2>Scale up fast and down slowly: the behaviour block sets both rates</h2>
+  <h2>How fast may the pool grow, and how fast may it shrink?</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="the defaults"><code class="language-yaml">behavior:
+    <pre class="code s" data-file="the defaults (part)"><code class="language-yaml">behavior:
   scaleUp:
     stabilizationWindowSeconds: 0
     policies:
@@ -307,42 +305,40 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
     - {type: Pods, value: 4, periodSeconds: 15}
     selectPolicy: Max
   scaleDown:
-    stabilizationWindowSeconds: 300
-    policies:
-    - {type: Percent, value: 100, periodSeconds: 15}</code></pre>
+    stabilizationWindowSeconds: 300</code></pre>
     <ul class="bullets small">
-      <li>Up: double, or add 4, every 15 seconds, whichever is more.</li>
-      <li>Down: after 5 minutes of lower advice, as far as it says.</li>
-      <li>A down policy of one replica a minute would turn the queue-depth run's fall from 8 to 2 into a slope.</li>
+      <li class="frag">Up: double, or add 4, every 15 seconds.</li>
+      <li class="frag">Down: after 5 minutes of lower advice, all the way.</li>
+      <li class="frag">A limit of one replica a minute makes a slope.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The defaults are from the Kubernetes documentation. A slope is still a guess on the wrong signal; the fix of this session is the signal, and the behaviour block is the second adjustment, not the first. Source: Kubernetes documentation, Horizontal Pod Autoscaling (configurable scaling behaviour).</p></aside>
+  <aside class="notes"><p>Give the room a minute to read the block and answer the heading. Press 1: up. Press 2: down; the default policy removes up to 100% in one period. Press 3: a gentler setting, which would turn the fall from 8 to 2 into a slope. On the way up the larger of the two policies applies.</p><p>The defaults are from the Kubernetes documentation. A slope is still a guess on the wrong signal; the fix of this session is the signal, and the behaviour block is the second adjustment, not the first. Source: Kubernetes documentation, Horizontal Pod Autoscaling (configurable scaling behaviour).</p></aside>
 </section>
 
 <section class="slide" data-label="Delay" id="the-autoscaler-sees-the-load-late" data-lo="LO3">
   <div class="kicker">Delays in the loop</div>
-  <h2>From a rise in load to a new replica answering takes up to a minute and a half</h2>
+  <h2>The load rises. How long until a new replica answers?</h2>
   <div class="bars">
-    <div class="row"><span>gauge scraped</span><div class="bar c-navy" style="--w:33%"></div><span class="val">up to 30 s</span></div>
-    <div class="row"><span>autoscaler's period</span><div class="bar c-purple" style="--w:17%"></div><span class="val">up to 15 s</span></div>
-    <div class="row"><span>new replica, weights cached</span><div class="bar c-coral" style="--w:50%"></div><span class="val">45 s</span></div>
+    <div class="row frag"><span>metric scraped</span><div class="bar c-navy" style="--w:33%"></div><span class="val">up to 30 s</span></div>
+    <div class="row frag"><span>autoscaler's period</span><div class="bar c-purple" style="--w:17%"></div><span class="val">up to 15 s</span></div>
+    <div class="row frag"><span>new replica gets ready</span><div class="bar c-coral" style="--w:50%"></div><span class="val">45 s</span></div>
   </div>
-  <div class="callout tip mt"><b>The headroom in the target</b> must carry the rise for that long.</div>
-  <aside class="notes"><p>Prometheus scrapes every 15 to 30 seconds in most set-ups; the autoscaler runs every 15 seconds by default; KEDA's own polling, every 30 seconds by default, matters for waking from zero. The cold start is session 3's. At the peak of 1.3 requests a second, about 120 requests arrive in a minute and a half.</p></aside>
+  <div class="callout tip mt frag"><b>Up to a minute and a half.</b> The last part is the <dfn>cold start</dfn>: from no pod to the first answer.</div>
+  <aside class="notes"><p>Take guesses. Press 1: the scrape. Press 2: the autoscaler's period. Press 3: the new replica. Press 4: the sum, and the name of its largest part, which is session 3's subject. Headroom carries the rise until then.</p><p>Prometheus scrapes every 15 to 30 seconds in most set-ups; the autoscaler runs every 15 seconds by default; KEDA's own polling, every 30 seconds by default, matters for waking from zero. At the peak of 1.3 requests a second, about 120 requests arrive in a minute and a half.</p></aside>
 </section>
 
 <section class="slide" id="check-autoscaling-signal" data-lo="LO3">
   <div class="kicker">Checkpoint</div>
   <h2>A scaler that never scales</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">An inference service is autoscaled on processor utilisation with a target of 70%. At the daily peak, time to first token passes 30 seconds and the replica count has not changed. What do you look at first?</p>
+    <p class="lead">A service scales on processor utilisation, target 70%. At the peak, first tokens take 30 seconds and the replica count has not changed. What do you look at first?</p>
     <div class="opts">
       <div class="opt" data-why="Assumes the scaler is too slow: it has had the whole peak, and it is not asking for more replicas at all">The scale-down window, in case it holds the count</div>
       <div class="opt" data-why="Assumes the ceiling was reached: the count never moved, so no bound was hit">The maximum replica count</div>
-      <div class="opt" data-why="Assumes nodes are missing: pending pods would exist, and the scaler would show a higher desired count">Whether the node group can add accelerator nodes</div>
+      <div class="opt" data-why="Assumes nodes are missing: pending pods would exist, and the scaler would show a higher desired count">Whether the cluster can add accelerator nodes</div>
       <div class="opt" data-ok>The metric's value at the peak, against its target</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The rule only acts on metric over target. If the metric sits below the target while users wait, the signal is wrong for this workload.</div>
+    <div class="callout tip why"><b>Why.</b> Below its target while users wait, the signal is wrong.</div>
   </div>
   <aside class="notes"><p>Answer: the fourth option. The habit to build: before tuning a scaler, plot its metric against what users feel. If the two do not move together, no parameter will help.</p></aside>
 </section>
@@ -355,67 +351,60 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" data-label="Phases" id="a-cold-start-has-five-phases" data-lo="LO3">
-  <div class="kicker">One new replica, weights not on the node</div>
-  <h2>A cold start is mostly 15 GB crossing the network</h2>
+  <div class="kicker">One new replica, an empty node</div>
+  <h2>A cold start has five phases. Which one is the longest?</h2>
   <div class="bars">
-    <div class="row"><span>schedule, claim a device</span><div class="bar c-navy" style="--w:1.2%"></div><span class="val">2.0 s</span></div>
-    <div class="row"><span>engine image (cached)</span><div class="bar c-navy" style="--w:1%"></div><span class="val">0.5 s</span></div>
-    <div class="row"><span>pull the weights</span><div class="bar c-coral" style="--w:74.2%"></div><span class="val">126.7 s</span></div>
-    <div class="row"><span>load into device memory</span><div class="bar c-purple" style="--w:16.2%"></div><span class="val">27.6 s</span></div>
-    <div class="row"><span>warm up, pass readiness</span><div class="bar c-teal" style="--w:8.2%"></div><span class="val">14.0 s</span></div>
+    <div class="row"><span>schedule, claim a device</span><div class="bar c-navy frag" data-frag="a" style="--w:1.2%"></div><span class="val frag" data-frag="a">2.0 s</span></div>
+    <div class="row"><span>engine image (cached)</span><div class="bar c-navy frag" data-frag="a" style="--w:1%"></div><span class="val frag" data-frag="a">0.5 s</span></div>
+    <div class="row"><span>pull the weights</span><div class="bar c-coral frag" data-frag="b" style="--w:74.2%"></div><span class="val frag" data-frag="b">126.7 s</span></div>
+    <div class="row"><span>load into device memory</span><div class="bar c-purple frag" data-frag="c" style="--w:16.2%"></div><span class="val frag" data-frag="c">27.6 s</span></div>
+    <div class="row"><span>warm up, pass readiness</span><div class="bar c-teal frag" data-frag="c" style="--w:8.2%"></div><span class="val frag" data-frag="c">14.0 s</span></div>
   </div>
-  <div class="callout note mt"><b>170.8 seconds</b> before the replica answers its first request. The objective is 2.</div>
-  <aside class="notes"><p>Lab 3.3, step 1: a synthetic event log with the shape of a real one; participants compute the phases from the timestamps. The pull assumes 120 MB a second from the registry. Ask which phases a platform can remove and which it cannot. If a node must be provisioned first, add the four to seven minutes of session 4 in front of all this.</p></aside>
+  <div class="callout note mt frag"><b>170.8 seconds,</b> mostly 15 GB crossing the network.</div>
+  <aside class="notes"><p>Take a vote on the five labels. Press 1: the two short ones. Press 2: the pull. Press 3: what the device needs. Press 4: the total, against an objective of 2 seconds. Then ask which phases a platform can remove and which it cannot.</p><p>Lab 3.3, step 1: a synthetic event log with the shape of a real one; participants compute the phases from the timestamps. The pull assumes 120 MB a second from the registry. If a node must be added first, put the four to seven minutes of session 4 in front of all this.</p></aside>
 </section>
 
 <section class="slide" data-label="Pull time" id="pull-time-is-size-over-the-slowest-link" data-lo="LO3">
   <div class="kicker">The largest phase, worked</div>
-  <h2>Pull time is the artefact's size over the slowest link on its way</h2>
+  <h2>Pull time is size over the slowest link</h2>
   <table class="t small">
     <tr><th>Slowest link</th><th class="num">15 GB takes</th></tr>
-    <tr class="hl"><td>the registry at 120 MB/s, as in the lab</td><td class="num">125 s</td></tr>
-    <tr><td>a registry mirror on the site at 1 GB/s</td><td class="num">15 s</td></tr>
-    <tr><td>a node's disk written at 500 MB/s</td><td class="num">30 s</td></tr>
+    <tr><td>the lab's registry at 120 MB/s</td><td class="num frag">125 s</td></tr>
+    <tr><td>a node's disk at 500 MB/s</td><td class="num frag">30 s</td></tr>
+    <tr><td>a mirror on site at 1 GB/s</td><td class="num frag">15 s</td></tr>
   </table>
-  <ul class="bullets small mt-s">
-    <li>A faster registry helps until the next link is the slowest.</li>
-    <li>Eight nodes pulling at the morning rise share the registry: an eighth each.</li>
-  </ul>
-  <aside class="notes"><p>Illustrative links apart from the first. Measure each link before buying a faster one. The second bullet is why a node group that scales out at once can make every new replica slower than the one before.</p></aside>
+  <p class="small mt-s frag">Eight nodes pulling at once get an eighth each.</p>
+  <aside class="notes"><p>The room divides: 15,000 MB by the link. Press 1: the lab's registry. Press 2: a disk. Press 3: a mirror; with that disk behind it, the disk is the slowest link again and the pull takes 30 seconds. Press 4: why a fleet that adds nodes at once can make every new replica slower than the one before.</p><p>Illustrative links apart from the first. Measure each link before buying a faster one.</p></aside>
 </section>
 
-<section class="slide" data-label="Cached weights" id="cached-weights-remove-the-pull-and-nothing-else" data-lo="LO3">
-  <div class="kicker">The same start on a node that holds the weights</div>
-  <h2>Cached weights remove the pull, and nothing else</h2>
+<section class="slide" data-label="A second start" id="cached-weights-remove-the-pull-and-nothing-else" data-lo="LO3">
+  <div class="kicker">The same start again</div>
+  <h2>Which phases are left when the weights are already there?</h2>
   <div class="cols cols-2 mid">
-    <div class="stack">
-      <div class="stat center"><div class="big">170.8 s → 45.1 s</div><div class="lbl">cold start, weights not cached and cached</div></div>
-    </div>
     <ul class="bullets">
-      <li>Weights are an image: the node's <b>image cache</b> keeps them.</li>
-      <li>A platform can <b>pre-pull</b> them to every accelerator node.</li>
-      <li>Loading 15 GB into device memory stays: <b>27.6 s</b>.</li>
-      <li>Warm-up and readiness stay: <b>14 s</b>.</li>
+      <li class="frag">The pull is gone: the node's <b>image cache</b> has the weights.</li>
+      <li class="frag">Loading into device memory stays: <b>27.6 s</b>.</li>
+      <li class="frag">Warm-up and readiness stay: <b>14 s</b>.</li>
     </ul>
+    <div class="stat center frag"><div class="big">170.8 s → 45.1 s</div><div class="lbl">still more than twenty times the objective</div></div>
   </div>
-  <div class="callout warn mt"><b>The floor is 45 seconds</b> for this model on this device: more than twenty times the objective.</div>
-  <aside class="notes"><p>Lab 3.3, step 2. The floor depends on the size of the model and the speed of the device's memory path, not on the cluster. That is why autoscaling needs headroom in its target (session 2) and why scale to zero is a decision about users, not only about cost.</p></aside>
+  <aside class="notes"><p>Press 1: what disappears. Presses 2 and 3: what stays. Press 4: the new total. 45 seconds is the floor for this model on this device.</p><p>Lab 3.3, step 2. The floor depends on the size of the model and the speed of the device's memory path, not on the cluster. That is why autoscaling needs headroom in its target, and why going down to no replica is a decision about users, not only about cost.</p></aside>
 </section>
 
 <section class="slide" data-label="Pre-pull" id="pre-pull-and-keep-the-cache" data-lo="LO3">
   <div class="kicker">Keeping weights on the node</div>
-  <h2>Pre-pull the weights to accelerator nodes, and size the disk so they stay</h2>
+  <h2>How do the weights get onto every node, and stay there?</h2>
   <ul class="bullets">
-    <li>A DaemonSet whose init container uses the weights image pulls it onto each matching node, new nodes included.</li>
-    <li>The kubelet removes images no container uses once its disk passes 85% full, down to 80%.</li>
-    <li>A node the node autoscaler just added starts empty: its pre-pull races the first replica.</li>
+    <li class="frag"><b>Get there:</b> a DaemonSet, one pod on every node, pulls them early.</li>
+    <li class="frag"><b>Stay there:</b> a node deletes unused images once its disk is 85% full.</li>
+    <li class="frag">On a new node, the pre-pull races the first replica.</li>
   </ul>
-  <aside class="notes"><p>The thresholds are the kubelet's defaults (imageGCHighThresholdPercent and imageGCLowThresholdPercent). Count the disk: every model kept warm, at 15 GB each, plus the engine images. Source: Kubernetes documentation, Garbage collection of unused containers and images.</p></aside>
+  <aside class="notes"><p>Press 1: pre-pulling; an init container in the DaemonSet's pod uses the weights image. Before press 2, ask what could remove the weights again. Press 2: image clean-up, down to 80%; so size the disk. Press 3: the case pre-pulling does not cover.</p><p>The thresholds are the defaults of the kubelet, the agent on each node (imageGCHighThresholdPercent and imageGCLowThresholdPercent). Count the disk: every model kept warm, at 15 GB each, plus the engine images. Source: Kubernetes documentation, Garbage collection of unused containers and images.</p></aside>
 </section>
 
 <section class="slide" data-label="Scale to zero" id="scale-to-zero-charges-the-next-user" data-lo="LO3">
-  <div class="kicker">Minimum replica count 0</div>
-  <h2>Scale to zero saves replica-hours and charges the next user the cold start</h2>
+  <div class="kicker">A minimum of no replicas</div>
+  <h2>With <dfn data-term="scale to zero|scaling to zero|scales to zero">scale to zero</dfn>, an idle service keeps no replica. Who pays?</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="ScaledObject (KEDA)"><code class="language-yaml">spec:
   scaleTargetRef:
@@ -424,51 +413,54 @@ latest   sha256:29f5af727354   False    False       nightly build, not evaluated
   maxReplicaCount: 8
   cooldownPeriod: 300</code></pre>
     <ul class="bullets">
-      <li>The last replica goes after the <b>cool-down</b> with nothing in flight.</li>
-      <li>The next request <b>wakes</b> the service and waits the whole cold start.</li>
-      <li>The saving depends on how long the gaps between requests are.</li>
+      <li class="frag">After the <dfn>cool-down</dfn>, a set time with no requests, the last replica goes.</li>
+      <li class="frag">The next user waits the whole cold start.</li>
+      <li class="frag">The saving depends on the gaps between requests.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The field names are KEDA's for the release checked; the cool-down default is 300 seconds. A request that arrives at zero replicas is held at the gateway or by an activator until a replica is ready. Ask the room: for which of the platform's workloads is a 45-second wait acceptable? The nightly indexing engine, yes. A clinician with a patient in the room, no.</p></aside>
+  <aside class="notes"><p>Press 1: when the last replica goes; here after 300 seconds. Before press 2, ask what the next request meets. Press 2: the cold start. Press 3: what decides the saving. Then ask for which of the platform's workloads a 45-second wait is acceptable: the nightly indexing engine, yes; a clinician with a patient in the room, no.</p><p>The field names are KEDA's for the release checked; the cool-down default is 300 seconds.</p></aside>
 </section>
 
-<section class="slide" data-label="Held requests" id="a-request-at-zero-waits-somewhere" data-lo="LO3">
+<section class="slide" data-label="Waking up" id="a-request-at-zero-waits-somewhere" data-lo="LO3">
   <div class="kicker">Waking from zero</div>
-  <h2>A request at zero replicas is held, and every timeout on its path must outlast the cold start</h2>
+  <h2>A request arrives and no replica exists. Where does it wait?</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Client</b>timeout over 60 s?</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Gateway</b>route timeout over 60 s?</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Holder</b>an activator queues it and wakes the service</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Replica</b>ready after 45 s</div>
+    <div class="step c-navy frag" data-frag="a"><b>Client</b>sends and waits</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-purple frag" data-frag="a"><b>Gateway</b>passes it on</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b>Holder</b>keeps it and wakes the service</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>Replica</b>ready after 45 s</div>
   </div>
-  <div class="callout warn mt"><b>A 30-second timeout anywhere</b> turns every cold start into an error for the user.</div>
-  <aside class="notes"><p>Knative's activator and the interceptor of KEDA's HTTP add-on hold requests this way. Many clients and gateways default to 30 seconds or less. Check each one before setting a minimum of zero, and include the time to pull the weights if the node may not have them.</p></aside>
+  <div class="callout warn mt frag"><b>Every timeout on the path</b> must outlast the cold start.</div>
+  <aside class="notes"><p>Press 1: the request leaves the client and passes the gateway. Press 2: something has to hold it. Press 3: the replica, at last. Before press 4, ask what the client's own timeout is. Press 4: the rule; one timeout of 30 seconds turns each wake-up into an error.</p><p>Knative's activator and the interceptor of KEDA's HTTP add-on hold requests this way. Many clients and gateways default to 30 seconds or less; 60 is safer here. Check each one before setting a minimum of zero, and include the time to pull the weights if the node may not have them.</p></aside>
 </section>
 
 <section class="slide" data-label="The night" id="letters-night-is-never-idle-for-long" data-lo="LO3">
-  <div class="kicker">The letter assistant from midnight to morning: 279 requests in six hours</div>
-  <h2>A service that is never idle for five minutes saves nothing at zero</h2>
-  <table class="t">
-    <tr><th>Policy</th><th class="num">Replica-hours</th><th class="num">Cold starts</th><th class="num">Requests that waited over 2 s</th><th class="num">Longest wait</th></tr>
+  <div class="kicker">The letter assistant at night</div>
+  <h2>279 requests in six hours. Would zero replicas save money?</h2>
+  <table class="t small">
+    <tr><th>Policy</th><th class="num">Replica-hours</th><th class="num">Cold starts</th><th class="num">Waited over 2 s</th><th class="num">Longest wait</th></tr>
     <tr><td>one warm replica</td><td class="num">6.00</td><td class="num">0</td><td class="num">0</td><td class="num">0.5 s</td></tr>
-    <tr><td>scale to zero, cool-down 300 s</td><td class="num">5.87</td><td class="num">5</td><td class="num">8</td><td class="num">72.8 s</td></tr>
-    <tr class="hl"><td>scale to zero, cool-down 60 s</td><td class="num">4.11</td><td class="num">78</td><td class="num">121</td><td class="num">75.4 s</td></tr>
+    <tr><td>zero, cool-down 300 s</td><td class="num frag" data-frag="a">5.87</td><td class="num frag" data-frag="a">5</td><td class="num frag" data-frag="a">8</td><td class="num frag" data-frag="a">72.8 s</td></tr>
+    <tr><td>zero, cool-down 60 s</td><td class="num frag" data-frag="b">4.11</td><td class="num frag" data-frag="b">78</td><td class="num frag" data-frag="b">121</td><td class="num frag" data-frag="b">75.4 s</td></tr>
   </table>
-  <div class="callout tip mt"><b>The decision for finance.</b> At best 1.89 of 6 replica-hours saved, and 121 of 279 clinicians wait about 45 seconds for a draft. The letter assistant keeps one warm replica.</div>
-  <aside class="notes"><p>Lab 3.3, steps 3 to 5, with cached weights. A request arrives every 77 seconds on average, so five idle minutes are rare: the replica stayed nearly all night and eight users still met a cold start. Shortening the cool-down buys savings with users. The minimum replica count is a cost setting and a service-level setting at once; the patient communications lead owns the objective and the finance and capacity analyst sees the bill, and the engineer brings both numbers.</p></aside>
+  <div class="callout tip mt frag"><b>Keep one warm replica.</b> At best, 1.89 replica-hours saved and 121 users waiting.</div>
+  <aside class="notes"><p>Ask for a guess at the replica-hours of the second row. Press 1: almost nothing saved, and eight users still met a cold start. Before press 2, ask what a shorter cool-down changes. Press 2: more saved, paid for by users. Press 3: the decision.</p><p>Lab 3.3, steps 3 to 5, with cached weights. A request arrives every 77 seconds on average, so five idle minutes are rare. The minimum replica count is a cost setting and a service-level setting at once; the patient communications lead owns the objective and the finance and capacity analyst sees the bill, and the engineer brings both numbers.</p></aside>
 </section>
 
 <section class="slide" data-label="Estimate" id="estimate-zero-from-the-gaps" data-lo="LO3">
-  <div class="kicker">Before you replay</div>
-  <h2>Only gaps longer than the cool-down save anything, and each of them costs a cold start</h2>
-  <pre class="code" data-file="279 requests in 6 hours, arriving at random"><code class="language-text">mean gap         = 21,600 s ÷ 279 = 77 s
-share over 300 s = e^(−300 ÷ 77) ≈ 2%      → about 6 gaps
-saved            ≈ 6 gaps × 77 s ≈ 0.13 replica-hours</code></pre>
-  <p class="small mt-s">The replay measured 5 cold starts and 0.13 replica-hours saved.</p>
-  <aside class="notes"><p>For random arrivals the time beyond the cool-down in a long gap averages one mean gap, hence 6 × 77 seconds. At a 60-second cool-down the same estimate gives about 128 gaps against the replay's 78: night requests come in bursts, so fewer gaps are long than at random. Use the estimate to decide whether a replay is worth running; trust the replay.</p></aside>
+  <div class="kicker">The same night on paper, cool-down 300 s</div>
+  <h2>Could you have estimated the saving before the replay?</h2>
+  <table class="t">
+    <tr><th>If requests arrive at random</th><th></th><th></th></tr>
+    <tr><td>Mean gap</td><td>21,600 s ÷ 279</td><td class="frag">77 s</td></tr>
+    <tr><td>Gaps over 300 s</td><td>e^(−300 ÷ 77)</td><td class="frag">2%, about 6 gaps</td></tr>
+    <tr><td>Saved</td><td>6 × 77 s</td><td class="frag">0.13 replica-hours</td></tr>
+  </table>
+  <p class="small mt-s frag"><b>Yes.</b> The replay saved the same 0.13.</p>
+  <aside class="notes"><p>Only gaps longer than the cool-down save anything, and each costs a cold start. Have the room compute each row. Press 1: the mean gap. Press 2: the share of long gaps. Press 3: the saving. Press 4: the replay agrees: 6.00 less 5.87.</p><p>For random arrivals the time beyond the cool-down in a long gap averages one mean gap, hence 6 × 77 seconds. At a 60-second cool-down the same estimate gives about 128 gaps against the replay's 78: night requests come in bursts, so fewer gaps are long than at random. Use the estimate to decide whether a replay is worth running; trust the replay.</p></aside>
 </section>
 
 <section class="slide" data-label="By the clock" id="a-minimum-by-the-clock" data-lo="LO3">
@@ -484,26 +476,26 @@ saved            ≈ 6 gaps × 77 s ≈ 0.13 replica-hours</code></pre>
 - type: prometheus
   metadata: {…, threshold: "9"}</code></pre>
     <ul class="bullets small">
-      <li>The autoscaler takes the highest trigger: at least 4 replicas from <time>06:30</time> on working days.</li>
-      <li>The first letters of the day meet warm replicas.</li>
-      <li>The price: four replicas from <time>06:30</time>, even on a quiet day.</li>
+      <li class="frag">The highest trigger wins: at least 4 from <time>06:30</time>.</li>
+      <li class="frag">The first letters of the day meet warm replicas.</li>
+      <li class="frag">The price: four, even on a quiet day.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Etc/GMT-3 is UTC+3; the sign in these zone names is inverted. With several triggers the autoscaler computes replicas for each metric and keeps the largest. Days 0 to 4 are Sunday to Thursday. Source: KEDA documentation, Cron scaler.</p></aside>
+  <aside class="notes"><p>Ask what the pool does when the clock says 4 and the load says 2. Press 1: the highest wins. Press 2: what users gain. Press 3: what it costs.</p><p>Etc/GMT-3 is UTC+3; the sign in these zone names is inverted. With several triggers the autoscaler computes replicas for each metric and keeps the largest. Days 0 to 4 are Sunday to Thursday. Source: KEDA documentation, Cron scaler.</p></aside>
 </section>
 
 <section class="slide" id="check-cold-start" data-lo="LO3">
   <div class="kicker">Checkpoint</div>
   <h2>Where the seconds are</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">A new replica of a 15 GB model takes about three minutes to become ready on a node that has never served it, and about 45 seconds on a node that has. The team wants under 20 seconds. Which change can get there?</p>
+    <p class="lead">A new replica is ready in about three minutes on a node that has never served the model, and in 45 seconds on one that has. The team wants under 20. Which change can get there?</p>
     <div class="opts">
       <div class="opt" data-why="Removes a phase that is already gone on a warm node: the 45 seconds contain no pull">Pre-pull the weights to every accelerator node</div>
       <div class="opt" data-ok>Keep a replica warm, or serve a smaller model that loads faster</div>
       <div class="opt" data-why="Shortens the wait before a replica leaves, not the time a new one needs to arrive">A shorter cool-down period</div>
       <div class="opt" data-why="Speeds a phase of half a second: the engine image is cached and is not where the time goes">A faster registry for the engine image</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> On a warm node the time left is loading weights into device memory and warming up. Only less to load, or nothing to start, shortens it.</div>
+    <div class="callout tip why"><b>Why.</b> Loading and warming up are left. Only less to load, or nothing to start, shortens them.</div>
   </div>
   <aside class="notes"><p>Answer: the second option. The first option is the right first step and the room will choose it; make the point that it has already been taken in the 45-second figure.</p></aside>
 </section>
@@ -515,165 +507,153 @@ saved            ≈ 6 gaps × 77 s ≈ 0.13 replica-hours</code></pre>
 <!-- ======================= SESSION 4 ======================= -->
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" data-label="Two autoscalers" id="replicas-need-devices-devices-come-with-nodes" data-lo="LO3">
-  <div class="kicker">Under the replica autoscaler</div>
-  <h2>Replicas need devices, and devices come with nodes that take minutes</h2>
+<section class="slide" data-label="Two loops" id="replicas-need-devices-devices-come-with-nodes" data-lo="LO3">
+  <div class="kicker">When no device is free</div>
+  <h2>One more replica: where does its device come from?</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Replica autoscaler</b>asks for one more replica</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Pending pod</b>no free device of the kind it claims</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Node autoscaler</b>picks a node group that would fit it</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>New node</b>4 to 7 minutes, then the cold start</div>
+    <div class="step c-coral frag" data-frag="a"><b>Pending pod</b>no free device of the kind it claims</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-purple frag" data-frag="b"><b><dfn>Node autoscaler</dfn></b>adds nodes for pending pods</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>New node</b>4 to 7 minutes, then the cold start</div>
   </div>
-  <div class="callout note mt"><b>A fixed fleet sized for the peak never waits.</b> On the platform's day it is idle for 288 of 432 accelerator-hours: two thirds.</div>
-  <aside class="notes"><p>Two control loops stacked: the first counts replicas, the second counts nodes, and the second only reacts to pods the first has already created. Cluster Autoscaler and Karpenter are the usual node autoscalers; the conformance checklist requires that one of them can scale node groups by accelerator type, up and down. The 288 hours are from lab 3.4, step 2, where participants compute them by hand.</p></aside>
+  <div class="callout note mt frag"><b>A fixed fleet sized for the peak never waits.</b> It idles two thirds of the day.</div>
+  <aside class="notes"><p>Press 1: the new replica waits. Press 2: a second loop notices. Press 3: what it costs in minutes. Before press 4, ask why not simply own enough nodes for the peak. Press 4: the price of that, 288 of 432 accelerator-hours a day.</p><p>Two control loops stacked: the first counts replicas, the second counts nodes, and the second only reacts to pods the first has already created. Cluster Autoscaler and Karpenter are the usual node autoscalers; the conformance checklist requires that one of them can scale groups of nodes by accelerator type, up and down. The 288 hours are from lab 3.4, step 2, where participants compute them by hand.</p></aside>
 </section>
 
 <section class="slide" data-label="Simulation" id="the-node-autoscaler-simulates-pending-pods" data-lo="LO3">
-  <div class="kicker">How a node group is chosen</div>
-  <h2>Every 10 seconds the node autoscaler asks which new node would let a pending pod run</h2>
+  <div class="kicker">Which kind of node to add</div>
+  <h2>Nodes come in <dfn data-term="node group|node groups">node groups</dfn>, each of one machine type. Which group grows?</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Pending pods</b>found by the scan</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Template node</b>one per group: labels, devices, taints</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Simulate</b>would the scheduler place the pod there?</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Expander</b>picks among the groups that fit</div>
+    <div class="step c-navy frag" data-frag="a"><b>Template</b>one per group: labels, devices, taints</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-teal frag" data-frag="b"><b>Simulate</b>would the pending pod fit there?</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-coral frag" data-frag="c"><b><dfn data-term="expander|expanders">Expander</dfn></b>the rule that picks among groups that fit</div>
   </div>
-  <div class="callout note mt"><b>A group no pending pod fits is never grown;</b> a group whose template is wrong is grown for nothing.</div>
-  <aside class="notes"><p>Cluster Autoscaler's scan interval defaults to 10 seconds. The template is built from the group's description or an existing node, so a group whose nodes differ from their template misleads the simulation. Source: Cluster Autoscaler FAQ.</p></aside>
+  <div class="callout note mt frag"><b>A wrong template</b> grows a group for nothing.</div>
+  <aside class="notes"><p>Press 1: the node autoscaler keeps a picture of a node from each group. Press 2: it tries the pending pod on each picture. Before press 3, ask what happens when two groups fit. Press 3: the expander. Press 4: the weak point.</p><p>A group no pending pod fits is never grown. Cluster Autoscaler's scan interval defaults to 10 seconds. The template is built from the group's description or an existing node, so a group whose nodes differ from their template misleads the simulation. Source: Cluster Autoscaler FAQ.</p></aside>
 </section>
 
 <section class="slide" data-label="Expanders" id="least-waste-counts-processors-and-memory" data-lo="LO3">
-  <div class="kicker">The expander</div>
-  <h2>Choose the expander with accelerators in mind: least waste counts processors and memory</h2>
+  <div class="kicker">Two groups fit the pod</div>
+  <h2>Which expander suits accelerator nodes?</h2>
   <table class="t small">
-    <tr><th>Expander</th><th>Picks the group that</th><th>For accelerator nodes</th></tr>
-    <tr><td>least-waste</td><td>leaves the least idle processor, then memory</td><td>does not see idle devices</td></tr>
-    <tr><td>most-pods</td><td>places the most pending pods</td><td>helps when selectors narrow the choice</td></tr>
-    <tr class="hl"><td>priority</td><td>has the highest priority the platform set</td><td>large-device group first for serving</td></tr>
-    <tr><td>price</td><td>costs least, on some clouds only</td><td>depends on the provider</td></tr>
+    <tr><th>Expander</th><th>Picks the group that</th><th>For accelerators</th></tr>
+    <tr><td>least-waste</td><td>leaves the least idle processor, then memory</td><td class="frag">does not see idle devices</td></tr>
+    <tr><td>most-pods</td><td>places the most pending pods</td><td class="frag">helps if selectors narrow the choice</td></tr>
+    <tr><td>price</td><td>costs least, on some clouds</td><td class="frag">depends on the provider</td></tr>
+    <tr><td>priority</td><td>the platform ranked highest</td><td class="frag">large devices first, for serving</td></tr>
   </table>
-  <p class="small mt-s">Expanders chain: <code>priority,least-waste</code> settles the priority's ties by waste.</p>
-  <aside class="notes"><p>The lab's type-blind expander counted devices; least-waste would not have saved it, because it measures processors and memory. Only a request that names the device, or a priority list, does. Source: Cluster Autoscaler FAQ (expanders).</p></aside>
+  <aside class="notes"><p>Read what each expander picks, and ask what that means when the costly part is the accelerator. Press 1: least-waste is blind to it. Press 2: most-pods. Press 3: price. Press 4: priority, the one that lets the platform say what it wants.</p><p>Expanders chain: priority,least-waste settles the priority's ties by waste. The lab's type-blind expander counts devices; least-waste would not save it, because it measures processors and memory. Only a request that names the device, or a priority list, does. Source: Cluster Autoscaler FAQ (expanders).</p></aside>
 </section>
 
-<section class="slide" data-label="Type-blind" id="one-device-is-not-enough-to-choose-a-node-group" data-lo="LO3">
-  <div class="kicker">Two node groups: four large devices, or two small ones</div>
-  <h2>A pod that asks for "one device" gets the cheapest node, not the right one</h2>
+<section class="slide" data-label="A morning rise" id="one-device-is-not-enough-to-choose-a-node-group" data-lo="LO3">
+  <div class="kicker">One group with large devices, one with small</div>
+  <h2>A pod asks for "one device". Which nodes arrive?</h2>
   <div class="cols cols-2 mid">
-    <pre class="code s" data-file="events from the morning rise, lab 3.4"><code class="language-text">MINUTE   EVENT           GROUP
+    <pre class="code s frag" data-file="events, lab 3.4"><code class="language-text">MINUTE   EVENT           GROUP
 420      scale up by 1   s24-x2
 421      scale up by 1   s24-x2
-422      scale up by 1   s24-x2
-423      scale up by 1   s24-x2
 424      node ready      s24-x2</code></pre>
     <ul class="bullets">
-      <li>The letter assistant's replicas need the <b>large</b> device.</li>
-      <li>The expander counted devices and grew the group with the <b>smallest</b> node.</li>
-      <li>The replicas stayed pending: a small device cannot hold them.</li>
+      <li class="frag">The expander grew the group with the <b>smallest</b> node.</li>
+      <li class="frag">The replicas need large devices, so they stay pending.</li>
     </ul>
   </div>
-  <div class="callout warn mt"><b>1,680 device-minutes pending</b> for large devices in one day, and 63 nodes of the wrong type bought.</div>
-  <aside class="notes"><p>Lab 3.4, step 3. The fault is in the request, not in the autoscaler: with a plain count there is nothing to choose by. A claim that selects on device memory (Day 1) or a node selector on the group lets the node autoscaler simulate the placement and pick a group that fits. Ask what the tenant sees: a pending pod and a growing bill.</p></aside>
+  <div class="callout warn mt frag"><b>In one day:</b> 1,680 device-minutes pending, 63 wrong nodes.</div>
+  <aside class="notes"><p>The groups are l48-x4, four large devices a node, and s24-x2, two small ones; the letter assistant needs a large one. Take a vote. Press 1: the event log (two repeated lines are left out). Press 2: why. Press 3: what the tenant sees, a pending pod and a growing bill. Press 4: the day.</p><p>Lab 3.4, step 3. The fault is in the request, not in the autoscaler: with a plain count there is nothing to choose by. A claim that selects on device memory (Day 1) or a node selector on the group lets the node autoscaler simulate the placement and pick a group that fits.</p></aside>
 </section>
 
-<section class="slide" data-label="By type" id="scaling-by-type-trades-idle-hours-for-waiting" data-lo="LO3">
+<section class="slide" data-label="Three fleets" id="scaling-by-type-trades-idle-hours-for-waiting" data-lo="LO3">
   <div class="kicker">The same day, three fleets</div>
-  <h2>Scaling by type trades idle hours for minutes of waiting</h2>
-  <table class="t">
+  <h2>What changes when the request names the device type?</h2>
+  <table class="t small">
     <tr><th>Fleet</th><th class="num">Accelerator-hours paid</th><th class="num">Idle</th><th class="num">Pending device-minutes</th></tr>
     <tr><td>fixed, sized for the peak</td><td class="num">432.0</td><td class="num">288.3</td><td class="num">0</td></tr>
     <tr><td>autoscaled, type ignored</td><td class="num">201.7</td><td class="num">86.5</td><td class="num">1,704</td></tr>
-    <tr class="hl"><td>autoscaled by type</td><td class="num">184.8</td><td class="num">42.1</td><td class="num">58</td></tr>
+    <tr><td>autoscaled by type</td><td class="num frag" data-frag="a">184.8</td><td class="num frag" data-frag="a">42.1</td><td class="num frag" data-frag="a">58</td></tr>
   </table>
-  <div class="callout tip mt"><b>The 58 minutes are the price of not owning the peak.</b> A large node takes seven minutes to arrive, and pods wait while it does.</div>
-  <aside class="notes"><p>Lab 3.4, step 4, with a scale-down delay of ten minutes. Utilisation of the paid hours rises from 33% to 77%. Carry this to Day 4: utilisation decides between owning and renting, and a fleet that can shrink only helps where capacity is rented by the hour.</p></aside>
+  <div class="callout tip mt frag"><b>The 58 minutes</b> are the price of not owning the peak.</div>
+  <aside class="notes"><p>Ask for a guess at the pending minutes of the third fleet. Press 1: its row. Press 2: why it is not zero; a large node takes seven minutes to arrive.</p><p>Lab 3.4, step 4, with a scale-down delay of ten minutes. Utilisation of the paid hours rises from 33% to 77%. Carry this to Day 4: utilisation decides between owning and renting, and a fleet that can shrink only helps where capacity is rented by the hour.</p></aside>
 </section>
 
 <section class="slide" data-label="Removal" id="when-an-accelerator-node-may-go" data-lo="LO3">
   <div class="kicker">The other direction</div>
-  <h2>An accelerator node goes when its devices are under half requested for ten minutes and its pods can move</h2>
-  <table class="t small">
-    <tr><th>Setting</th><th class="num">Default</th><th>In Lab 3.4</th></tr>
-    <tr><td>scale-down-gpu-utilization-threshold</td><td class="num">0.5</td><td>devices, not processors</td></tr>
-    <tr class="hl"><td>scale-down-unneeded-time</td><td class="num">10 min</td><td>the scale-down delay</td></tr>
-    <tr><td>scale-down-delay-after-add</td><td class="num">10 min</td><td>not modelled</td></tr>
-  </table>
-  <p class="small mt-s">A node stays while a pod on it cannot move: no controller, local storage, a disruption budget at its limit, or <code>safe-to-evict: "false"</code>.</p>
-  <aside class="notes"><p>On accelerator nodes, utilisation is devices requested over devices allocatable; processor and memory are ignored. The pod rules are why a forgotten debugging pod can keep an expensive node all night. Source: Cluster Autoscaler FAQ.</p></aside>
+  <h2>When may an accelerator node go?</h2>
+  <ul class="bullets">
+    <li class="frag">Pods request <b>under half</b> of its devices: <code>scale-down-gpu-utilization-threshold</code>, 0.5.</li>
+    <li class="frag">That has lasted <b>10 minutes</b>: <code>scale-down-unneeded-time</code>.</li>
+    <li class="frag">Its pods <b>can move</b>. One with no controller, or marked <code>safe-to-evict: "false"</code>, holds it.</li>
+  </ul>
+  <div class="callout warn mt frag"><b>A forgotten debugging pod</b> can keep an expensive node all night.</div>
+  <aside class="notes"><p>Ask what the platform should check before it removes a node. Press 1: it is mostly unrequested. Press 2: for long enough. Press 3: nothing on it is stuck. Press 4: the usual surprise.</p><p>The two values are defaults; a third, scale-down-delay-after-add, also 10 minutes, is not modelled in the lab. Local storage and a disruption budget at its limit also hold a node. On accelerator nodes, utilisation is devices requested over devices allocatable; processor and memory are ignored. Source: Cluster Autoscaler FAQ.</p></aside>
 </section>
 
 <section class="slide" data-label="Scale-down delay" id="the-scale-down-delay-has-a-knee" data-lo="LO3">
   <div class="kicker">How long an unneeded node stays</div>
-  <h2>The scale-down delay has a knee; choose it from two numbers</h2>
+  <h2>How long should the platform keep a node nobody needs?</h2>
   <table class="t small">
     <tr><th class="num">Delay, minutes</th><th class="num">Idle accelerator-hours</th><th class="num">Pending device-minutes</th><th class="num">Scale-ups</th></tr>
     <tr><td class="num">0</td><td class="num">31.5</td><td class="num">134</td><td class="num">27</td></tr>
-    <tr><td class="num">5</td><td class="num">37.9</td><td class="num">86</td><td class="num">15</td></tr>
-    <tr><td class="num">10</td><td class="num">42.1</td><td class="num">58</td><td class="num">8</td></tr>
-    <tr class="hl"><td class="num">20</td><td class="num">47.0</td><td class="num">42</td><td class="num">4</td></tr>
-    <tr><td class="num">60</td><td class="num">61.7</td><td class="num">38</td><td class="num">3</td></tr>
+    <tr><td class="num">5</td><td class="num frag" data-frag="a">37.9</td><td class="num frag" data-frag="a">86</td><td class="num frag" data-frag="a">15</td></tr>
+    <tr><td class="num">10</td><td class="num frag" data-frag="a">42.1</td><td class="num frag" data-frag="a">58</td><td class="num frag" data-frag="a">8</td></tr>
+    <tr><td class="num">20</td><td class="num frag" data-frag="b">47.0</td><td class="num frag" data-frag="b">42</td><td class="num frag" data-frag="b">4</td></tr>
+    <tr><td class="num">60</td><td class="num frag" data-frag="b">61.7</td><td class="num frag" data-frag="b">38</td><td class="num frag" data-frag="b">3</td></tr>
   </table>
-  <div class="callout note mt"><b>Past 20 minutes,</b> more delay buys idle hours and no shorter waits. What is left is the first rise of the day.</div>
-  <aside class="notes"><p>Lab 3.4, step 5. Short delays return nodes quickly and buy them again at the next rise: 27 scale-ups at zero delay. The remaining 38 to 42 minutes come from the morning rise and the start of the night run; only a warm minimum removes them, which is the stretch task. Whether that is worth a node all night is a question for the owner of the objective.</p></aside>
+  <div class="callout note mt frag"><b>Past 20 minutes,</b> more delay buys idle hours and hardly shorter waits.</div>
+  <aside class="notes"><p>Read the first row: nodes go at once and are bought again 27 times. Press 1: 5 and 10 minutes. Before press 2, ask each pair which delay it would choose so far, and what 60 minutes might add. Press 2: 20 and 60. Press 3: the knee of the curve.</p><p>Lab 3.4, step 5. The remaining 38 to 42 minutes come from the morning rise and the start of the night run; only a warm minimum removes them, which is the stretch task. Whether that is worth a node all night is a question for the owner of the objective.</p></aside>
 </section>
 
 <section class="slide" data-label="Placeholders" id="placeholder-pods-keep-a-node-warm" data-lo="LO3">
-  <div class="kicker">A warm node without a warm replica</div>
-  <h2>Placeholder pods at negative priority hold a node that a real replica takes at once</h2>
+  <div class="kicker">Keeping a node warm</div>
+  <h2>A pod that does nothing can hold a node for one that will</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="placeholder (part)"><code class="language-yaml">kind: PriorityClass
-metadata:
-  name: overprovisioning
+metadata: {name: overprovisioning}
 value: -10
 ---
 kind: Deployment
 spec:
-  replicas: 1
   template:
     spec:
       priorityClassName: overprovisioning
       containers:
-      - name: pause
-        image: registry.k8s.io/pause:3.10</code></pre>
+      - image: registry.k8s.io/pause:3.10</code></pre>
     <ul class="bullets small">
-      <li>The placeholder claims the same device as a replica, so it holds the right kind of node.</li>
-      <li>A pending replica evicts it and starts at once.</li>
-      <li>The evicted placeholder is pending, so the next node is bought.</li>
+      <li class="frag">The placeholder claims a device, so it holds a node.</li>
+      <li class="frag">Its value is negative: a real replica evicts it.</li>
+      <li class="frag">Now the placeholder is pending, so the next node is bought.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The pattern from the Cluster Autoscaler FAQ; priority classes are Day 4's subject, and this is one use. The price is the node's hours, which the stretch task of Lab 3.4 measures as a warm minimum and Day 4 prices. Source: Cluster Autoscaler FAQ (overprovisioning).</p></aside>
+  <aside class="notes"><p>Press 1: what the placeholder holds; its claim is the same as a replica's, so the node is of the right kind. Before press 2, ask what happens when a real replica arrives. Press 2: it takes the place. Press 3: the node autoscaler sees a pending pod and replaces the reserve.</p><p>The pattern is from the Cluster Autoscaler FAQ. How a value decides who evicts whom is Day 4's subject, and this is one use. The price is the node's hours, which the stretch task of Lab 3.4 measures as a warm minimum and Day 4 prices. Source: Cluster Autoscaler FAQ (overprovisioning).</p></aside>
 </section>
 
 <section class="slide" data-label="Without groups" id="nodes-chosen-per-pod-without-groups" data-lo="LO3">
   <div class="kicker">Another design</div>
-  <h2>A provisioner without node groups launches the machine type the pending pods need</h2>
+  <h2>What if there were no node groups?</h2>
   <table class="t small">
     <tr><th></th><th>Node groups</th><th>Provisioner (Karpenter)</th></tr>
-    <tr><td>The platform declares</td><td>groups, each one machine type</td><td>a pool with requirements: device family, zone, capacity type</td></tr>
-    <tr><td>Scale-up</td><td>grows the group the expander picks</td><td>launches a type that fits the pods</td></tr>
-    <tr class="hl"><td>Scale-down</td><td>removes an unneeded node</td><td>also replaces nodes with cheaper ones</td></tr>
+    <tr><td>The platform declares</td><td>groups of one machine type</td><td class="frag" data-frag="a">device family, zone</td></tr>
+    <tr><td>Scale-up</td><td>grows one group</td><td class="frag" data-frag="b">launches a type that fits</td></tr>
+    <tr><td>Scale-down</td><td>removes an unneeded node</td><td class="frag" data-frag="c">also swaps in cheaper ones</td></tr>
   </table>
-  <p class="small mt-s">Either way the request must name the device: it is what the choice is made from.</p>
-  <aside class="notes"><p>Karpenter needs a cloud provider integration; on owned hardware the choice is node groups, or a fixed fleet. Replacing nodes, called consolidation, evicts pods: serving replicas need disruption budgets. Source: Karpenter documentation, NodePools and Disruption.</p></aside>
+  <p class="small mt-s frag">Either way, the request must name the device.</p>
+  <aside class="notes"><p>Read the node-group cell first in each row. Press 1: what is declared. Press 2: scale-up. Press 3: scale-down. Press 4: what does not change; the choice is made from the request.</p><p>Karpenter needs a cloud provider integration; on owned hardware the choice is node groups, or a fixed fleet. Replacing nodes, called consolidation, evicts pods: serving replicas need disruption budgets. Source: Karpenter documentation, NodePools and Disruption.</p></aside>
 </section>
 
 <section class="slide" id="check-node-scaling" data-lo="LO3">
   <div class="kicker">Checkpoint</div>
   <h2>Nodes arrive, pods stay pending</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">Replicas that need a 48 GiB device are pending. The node autoscaler adds nodes, the nodes become ready, and the replicas are still pending. The new nodes carry 24 GiB devices. What do you change?</p>
+    <p class="lead">Replicas that need a 48 GiB device are pending. New nodes arrive, and the replicas still wait. The new nodes carry 24 GiB devices. What do you change?</p>
     <div class="opts">
       <div class="opt" data-why="Adds more of the wrong nodes: the group that grows cannot hold these pods at any size">Raise the maximum size of the node group that grew</div>
       <div class="opt" data-why="Keeps wrong nodes longer: the delay governs removal, not which group is chosen">Lengthen the scale-down delay</div>
       <div class="opt" data-ok>Make the request say which device it needs, so the autoscaler can pick the group</div>
       <div class="opt" data-why="Adds replicas that will be pending for the same reason">Raise the maximum replica count of the service</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The node autoscaler chooses a group by simulating where pending pods would fit. A request that names the device's memory or type gives it something to choose by.</div>
+    <div class="callout tip why"><b>Why.</b> It simulates where pending pods would fit. A named device gives it something to choose by.</div>
   </div>
   <aside class="notes"><p>Answer: the third option. Tie it back to Day 1: the claim with a selector on device memory was written for the scheduler, and it serves the node autoscaler as well.</p></aside>
 </section>
@@ -687,16 +667,16 @@ spec:
   <div class="kicker">Day 3 recap</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Pin what you serve</h4><p class="small mb0">One resource for the service; weights from the registry, by digest, tied to their evaluation.</p></div>
-    <div class="card c-coral"><h4>Scale on how full a replica is</h4><p class="small mb0">Plot the metric against what users feel before tuning anything. Leave headroom for the cold start.</p></div>
-    <div class="card c-purple"><h4>Count the seconds and the idle hours</h4><p class="small mb0">Cold start sets the floor for zero; device type and delay set what nodes cost.</p></div>
+    <div class="card c-teal frag"><h4>Pin what you serve</h4><p class="small mb0">One resource for the service; weights by digest.</p></div>
+    <div class="card c-coral frag"><h4>Scale on how full a replica is</h4><p class="small mb0">Leave headroom for the cold start.</p></div>
+    <div class="card c-purple frag"><h4>Name the device</h4><p class="small mb0">Then the right node arrives. Choose how long it stays.</p></div>
   </div>
-  <aside class="notes"><p>Ask each pair for the one table from today they would show the patient communications lead, who owns the objective, and the one they would show the finance and capacity analyst. Good answers: the five-policy morning table; the night table; the three fleets.</p></aside>
+  <aside class="notes"><p>Before the first press, ask each pair for the one table from today they would show the patient communications lead, who owns the objective, and the one they would show the finance and capacity analyst. Good answers: the morning's policies; the night table; the three fleets. Press 1: serving. Press 2: replicas. Press 3: nodes.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-routing-and-cost">
   <div class="kicker">Tomorrow · Day 4</div>
   <h2>Route, size and cost</h2>
-  <p class="lead">Enough replicas are not enough if requests go to the wrong one. Tomorrow you compare round robin with a gateway that reads each replica's queue and cache, decide which tenant gives up a device at the morning peak, then size the letter assistant's accelerators from memory and price them three ways.</p>
+  <p class="lead">Tomorrow you choose how requests reach a replica, decide which tenant gives up a device at the morning peak, then size and price the letter assistant's accelerators.</p>
   <aside class="notes"><p>Tomorrow's third lab is done without AI assistance: arithmetic on paper or in plain Python, checked against reference figures within 10%. Say so today.</p></aside>
 </section>
