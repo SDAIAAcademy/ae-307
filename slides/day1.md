@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.2.1"
+version: "2027.3.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -25,42 +25,42 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day1#four-days-one-platform] Four days on one shared platform, then a design review
 
-*The course at a glance*
+*The week ahead*
 
-- **Day 1 · Devices.** Accelerators counted, claimed, shared, tainted and measured.
-- **Day 2 · Admission.** Queues, quotas, borrowing, all-or-nothing jobs, placement by classification.
-- **Day 3 · Serving.** Operators, autoscaling signals, cold start, nodes by accelerator type.
-- **Day 4 · Routing and cost.** Load-aware routing, priority and preemption, accelerator capacity, three hosting options.
+- **Day 1 · Devices.** Ask for one, share it, empty it, measure it.
+- **Day 2 · Turns.** Who may start, who waits, and where patient data may run.
+- **Day 3 · Serving.** A model as a service that grows and shrinks with its load.
+- **Day 4 · Routing and cost.** Which copy answers, who gives way, what it costs.
 
-> **Day 5 · Capstone.** In pairs you harden a provided cluster and defend it in a 15-minute design review, with a conformance audit backed by automated tests.
+> **Day 5 · Capstone.** In pairs you repair a provided cluster and defend it, with tests as evidence.
 
-#### [day1#authority-and-platform] A regional health authority runs one platform for three tenants
+#### [day1#authority-and-platform] One platform, shared by three teams
 
-*One case study all week*
+*The case study*
 
-A fictional regional public health authority, the case organisation. Its shared AI platform has eight accelerators. You are a platform engineer on it.
+A fictional regional public health authority runs AI on eight accelerators: chips, such as GPUs, built for this work. Each team that shares them is a tenant. You are a platform engineer.
 
-- **Imaging training team.** Long jobs, some with four workers. Arrive in bursts at the start of the working week.
-- **Letter assistant.** The bilingual patient-letter assistant. Clerks wait for the first word; the morning peak is steep.
-- **Indexing job.** The nightly embedding job over clinical records. It must finish before the clinics open.
+- **Imaging training team.** Long jobs, some with four workers, in bursts as the week starts.
+- **Letter assistant.** Drafts patient letters in two languages. Clerks wait for the first word.
+- **Indexing job.** Runs nightly over clinical records. Must finish before the clinics open.
 
-#### [day1#emulator-and-real-cluster] The lab cluster is an emulator that accepts real manifests
+#### [day1#emulator-and-real-cluster] The lab cluster is an emulator that accepts real files
 
 *How the labs work*
 
-- **Real manifests.** You write the YAML a real cluster takes: claims, queues, policies. The emulator answers as `kubectl` would.
-- **Simulated devices and engines.** No accelerator and no model runs. Devices are published by a simulated driver; engines follow a synthetic latency profile.
-- **Measured, not asserted.** Every decision this week ends in a number from a replay: wait, minutes over objective, goodput, cost.
+- **Real files.** You write manifests: the YAML files that tell a cluster what to run. The emulator answers as `kubectl` would.
+- **Simulated devices.** No accelerator and no model runs. Speeds come from a synthetic profile.
+- **Measured decisions.** Every decision ends in a number: minutes waited, requests served in time, cost.
 
-> **AI policy.** AI off for the supervised checks and for the capacity arithmetic (lab 4.3). In the other labs an assistant may explain a manifest or an error; it does not write the configuration. In the capstone anything goes, and you defend it live.
+> **AI policy.** AI off for the supervised checks and Lab 4.3. In other labs an assistant may explain a manifest or an error; it does not write the configuration. In the capstone anything goes, and you defend it live.
 
-#### [day1#setup-check] Open the setup check before session 1 reaches its lab
+#### [day1#setup-check] Run the setup check before the first lab
 
 *Lab environment*
 
 1. **Colab:** open `00_setup_check.ipynb` from the course page and run it. Nothing to install.
-2. **Laptop:** clone the repository, then run the three lines on the right.
-3. Each lab starts from a **supplied state** of the cluster. No lab needs an earlier one.
+2. **Laptop:** clone the repository, then run these three lines.
+3. Each lab starts from a **supplied state**. No lab needs an earlier one.
 
 ```bash
 # file: terminal (laptop option)
@@ -78,6 +78,10 @@ uv run jupyter lab
 - **Session 3 · Sharing and isolating devices**: Time-slicing, partitions, virtual devices and shared claims; what each isolates; device health as taints
 - **Session 4 · Accelerator metrics**: Per-device metrics in a standard format, joined to pods and tenants; held is not used; labels carry no personal data
 
+#### [day1#course-map] The course at a glance
+
+*Container Orchestration and Cloud Infrastructure for AI Workloads*
+
 ### Session 1: Why AI workloads strain a cluster
 
 #### [day1#s1] Why AI workloads strain a cluster
@@ -90,7 +94,18 @@ uv run jupyter lab
 
 Course map: Day 1 of 4, session 1 of 4
 
-#### [day1#clusters-assume-divisible-work] A cluster assumes work that divides; accelerators do not
+#### [day1#course-assumes] What this course assumes you know
+
+*Refresher*
+
+- A pod is one or more containers that run together. The scheduler places each pod on a node, one machine of the cluster.
+- A deployment keeps identical pods running, its replicas. A probe tells the cluster when each is ready.
+- A pod requests processor and memory; limits cap them. Each team's pods live in its own namespace.
+- A model's weights are its learned numbers. Their memory is the parameter count times the bytes for each.
+
+More depth: AE-205, AE-206.
+
+#### [day1#clusters-assume-divisible-work] How does an accelerator differ from a processor?
 
 *What the scheduler was built for*
 
@@ -99,25 +114,24 @@ Course map: Day 1 of 4, session 1 of 4
 | Unit | A thousandth of a core, a byte | A whole device |
 | Supply | Hundreds per node | A handful per node |
 | Kinds | Interchangeable | Different memory, model, health |
-| State | Starts in seconds | Minutes to load weights |
+| Start | Seconds | Minutes, to load weights |
 | Cost of idling | Small | The most expensive part sits still |
 
-- **Scarce.** The platform has eight. Every decision is about who gets one.
-- **Whole.** Half a device is something you must build. The scheduler does not offer it.
+> **A cluster assumes work that divides.** Half an accelerator is something you must build.
 
 #### [day1#three-workload-shapes] Training, interactive inference and batch pull in three directions
 
 *Who wants the devices*
 
-| Tenant | Shape | What it needs from the platform | What hurts it |
+| Tenant | Shape | Needs | What hurts it |
 | --- | --- | --- | --- |
-| **Imaging training** | Hours, 1 to 4 devices, restartable | Its turn, and all workers at once | Waiting behind others; a job half placed |
-| **Letter assistant** | Seconds, steep morning peak | A first token within 2 seconds | A queue; a cold start |
-| **Indexing job** | Nightly, six jobs of two devices | To finish before the clinics open | Devices still held by day jobs |
+| **Imaging training** | Hours, 1 to 4 devices | All its workers at once | A job half placed |
+| **Letter assistant** | Seconds, steep morning peak | A first word within 2 seconds | A queue; a slow start |
+| **Indexing job** | Nightly, pairs of devices | To finish before the clinics open | Devices still held by day jobs |
 
-> **One platform, three measures.** Wait time per team, minutes over an objective, a deadline met. Day 2 and day 3 give each of them a mechanism.
+> **One platform, three measures:** wait per team, minutes over an objective, a deadline met.
 
-#### [day1#a-device-plugin-counts] A device plugin lets a pod ask for a number, and nothing else
+#### [day1#a-device-plugin-counts] A pod asks for one device by count
 
 *The classic request*
 
@@ -128,15 +142,12 @@ containers:
   resources:
     requests: {cpu: "4", memory: 24Gi}
     limits:
-      sim.platform.example/gpu: 1   # a count
+      sim.platform.example/gpu: 1
 ```
 
-- The node advertises an **integer**: 8.
-- The scheduler subtracts 1 and binds the pod.
-- Which device? **Any free one.**
-- How much memory, which model, healthy or not: the request cannot say.
-
-> **What goes wrong.** A node with mixed devices satisfies the count with the wrong device. The pod is scheduled, then fails.
+- The node's device plugin reports how many devices it has: 8.
+- The scheduler subtracts 1 and places the pod. Which device? **Any free one.**
+- How much device memory, which model, healthy or not: the request cannot say.
 
 #### [day1#eight-devices-two-sizes] Eight devices of two sizes sit behind the number 8
 
@@ -149,21 +160,22 @@ containers:
 
 **3 of 8** devices cannot hold the imaging team's 30 GiB job
 
-A count of one is satisfied by any of the eight.
+A count of one accepts any of the eight.
 
-#### [day1#processors-serve-but-too-slowly] Processors serve the letter; nobody would wait for it
+#### [day1#processors-serve-but-too-slowly] Could processors serve the letter assistant?
 
-*Why not just use processors*
+*Processor or accelerator*
+
+The wait until the first word appears is the time to first token. The objective is 2 seconds.
 
 | Item | Value |
 | --- | --- |
 | First token, processors | 13.9 to 16.2 s |
 | First token, accelerator | 0.42 to 0.49 s |
 
-- **A whole letter on processors.** About 2.5 minutes for three recorded requests of 2,100 to 2,400 prompt tokens.
-- **The objective from day 3.** A first token within 2 seconds.
+> **They serve it; nobody would wait.** A whole letter on processors takes about 2.5 minutes.
 
-Lab 1.1, three recorded requests against the two synthetic engine profiles.
+Lab 1.1: three recorded requests, two synthetic engine profiles.
 
 #### [day1#conformance-checklist-as-acceptance] A public checklist says what an AI-ready cluster must show
 
@@ -171,16 +183,15 @@ Lab 1.1, three recorded requests against the two synthetic engine profiles.
 
 | Group | Examples of requirements |
 | --- | --- |
-| Accelerators | sharing, driver management |
-| Scheduling | gang scheduling, cluster and pod autoscaling |
-| Networking | inference gateway, inference-aware routing |
-| Observability | accelerator metrics, service metrics |
-| Security | secure accelerator access, sandboxing |
-| Operators | a complex AI operator runs reliably |
+| Accelerators | shared in a defined way |
+| Scheduling | a job's workers start together; nodes are added when needed |
+| Networking | requests routed by each replica's load |
+| Observability | metrics for devices and services |
+| Security | accelerators isolated between workloads |
 
-**15** requirements in the checklist for Kubernetes v1.37; 8 are marked MUST
+**15** requirements in the Kubernetes AI conformance checklist for v1.37; 8 are marked MUST
 
-> **Evidence, not claims.** Each line takes a status, evidence and notes. Evidence is a test output or a document.
+> **Evidence, not promises.** Each line takes a status, notes and evidence: a test output or a document.
 
 #### [day1#check-count-hides-size] The pod was scheduled and then failed
 
@@ -222,26 +233,26 @@ Course map: Day 1 of 4, session 2 of 4
 
 #### [day1#two-ways-to-ask] One way counts devices; the other describes them
 
-*Device plugins versus dynamic resource allocation*
+*Two ways to request a device*
 
-|  | Device plugin | Dynamic resource allocation |
+|  | Device plugin | Dynamic resource allocation (DRA) |
 | --- | --- | --- |
-| The node offers | An integer per resource name | A list of devices with attributes and capacity |
-| The pod asks | A count in `limits` | A claim: class, selectors, how many |
-| Who chooses the device | The node agent, any free one | The scheduler, from what matches |
-| Sharing between pods | Set by the administrator, node-wide | Pods name the same claim |
-| Where the result is | Inside the container only | In the status of the claim |
+| The node offers | A number | A list of devices, each described |
+| The pod asks with | A count in `limits` | A claim: the properties it needs, and how many |
+| Who chooses the device | The node agent, any free one | The scheduler, among those that match |
+| Who shares it | Set once for the whole node | Pods that name the same claim |
+| Where the result is | Only inside the container | In the claim's status |
 
-#### [day1#four-objects-three-authors] Four objects, three authors, one allocation
+#### [day1#four-objects-three-authors] Four objects lead from a device to a pod
 
 *Who writes what*
 
-1. **ResourceSlice** The driver publishes each device
+1. **ResourceSlice** The driver, the vendor's software on the node, publishes each device
 2. **DeviceClass** The platform team names a kind of device
-3. **ResourceClaim** The tenant asks: class, selectors, count
+3. **ResourceClaim** The tenant asks: class, properties, count
 4. **Allocation** The scheduler picks and records it
 
-> **Read it as a contract.** The driver says what exists, the platform says what may be asked for, the tenant says what it needs, the scheduler says what it gave.
+> **Read it as a contract:** what exists, what may be asked for, what is needed, what was given.
 
 #### [day1#what-the-driver-publishes] A device is a name, attributes and capacity
 
@@ -262,45 +273,43 @@ spec:
       memory: {value: 48Gi}
 ```
 
-- **Attributes** identify: model, index, anything the driver knows.
-- **Capacity** measures: memory, in quantities you can compare.
-- The **pool** is usually the node.
-- Selectors read these fields. Nothing else is visible to the scheduler.
+- **Attributes** identify: model, index.
+- **Capacity** measures: quantities you can compare.
+- The scheduler sees these fields and nothing else.
 
-#### [day1#a-selector-states-the-need] A selector states the need in one expression
+#### [day1#a-selector-states-the-need] The tenant states its need in one expression
 
 *The tenant's side*
 
 ```yaml
 # file: ResourceClaimTemplate (part)
-spec:
-  spec:
-    devices:
-      requests:
-      - name: accelerator
-        exactly:
-          deviceClassName: accelerator.platform.example
-          selectors:
-          - cel:
-              expression: >-
-                device.capacity["gpu.sim.platform.example"].memory
-                  .compareTo(quantity("40Gi")) >= 0
+requests:
+- name: accelerator
+  exactly:
+    deviceClassName: accelerator.platform.example
+    selectors:
+    - cel:
+        expression: >-
+          device.capacity["gpu.sim.platform.example"].memory
+            .compareTo(quantity("40Gi")) >= 0
 ```
+
+This is a selector: only devices that make it true can be allocated.
 
 > **Ask for the property you need.** "At least 40Gi" survives a hardware change. "Model L48" does not.
 
-#### [day1#template-or-claim] A template gives each pod its own device; a claim is one device to share
+#### [day1#template-or-claim] One device for each pod, or one device for several?
 
-*Two ways to hold a claim*
+*How a pod gets its claim*
 
-- **ResourceClaimTemplate.** The pod names the template. The cluster makes one claim per pod and deletes it with the pod. **Use for:** training workers, one replica per device.
-- **ResourceClaim.** Written once by hand. Every pod that names it gets the same allocation. **Use for:** replicas that share one device (session 3).
+- **ResourceClaimTemplate.** From a claim template the cluster makes one claim per pod, and deletes it with the pod. **For:** training workers.
+- **ResourceClaim.** Written once by hand. Every pod that names it gets the same device. **For:** replicas that share one device.
 
 ```yaml
 # file: pod spec (part)
 resourceClaims:
 - name: accelerator
-  resourceClaimTemplateName: large-accelerator   # or resourceClaimName: letters-shared
+  resourceClaimTemplateName: large-accelerator   # or resourceClaimName
 containers:
 - name: trainer
   resources: {claims: [{name: accelerator}]}
@@ -321,14 +330,13 @@ platform-lab-0/gpu-2   pod/finetune-segmenter-hsjlj
 
 - **Allocated:** a device is set aside for the claim.
 - **Reserved:** a pod is using it.
-- The 30 GiB job now runs on **gpu-2**, 48 GiB.
-- An audit can read who held which device, without entering a container.
+- The 30 GiB job now runs on **gpu-2**, 48 GiB. An audit can read that without entering a container.
 
-#### [day1#pending-can-be-the-policy-working] A pending pod can be the policy working
+#### [day1#pending-can-be-the-policy-working] Three devices are free and two pods wait. Is that a fault?
 
 *Reading a pending pod*
 
-**2 of 6** sweep pods wait while three 24 GiB devices are free
+**2 of 6** pods wait; each asked for one device of at least 40Gi
 
 ```text
 # file: pod message
@@ -336,11 +344,9 @@ platform-lab-0/gpu-2   pod/finetune-segmenter-hsjlj
 1 cannot allocate all claims.
 ```
 
-- The selector refused the small devices: correct.
-- The message names claims, not the count of devices.
-- Who waits, and for how long, is day 2.
+The free devices have 24 GiB. The selector refused them: **the policy is working**.
 
-> **Old guides.** In `resource.k8s.io/v1` the class name sits under `exactly`. A template from an older guide is refused with "unknown field", which is better than accepted and ignored.
+> **Old guides.** In `resource.k8s.io/v1` the class name sits under `exactly`. An older template is refused with "unknown field": better than accepted and ignored.
 
 #### [day1#check-claim-is-a-request] Two replicas, one template
 
@@ -380,7 +386,7 @@ Write a device class and a claim template that selects on device memory, repair 
 
 Course map: Day 1 of 4, session 3 of 4
 
-#### [day1#why-share-a-device] A replica that needs 14 GiB leaves 34 GiB of a 48 GiB device unused
+#### [day1#why-share-a-device] A replica needs 14 GiB; the device has 48
 
 *The pressure to share*
 
@@ -390,27 +396,25 @@ Course map: Day 1 of 4, session 3 of 4
 | Two replicas | 28 of 48 GiB |
 | Three replicas | 42 of 48 GiB |
 
-- Devices are whole; needs are not.
-- Small models, notebooks and evaluations rarely need a full device.
-- Sharing raises use of the scarce thing.
-- It also puts **neighbours** on one device.
+- Devices are whole; needs are not. Small models and notebooks rarely fill one.
+- Sharing uses more of the scarce thing. It also puts **neighbours** on one device.
 
-#### [day1#four-ways-to-share] Each way of sharing isolates something different
+#### [day1#four-ways-to-share] If a neighbour misbehaves, who is protected?
 
-*Time-slicing, partitioning and virtualised devices*
+*Ways to share*
 
 | Way | How | Memory isolated | Faults isolated | Good for |
 | --- | --- | --- | --- | --- |
-| **Time-slicing** | Pods take turns on the whole device | No | No | Notebooks, small jobs of one team |
+| Time-slicing | Pods take turns on the whole device | No | No | Small jobs of one team |
 | **A shared claim** | Several pods name one claim | No | No | Replicas of one service |
-| **Partitioning** | The hardware splits into fixed slices | Yes | Yes | Different tenants on one device |
-| **Virtual devices** | A hypervisor presents device shares to virtual machines | Yes | Mostly | Virtualised platforms |
+| Partitioning | The hardware splits into fixed slices | Yes | Yes | Different tenants |
+| **Virtual devices** | A hypervisor gives shares to virtual machines | Yes | Mostly | Virtualised platforms |
 
 > **A working rule.** Share without isolation inside one tenant. Between tenants, partition or do not share.
 
-#### [day1#the-neighbour-pays] With four replicas on one device, a pod that was serving fails
+#### [day1#the-neighbour-pays] Four replicas of 14 GiB share one 48 GiB device. Which one fails?
 
-*What unisolated sharing costs*
+*A shared claim under pressure*
 
 ```text
 # file: kubectl get pods -n letters (lab 1.3)
@@ -419,35 +423,32 @@ letters-pgktr   CrashLoopBackOff   gpu-2
 letters-nrhnt   Running            gpu-2
 letters-ksfmj   Running            gpu-2
 letters-qtlgh   Running            gpu-2
-
-device out of memory on gpu-2:
-14Gi + 14Gi + 14Gi + 14Gi asked of 48Gi
 ```
 
-- The claim allowed four pods: **nothing counts memory**.
-- 56 GiB was asked of 48.
-- The pod that failed was one of the **first two**: it took its cache last.
+- 56 GiB was asked of 48. The claim allowed it: **nothing counts memory**.
+- The pod that failed was one of the **first two**. A pod's memory grows as requests arrive, and it asked last.
 - The cause is a neighbour; the alert fires on the victim.
 
-#### [day1#three-taint-effects] A device taint has one of three effects
+#### [day1#three-taint-effects] A failing device needs a mark that the scheduler respects
 
 *Device health*
 
-| Effect | New pods | Running pods | Typical author |
-| --- | --- | --- | --- |
-| `None` | May still use the device | Stay | The driver, reporting what it sees |
-| `NoSchedule` | Kept away | Stay | The platform, before maintenance |
-| `NoExecute` | Kept away | **Evicted** | The platform, when the device must be emptied |
+That mark is a taint. It has one of three effects.
 
-> **A report is not an action.** A driver that sees memory errors can publish a taint. Whether patient letters keep coming from that device is the platform's decision.
+| Effect | New pods | Running pods |
+| --- | --- | --- |
+| `None` | May still use the device | Stay |
+| `NoSchedule` | Kept away | Stay |
+| `NoExecute` | Kept away | Evicted: stopped and removed |
 
-#### [day1#a-rule-empties-the-device] A taint rule empties the device, and the claim finds another
+> **A report is not an action.** A driver that sees memory errors can publish a taint. Whether letters keep coming from that device is the platform's decision.
 
-*From fault to move*
+#### [day1#a-rule-empties-the-device] The platform empties gpu-2 with a rule
+
+*Acting on a fault*
 
 ```yaml
-# file: DeviceTaintRule
-apiVersion: resource.k8s.io/v1
+# file: DeviceTaintRule (part)
 kind: DeviceTaintRule
 metadata: {name: evict-gpu-2}
 spec:
@@ -461,25 +462,25 @@ spec:
     effect: NoExecute
 ```
 
-1. The driver reports the fault: a taint with effect `None`. Three pods keep serving.
-2. The rule adds `NoExecute`: the three pods are evicted.
-3. The shared claim has no pod left and is **deallocated**.
-4. New pods need an allocation; `gpu-2` is not offered; they land on **gpu-3**.
+1. The driver's own taint said `None`: three pods kept serving.
+2. The rule says `NoExecute`: the three pods are evicted.
+3. The shared claim has no pod left, so its device is released.
+4. New pods need an allocation. `gpu-2` is not offered; they land on **gpu-3**.
 
-#### [day1#sharing-is-not-secure-access] Sharing meets one requirement and can break another
+#### [day1#sharing-is-not-secure-access] Two requirements speak about one shared device
 
 *Reading the checklist*
 
-- **Sharing should.** Offer at least one well-defined sharing strategy for workloads that do not need a whole device.
-- **Secure access must.** Access to accelerators is isolated and mediated by the platform, with no interference between workloads.
+- **Sharing should.** Offer a well-defined way to share, for workloads that do not need a whole device.
+- **Secure access must.** The platform controls access to accelerators; workloads do not interfere with each other.
 
-> **For the audit.** A shared claim inside the letter-assistant namespace is evidence for the first. The same claim reachable from two tenants would be a finding against the second.
+> **For the audit.** A shared claim inside the letters namespace is evidence for the first. If two tenants could reach it, it would be a finding against the second.
 
 #### [day1#check-sharing-is-not-isolation] Who should share this device?
 
 *Checkpoint*
 
-**Question:** One 48 GiB device is free. The imaging team's notebook needs 10 GiB and the letter assistant needs one more 14 GiB replica. The platform offers time-slicing only. What do you do?
+**Question:** One 48 GiB device is free. The imaging team's notebook needs 10 GiB and the letter assistant one more 14 GiB replica. The platform offers time-slicing only. What do you do?
 
 - A. Time-slice the device between both, since 24 GiB fits in 48
 - B. Taint the device so that only one of them is scheduled at a time
@@ -513,33 +514,32 @@ Share one 48 GiB device between letter-assistant replicas through one claim, see
 
 Course map: Day 1 of 4, session 4 of 4
 
-#### [day1#metrics-are-lines-of-text] An exporter answers in lines of text: a name, labels, a number
+#### [day1#metrics-are-lines-of-text] Each measurement is a line of text: a name, labels, a number
 
-*The machine-readable endpoint*
+*Measuring a device*
 
 ```text
-# file: GET /metrics (simulated exporter)
-# HELP accelerator_utilization_ratio Share of the last interval in which the device was computing.
+# file: GET /metrics (simulated)
 # TYPE accelerator_utilization_ratio gauge
-accelerator_utilization_ratio{device="gpu-2",model="L48",namespace="letters",pod="letters-predictor-q8v2n"} 0.921
-accelerator_memory_used_bytes{device="gpu-2",model="L48",namespace="letters",pod="letters-predictor-q8v2n"} 44560285696
-accelerator_power_watts{device="gpu-2",model="L48",namespace="letters",pod="letters-predictor-q8v2n"} 327.1
+accelerator_utilization_ratio{device="gpu-2",namespace="letters",pod="letters-predictor-q8v2n"} 0.921
+accelerator_memory_used_bytes{device="gpu-2",namespace="letters",pod="letters-predictor-q8v2n"} 44560285696
+accelerator_power_watts{device="gpu-2",namespace="letters",pod="letters-predictor-q8v2n"} 327.1
 ```
 
-- **Core set.** Utilisation and memory for each accelerator.
-- **When the hardware offers it.** Temperature, power, errors.
-- **The join.** Device to pod to namespace, as labels.
+- An exporter publishes this page; each reading of it is a scrape.
+- Utilisation is the share of time the device was computing: here 92%.
+- The labels join a device to its pod and its tenant.
 
-#### [day1#held-is-not-used] The platform was two-thirds held and one-third used
+#### [day1#held-is-not-used] Teams say the platform is full. How much of it is working?
 
-*Two different numbers*
+*One day of scrapes*
 
 - **66%** of device-hours held by a pod (127 of 192)
 - **31%** mean utilisation over the eight devices
 
-> **"Full" means held.** A team that cannot get a device sees a full platform. Finance sees a third of it working. Both are reading correctly.
+> **"Full" means held, not used.** A team that cannot get a device sees a full platform. Finance sees a third of it working.
 
-Lab 1.4: 96 scrapes of the simulated exporter over one synthetic day.
+Lab 1.4: 96 scrapes over one synthetic day.
 
 #### [day1#panel-per-tenant] Who holds devices, and what they do with them
 
@@ -554,21 +554,21 @@ Lab 1.4: 96 scrapes of the simulated exporter over one synthetic day.
 
 > **gpu-5.** Held for 24 hours by `notebook-imaging-0`, computing 1% of the time.
 
-> **The letter assistant at 30%.** Two devices held all day for a peak of a few hours: the case for autoscaling on day 3.
+> **The letter assistant.** Two devices held all day for a peak of a few hours.
 
 #### [day1#utilisation-is-not-usefulness] Utilisation says the device was busy, not that the work was worth it
 
 *Reading the number*
 
-- **Low and held.** An idle notebook, a service waiting for its peak. Ask why it is held.
+- **Low and held.** An idle notebook, or a service waiting for its peak. Ask why it is held.
 - **High.** A job in a retry loop also shows 95%. Ask what was produced.
-- **What to add.** Work done within the objective: goodput (day 4). Energy beside cost (lab 4.4).
+- **What to add.** Work finished in time (Day 4), and energy beside cost (Lab 4.4).
 
-> **Health is in the same scrape.** On this day `gpu-3` ran 14 degrees hotter in the afternoon and counted memory errors: the input to the taint decision of session 3.
+> **Health is in the same scrape.** That afternoon `gpu-3` ran 14 degrees hotter and counted memory errors: a reason for a taint.
 
-#### [day1#labels-carry-no-personal-data] A label value is copied to every system that stores metrics
+#### [day1#labels-carry-no-personal-data] Where will the last label in this line travel?
 
-*Responsible metrics*
+*Labels on a metric*
 
 ```text
 # file: one line of the scrape
@@ -577,12 +577,11 @@ engine_requests_total{namespace="letters",
   patient_mrn="MRN-…"} 7
 ```
 
-- A record number in a label is **personal data** leaving the service.
-- Every new value creates a **new time series**.
-- Drop it at the scrape today; remove it at the source.
-- Per-tenant metrics need a tenant, not a patient.
+- A patient's record number is **personal data**, and a label value is copied to every system that stores metrics.
+- Each new value also starts a new series to store.
+- Drop the label at the scrape today; remove it at the source.
 
-> **Rule for the platform.** Platform metrics carry no personal data. A label review is part of onboarding a service.
+> **Rule for the platform.** Metrics need a tenant, not a patient. Review labels before a service joins.
 
 #### [day1#check-allocated-is-not-used] "We need to buy more accelerators"
 
@@ -614,12 +613,12 @@ Parse a day of scrapes from the simulated exporter, compute device-hours held an
 
 *Day 1 recap*
 
-- **Describe, do not count.** A claim with a selector states the need. A count is satisfied by the wrong device.
-- **Sharing is not isolation.** Share inside a tenant. A fault becomes a taint, and the platform decides when it evicts.
-- **Held is not used.** Two numbers on every panel, for every tenant, and no personal data in a label.
+- **Describe, do not count.** A claim with a selector states the need.
+- **Sharing is not isolation.** Share inside a tenant. The platform decides when a taint evicts.
+- **Held is not used.** Two numbers for every tenant, and no personal data in a label.
 
 #### [day1#tomorrow-queues] Who may start, and who waits
 
 *Tomorrow · Day 2*
 
-Today a pending pod waited for a device. Tomorrow you decide the order: queues and quotas for three teams on a recorded week of 420 jobs, borrowing and reclaiming, jobs that need all their workers at once, and a policy that keeps Restricted work on permitted nodes.
+Today a pending pod waited for a device. Tomorrow you decide whose turn it is: three teams and a recorded week of 420 jobs, jobs that need all their workers at once, and patient data that may run only on permitted nodes.

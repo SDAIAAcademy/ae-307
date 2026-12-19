@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.2.1"
+version: "2027.3.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -150,7 +150,7 @@ Clone your public repository into a new folder and run the audit from it. If you
 *What next*
 
 - **Follow-up task.** Within four weeks, take one workload on a cluster at your entity and report one requirement with a test as evidence, and its utilisation before and after one change.
-- **Keep the repository.** It is the evidence the AE Associate badge looks at.
+- **Keep the repository.** It shows what you can do, with evidence beside every claim.
 - **Next in the track.** AE-312, AI Cost Engineering and Model Routing, takes cost down to the token; AE-401, Inference Performance and Cost Engineering, goes inside the serving engine.
 
 #### [capstone#thanks] Thank you

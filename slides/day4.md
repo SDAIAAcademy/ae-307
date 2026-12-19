@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.2.1"
+version: "2027.3.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -55,9 +55,11 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 Course map: Day 4 of 4, session 1 of 4
 
-#### [day4#equal-counts-are-unequal-work] Every replica got the same number of requests, and one in seven was late
+#### [day4#equal-counts-are-unequal-work] Every replica gets the same number of requests. Is that the same work?
 
-*Round robin, one mixed hour, six replicas*
+*One mixed hour, six replicas*
+
+Round robin sends each request to the next replica in turn.
 
 | Replica | Requests | Waited over 2 s |
 | --- | --- | --- |
@@ -67,14 +69,14 @@ Course map: Day 4 of 4, session 1 of 4
 | 5 | 844 | 171 |
 
 - A letter is about 800 output tokens; a batch summary about 1,150.
-- A request holds a slot for **20 to 45 seconds**.
-- A replica that drew long requests queues while its neighbour has free slots.
+- A request holds its place for **20 to 45 seconds**.
+- A replica that drew long requests queues while its neighbour has room.
 
-> **A web request takes milliseconds and they average out.** An inference request does not, and round robin cannot see it.
+> **Web requests average out in milliseconds.** These do not, and round robin cannot see it.
 
-#### [day4#an-endpoint-picker-reads-the-engines-state] An endpoint picker reads each engine's state before it routes
+#### [day4#an-endpoint-picker-reads-the-engines-state] A gateway can look at the replicas before it chooses one
 
-*The inference extension of the gateway*
+*A gateway made for inference*
 
 ```yaml
 # file: InferencePool
@@ -94,37 +96,39 @@ spec:
       number: 9002
 ```
 
-- The pool is the route's **backend**, in place of a service.
-- The picker scrapes each replica: **waiting**, **running**, **cached prefixes**.
-- For each request it **scores** the replicas and names one.
+- The route now points at a **pool** of replicas, not at a service.
+- An endpoint picker scores the replicas for each request and names one.
+- It reads what waits, what runs, and each prefix cache: prompt openings a replica has already processed.
 
-#### [day4#goodput-counts-what-arrived-in-time] Goodput counts only what arrived within the objective
+#### [day4#goodput-counts-what-arrived-in-time] An answer arrives after the user has given up. Should it count?
 
-*The measure*
+*What to count*
 
-- **Throughput.** Requests completed per second. Rises with load until the queue is full of late answers.
-- **Goodput.** Requests per second whose first token came within **2 seconds**. A late answer counts as nothing.
-- **Fairness.** How evenly that share is spread over tenants. Jain's index: 1 when equal, 1/n when one takes all.
+- **Throughput: yes.** Requests completed per second, however late.
+- **Goodput: no.** Requests per second whose first token came within the objective, here **2 seconds**.
+- **Fairness.** How evenly goodput is spread over tenants. Jain's index: 1 when equal, 1/n when one takes all.
 
-> **Compare routing policies on the same trace, the same replicas, the same objective.** Anything else compares hardware.
+> **Compare routing on the same trace, replicas and objective.** Anything else compares hardware.
 
-#### [day4#reading-the-queue-recovers-one-request-in-ten] Reading the queue recovers one request in ten; the cache shortens the typical wait
+#### [day4#reading-the-queue-recovers-one-request-in-ten] What does reading the queue gain, and what does the cache add?
 
 *The same hour, the same six replicas*
 
-| Picker | Goodput, req/s | Within objective | TTFT, median | TTFT, 95th | Prefix hits |
+| Picker | Goodput, req/s | Within objective | First token, median | First token, 95th | Prefix hits |
 | --- | --- | --- | --- | --- | --- |
 | round robin | 1.194 | 84.9% | 0.50 s | 6.39 s | 52.3% |
 | queue-aware | 1.336 | 95.0% | 0.43 s | 2.06 s | 51.1% |
 | queue- and prefix-aware | 1.339 | 95.2% | 0.10 s | 1.78 s | 90.7% |
 
-> **12.1% more goodput from the same hardware.** The queue gives the goodput; the prefix cache cuts the median wait to a fifth.
+> **12.1% more goodput from the same hardware.** The queue gives the goodput; the cache cuts the median wait to a fifth.
 
-#### [day4#affinity-is-a-weight-not-a-rule] Affinity is a weight, not a rule
+#### [day4#affinity-is-a-weight-not-a-rule] How strongly should the picker favour a replica that holds the prefix?
 
-*How much to favour the replica that holds the prefix*
+*Tuning the score*
 
-| Affinity weight | Within objective | TTFT, median | TTFT, 95th | Prefix hits |
+That preference is affinity: a weight in the replica's score.
+
+| Affinity weight | Within objective | First token, median | First token, 95th | Prefix hits |
 | --- | --- | --- | --- | --- |
 | 0 | 95.0% | 0.43 s | 2.06 s | 51.1% |
 | 0.05 | 95.6% | 0.11 s | 1.50 s | 72.1% |
@@ -132,7 +136,7 @@ spec:
 | 1 | 93.8% | 0.10 s | 2.76 s | 98.2% |
 | 3 | 90.3% | 0.10 s | 4.65 s | 99.6% |
 
-> **What goes wrong.** A heavy weight sends requests to a busy replica because it holds the prefix: more hits, and a longer tail. Follow the cache only, and goodput collapses.
+> **More hits, longer waits.** A heavy weight sends requests to a busy replica because it holds the prefix.
 
 #### [day4#check-inference-aware-routing] Two routing policies, one claim
 
@@ -172,26 +176,25 @@ Replay a mixed trace through round robin, a queue-aware picker and a queue- and 
 
 Course map: Day 4 of 4, session 2 of 4
 
-#### [day4#every-device-is-held-when-the-clinics-open] Every device is held when the clinics open; the assistant will want four more
+#### [day4#every-device-is-held-when-the-clinics-open] Every device is held and the clinics are opening. Who gives one up?
 
 *Five 48 GiB devices, minute 0 of the morning*
 
 | Devices | Held by | State |
 | --- | --- | --- |
-| 1 | letter assistant, one replica | serving |
+| 1 | letter assistant | serving |
 | 2 | nightly run, last job | 28 min left, deadline minute 45 |
-| 2 | imaging training | about 5 h left, checkpoint every 30 min |
-| 0 | imaging training, a second job | waiting, wants 2 |
+| 2 | imaging training | about 5 h left, saves every 30 min |
+| 0 | a second training job | waiting, wants 2 |
 
 - The autoscaler wants **2** replicas at minute 10 and **5** from minute 50.
-- A replica needs one whole device and is ready **45 s** after it gets one.
-- A replica with no device serves nobody.
+- Each needs one whole device, and is ready **45 s** after it gets one.
 
-> **The service decides which requests to refuse; the cluster decides which pod gets a device.** This session is the second.
+> **A replica with no device serves nobody.** The cluster has to choose a pod to stop.
 
-#### [day4#a-priority-class-is-a-number-and-a-policy] A priority class is a number and a policy, and pods name it
+#### [day4#a-priority-class-is-a-number-and-a-policy] A priority class gives pods a number: who goes first, and who may evict whom
 
-*scheduling.k8s.io/v1*
+*Writing down who matters more*
 
 ```yaml
 # file: priority-classes.yaml
@@ -203,28 +206,28 @@ value: 100000
 preemptionPolicy: PreemptLowerPriority
 globalDefault: false
 ---
-# in the pod template of each letter-assistant replica
+# in the pod template
 spec:
   priorityClassName: serving
 ```
 
-- **value**: pending pods are tried highest first. At most one billion; higher values belong to the system's own classes.
+- **value**: pending pods are tried highest first.
 - **preemptionPolicy**: `PreemptLowerPriority` may evict pods of a lower value; `Never` only moves ahead in the queue.
-- A pod that names no class gets the **global default**, or 0 when there is none.
+- A pod that names no class gets the **global default**, or 0.
 
-#### [day4#ordering-the-queue-frees-no-device] Ordering the queue frees no device: the letter assistant needs the right to evict
+#### [day4#ordering-the-queue-frees-no-device] Is it enough for the letter assistant to go first in the queue?
 
 *The same morning, replayed three ways*
 
-| Policy | Letter-assistant replica-minutes short | Evictions | Batch work lost, device-min |
+| Policy | Replica-minutes short | Evictions | Batch work lost, device-min |
 | --- | --- | --- | --- |
 | no classes | 497 | 0 | 0 |
 | serving first, `Never` evicts | 317 | 0 | 0 |
 | serving over batch, may evict | 4 | 2 | 74 |
 
-> **With no classes, the waiting training job took the nightly run's devices at minute 28.** It was first in line; the letter assistant ran on one replica until that job ended at minute 118.
+> **Order frees no device.** When nothing ends, the first in line still waits.
 
-#### [day4#preemption-evicted-the-job-with-a-deadline] Preemption took the job with a deadline, because the classes did not know it had one
+#### [day4#preemption-evicted-the-job-with-a-deadline] Two batch jobs have the same value. Which one is evicted first?
 
 *Two classes: serving 100000, batch 1000*
 
@@ -233,41 +236,42 @@ spec:
 | 10 | nightly run, last job | 2 | 44 |
 | 35 | imaging training | 2 | 30 |
 
-- The scheduler evicts pods of the **lowest** value that frees enough room.
-- Both jobs had value 1000; among equals the replay takes the job that **started last**.
-- The nightly run went back in the queue behind training and missed its deadline by hours.
+- The **lowest** value goes first; among equals the replay takes the job that **started last**.
+- The nightly run queued behind training and missed its deadline by hours.
 
-> **Do not design around an order among equals.** Write the difference into the classes.
+> **Do not rely on an order among equals.** Write the difference into the classes.
 
-#### [day4#a-class-for-work-with-a-deadline] A class for work with a deadline puts the loss where the owners agreed
+#### [day4#a-class-for-work-with-a-deadline] Now the deadline has a class of its own. Who pays?
 
-*serving 100000 · batch-deadline 10000 · batch 1000*
+*A third value: 100000, 10000, 1000*
 
-| Policy | Letter-assistant replica-minutes short | Nightly run late, min | Batch work lost, device-min |
+| Policy | Replica-minutes short | Nightly run late, min | Batch work lost, device-min |
 | --- | --- | --- | --- |
 | serving over batch | 4 | over 195 | 74 |
 | serving, deadline batch, training | 4 | 0 | 54 |
 
 - **Serving.** Users are waiting now. Evicts anything below it.
-- **Batch with a deadline.** Finishes by a stated time. Evicts training when it must restart.
-- **Training.** Checkpoints and resumes. Pays for the morning peak.
+- **Batch with a deadline.** Evicts training when it must restart.
+- **Training.** Saves and resumes. Pays for the morning peak.
 
-#### [day4#the-grace-period-decides-what-eviction-costs] The grace period decides what an eviction costs, and the replica pays for it
+#### [day4#the-grace-period-decides-what-eviction-costs] How long should an evicted pod get to save its work?
 
-*terminationGracePeriodSeconds on the training pods; a checkpoint takes 75 s*
+*A checkpoint takes 75 seconds to write*
 
-| Grace period, s | Letter-assistant replica-minutes short | Training work lost, device-min |
+The grace period is the time between the signal to stop and the kill.
+
+| Grace period, s | Replica-minutes short | Training work lost, device-min |
 | --- | --- | --- |
 | 0 | 3.2 | 54.3 |
 | 30, the default | 4.0 | 54.3 |
 | 90 | 6.0 | 0 |
 | 300 | 13.0 | 0 |
 
-> **Set it from the checkpoint write, with a margin, on the pods that are evicted.** Two replica-minutes buy back 54 device-minutes.
+> **Set it from the checkpoint write, with a margin.** Two replica-minutes buy back 54 device-minutes.
 
-#### [day4#who-may-use-the-top-class] If any team may name the top class, every team will
+#### [day4#who-may-use-the-top-class] What stops every team from naming the top class?
 
-*A ResourceQuota scoped by priority class*
+*Guarding the top value*
 
 ```yaml
 # file: serving-pods.yaml
@@ -286,15 +290,15 @@ spec:
       values: ["serving"]
 ```
 
-- The API server lists `serving` as a **limited** class in its admission configuration.
-- A pod naming it is admitted only where a quota with this scope exists.
+- The API server treats `serving` as a **limited** class.
+- A pod naming it is admitted only where a quota like this one exists.
 - The quota also caps the class: six pods, one above today's peak.
 
 #### [day4#check-priority-and-preemption] The wrong job evicted
 
 *Checkpoint*
 
-**Question:** Serving pods have priority 100000 and all batch pods 1000. At the morning peak a serving replica evicts the nightly indexing job, which then misses its deadline, while a long training job keeps running. What do you change?
+**Question:** Serving pods have priority 100000 and all batch pods 1000. At the peak a serving replica evicts the nightly indexing job, which misses its deadline, while a long training job keeps running. What do you change?
 
 - A. Set the serving class's preemption policy to Never
 - B. Raise the nightly job's grace period to five minutes
@@ -328,31 +332,29 @@ Replay the morning ramp on five held devices with no classes, with two and with 
 
 Course map: Day 4 of 4, session 3 of 4
 
-#### [day4#capacity-starts-from-four-facts] Accelerator capacity starts from four facts and a few lines of arithmetic
+#### [day4#capacity-starts-from-four-facts] Four facts size a fleet that does not exist yet
 
 *Before any quotation or load test*
 
-- **The model.** Parameters, bytes each, layers, heads.
-- **The context.** Tokens a sequence may hold.
-- **The engine.** Sequences it serves within the objective; seconds a request stays.
+- **The model.** Parameters, bytes each, layers, heads. From its model card.
+- **The context length.** Tokens a sequence may hold. From the product.
+- **The engine.** Sequences served in time; seconds each stays. From a benchmark.
 - **The forecast.** Peak requests a second, now and in a year.
 
-Each fact has a source: the model card, the product's requirement, a benchmark of the engine and the business forecast.
+> **The lab is done without AI assistance.** In the design review you will redo one line of it.
 
-> **This lab is done without AI assistance.** In the design review you will be asked to redo one line of it.
+#### [day4#weights-once-cache-per-sequence] How much memory does one more request take, once the weights are loaded?
 
-#### [day4#weights-once-cache-per-sequence] The weights are paid once; the key-value cache is paid per sequence
+*What fills the device*
 
-*What fills the device · the cache formula of AE-206*
-
-- **Weights.** parameters × bytes per parameter 8 billion × 2 bytes = **14.9 GiB**
-- **Key-value cache.** 2 × layers × key-value heads × head dimension × bytes, per token
+- **Weights, paid once.** parameters × bytes per parameter 8 billion × 2 bytes = **14.9 GiB**
+- **Key-value cache, paid per sequence.** What the engine keeps for each token: 2 × layers × key-value heads × head dimension × bytes
   2 × 32 × 8 × 128 × 2 = 131,072 bytes a token
   × 8,192 tokens = **1.0 GiB a sequence**
 
-> **On a busy replica the cache, not the model, fills the device.** Doubling the context doubles it.
+> **On a busy replica the cache, not the model, fills the device.** Doubling the context length doubles it.
 
-#### [day4#memory-allows-26-the-objective-allows-12] Memory would allow 26 sequences; the objective allows 12
+#### [day4#memory-allows-26-the-objective-allows-12] How many sequences fit on one device, and how many can it serve in time?
 
 *Sequences per accelerator*
 
@@ -364,34 +366,35 @@ Each fact has a source: the model card, the product's requirement, a benchmark o
 | left for sequences | 26.3 GiB |
 
 - By memory: 26.3 ÷ 1.0 = **26**, rounded down.
-- By the engine: beyond **12** at once, time to first token leaves the objective.
+- By the engine: beyond **12** at once, the first token is late.
 - Plan with the smaller: **12**.
 
 > **Know which limit binds.** Here a larger device serves nobody more; a faster one would.
 
-#### [day4#replicas-follow-from-requests-in-flight] Replicas follow from requests in flight at the peak
+#### [day4#replicas-follow-from-requests-in-flight] A request stays 33 seconds. How many replicas does the peak need?
 
 *From a rate to a fleet*
 
 ```text
-# file: Little's law, then headroom
+# file: two lines
 in flight  = peak requests a second × seconds a request stays
 replicas   = ceil( in flight ÷ (concurrency × target utilisation) )
 ```
+
+The first line is Little's law: what is inside equals the arrival rate times the stay.
 
 |  | Peak, req/s | In flight | Per replica, 12 × 0.75 | Replicas | Device power |
 | --- | --- | --- | --- | --- | --- |
 | now | 1.3 | 42.9 | 9 | 5 | 1.75 kW |
 | in twelve months | 2.1 | 69.3 | 9 | 8 | 2.80 kW |
 
-- **In flight** means inside the service at once: 1.3 requests a second, each staying 33 s, keep about 43 inside.
-- Planning at 75% of the engine's 12 leaves a quarter free for a cold start, forecast error and a lost replica.
+> **The free quarter** pays for a cold start, forecast error and a lost replica.
 
 #### [day4#check-capacity] A longer context, the same device
 
 *Checkpoint*
 
-**Question:** Weights take 15 GiB of a device with 43 GiB usable; the engine needs 2 GiB. The cache is 1 GiB per sequence at 8,192 tokens, and the engine serves 12 sequences within its objective. The context rises to 32,768 tokens. How many sequences per device?
+**Question:** Weights take 15 GiB of a device with 43 GiB usable; the engine needs 2 GiB. The cache is 1 GiB per sequence at 8,192 tokens, and the engine serves 12 sequences within its objective. The context length rises to 32,768 tokens. How many sequences per device?
 
 - A. 6, because memory now allows fewer than the engine does
 - B. 12, because the engine's limit has not changed
@@ -425,36 +428,38 @@ Without AI assistance, compute weights and key-value cache memory, sequences per
 
 Course map: Day 4 of 4, session 4 of 4
 
-#### [day4#classification-removes-options-before-price-does] Classification removes options before price compares them
+#### [day4#classification-removes-options-before-price-does] Three places could run the letter assistant. Which may it use?
 
-*Recall · FN-106 and Lab 2.4: three places the letter assistant could run*
+*Before the price sheet*
 
-| Hosting option | Zone in the register | Patient letters (Restricted) | Public benchmark sets |
+| Hosting option | Zone in the register | Public benchmark sets | Patient letters (Restricted) |
 | --- | --- | --- | --- |
 | the authority's data centre, owned | `authority-dc` | permitted | permitted |
 | a licensed provider inside the Kingdom | `sovereign-cloud` | permitted | permitted |
-| a global cloud region outside it | `global-cloud` | **not permitted** | permitted |
+| a global cloud region outside it | `global-cloud` | permitted | **not permitted** |
 
-> **The register decides, and the cluster enforces it.** The policy of lab 2.4 is the same rule, stated to the API server.
+> **The register removes options before price compares them.** The policy of Lab 2.4 enforces it.
 
-#### [day4#an-owned-accelerator-costs-the-same-idle-or-busy] An owned accelerator costs almost the same idle as busy
+#### [day4#an-owned-accelerator-costs-the-same-idle-or-busy] How much cheaper is an owned accelerator when it sits idle?
 
 *On-premises, per accelerator and month, synthetic prices in SAR*
 
 | Item | Value |
 | --- | --- |
-| amortisation, 48 months | 2,708 |
+| amortisation, the price over 48 months | 2,708 |
 | maintenance, 12% a year | 1,300 |
 | staff | 875 |
 | electricity at 60% use | 147 |
 
 **4,952 → 5,083** SAR a month, from idle all month to full all month
 
-> **The price sheets are synthetic.** The shape is the lesson: fixed costs dominate, so utilisation decides.
+> **The prices are synthetic; the shape is the lesson.** Fixed costs dominate, so utilisation decides.
 
-#### [day4#utilisation-decides-between-owning-and-renting] Utilisation decides between owning and renting
+#### [day4#utilisation-decides-between-owning-and-renting] At which utilisation does owning become cheaper than renting?
 
 *SAR per accelerator-month, by utilisation*
+
+On demand means paid by the hour. The break-even is the utilisation at which two options cost the same.
 
 | Option | at 15% | at 30% | at 60% | at 90% |
 | --- | --- | --- | --- | --- |
@@ -463,12 +468,16 @@ Course map: Day 4 of 4, session 4 of 4
 | sovereign provider, on demand | 1,588 | 3,176 | 6,351 | 9,526 |
 | global cloud, on demand | 1,073 | 2,146 | 4,292 | 6,439 |
 
-- **47.4%** above it, owning beats the sovereign provider on demand
-- **70.5%** above it, owning beats the global cloud on demand
+- **47.4%** break-even with the sovereign provider on demand
+- **70.5%** break-even with the global cloud on demand
 
-#### [day4#idle-accelerators-still-draw-power] An idle accelerator still draws power, so energy per token falls as utilisation rises
+#### [day4#idle-accelerators-still-draw-power] What happens to the energy for each token when the fleet is busier?
 
 *One day of the letter assistant on five owned accelerators*
+
+- A device draws **60 W** when idle and **350 W** at full use.
+- The site multiplies that by **1.4** for cooling and power conversion.
+- At 23% use, every token carries a share of the idle hours.
 
 |  | Today, 23% use | Fully used |
 | --- | --- | --- |
@@ -477,11 +486,7 @@ Course map: Day 4 of 4, session 4 of 4
 | output tokens | 29.7 M | 127 M |
 | Wh per 1,000 output tokens | 0.72 | 0.46 |
 
-- A device draws **60 W** when idle and **350 W** at full use.
-- The site multiplies that draw by **1.4** for cooling and power conversion.
-- At 23% use, every token carries a share of the idle hours.
-
-> **Utilisation is an energy figure as much as a cost figure.** The fleet's total draw is what the site must supply and cool.
+> **Utilisation is an energy figure as much as a cost figure.**
 
 #### [day4#check-hosting-options] The cheapest row
 
@@ -513,9 +518,9 @@ Fill a cost model for on-premises, cloud and sovereign capacity from synthetic p
 
 *Day 4 recap*
 
-- **Count what arrived in time.** Goodput on the same trace, replicas and objective. Queue first, cache second.
-- **Choose who is evicted.** Values that the owners sign, a class for deadlines, a grace period set from the checkpoint.
-- **Arithmetic, then price.** Memory, concurrency, replicas; the register before the price sheet; utilisation decides.
+- **Count what arrived in time.** Goodput on the same trace. Queue first, cache second.
+- **Choose who is evicted.** Values the owners sign, and time to save the work.
+- **Arithmetic, then price.** Memory, concurrency, replicas. The register before the price sheet.
 
 #### [day4#tomorrow-capstone] A hardened cluster and its design review
 

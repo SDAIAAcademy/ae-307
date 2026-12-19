@@ -1,22 +1,22 @@
 # Container Orchestration and Cloud Infrastructure for AI Workloads
 
-> Run a shared accelerator cluster for training, inference and batch tenants: allocate, queue, scale, route, place and cost it, with evidence. SDAIA Academy course AE-307, version 2027.2.1, in English.
+> Run a shared accelerator cluster for training, inference and batch tenants: allocate, queue, scale, route, place and cost it, with evidence. SDAIA Academy course AE-307, version 2027.3.0, in English.
 
 Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by that id, and each citation is a link (slides/day1.html#slide-id). These files are what a trainee sees: no speaker notes and no answer keys.
 
 ## Course
 
 - [Course page](https://sdaiaacademy.github.io/ae-307/index.md): overview, outcomes, schedule and labs; the page itself is https://sdaiaacademy.github.io/ae-307/index.html
-- [The whole course](https://sdaiaacademy.github.io/ae-307/llms-full.txt): every unit, session and slide in one file, about 29,319 tokens
+- [The whole course](https://sdaiaacademy.github.io/ae-307/llms-full.txt): every unit, session and slide in one file, about 26,354 tokens
 - [Practice questions](https://sdaiaacademy.github.io/ae-307/practice.html): questions to check yourself, with feedback after each answer
 
 ## Slides
 
-- [Day 1: Accelerators on a shared cluster](https://sdaiaacademy.github.io/ae-307/slides/day1.md): Devices as cluster resources: counted, claimed, shared, tainted and measured; sessions: Why AI workloads strain a cluster, Requesting devices through resource claims, Sharing and isolating devices, Accelerator metrics; page: https://sdaiaacademy.github.io/ae-307/slides/day1.html; about 6,445 tokens
-- [Day 2: Queues, quotas and placement](https://sdaiaacademy.github.io/ae-307/slides/day2.md): Who may start, who lends, who waits, and where Restricted work may run; sessions: Admission before scheduling, Borrowing and preemption, Gang and topology-aware placement, Placement under data rules; page: https://sdaiaacademy.github.io/ae-307/slides/day2.html; about 7,866 tokens
-- [Day 3: Serve and scale on the right signal](https://sdaiaacademy.github.io/ae-307/slides/day3.md): Operators, autoscaling signals, cold starts and nodes by accelerator type; sessions: Serving operators and weights as artefacts, Why processor load is the wrong signal, Scale to zero and cold start, Node scaling by accelerator type; page: https://sdaiaacademy.github.io/ae-307/slides/day3.html; about 7,387 tokens
-- [Day 4: Route, size and cost](https://sdaiaacademy.github.io/ae-307/slides/day4.md): Load-aware routing, priority and preemption, accelerator capacity and three hosting options; sessions: Load-aware inference gateways, Priority and preemption between tenants, Accelerator capacity per device, Cloud, on-premises or sovereign; page: https://sdaiaacademy.github.io/ae-307/slides/day4.html; about 5,642 tokens
-- [Capstone: Capstone: a hardened cluster and its design review](https://sdaiaacademy.github.io/ae-307/slides/capstone.md): A hardened cluster, its conformance audit and a 15-minute design review; page: https://sdaiaacademy.github.io/ae-307/slides/capstone.html; about 1,447 tokens
+- [Day 1: Accelerators on a shared cluster](https://sdaiaacademy.github.io/ae-307/slides/day1.md): Devices as cluster resources: counted, claimed, shared, tainted and measured; sessions: Why AI workloads strain a cluster, Requesting devices through resource claims, Sharing and isolating devices, Accelerator metrics; page: https://sdaiaacademy.github.io/ae-307/slides/day1.html; about 6,120 tokens
+- [Day 2: Queues, quotas and placement](https://sdaiaacademy.github.io/ae-307/slides/day2.md): Who may start, who lends, who waits, and where Restricted work may run; sessions: Admission before scheduling, Borrowing and preemption, Gang and topology-aware placement, Placement under data rules; page: https://sdaiaacademy.github.io/ae-307/slides/day2.html; about 6,545 tokens
+- [Day 3: Serve and scale on the right signal](https://sdaiaacademy.github.io/ae-307/slides/day3.md): Operators, autoscaling signals, cold starts and nodes by accelerator type; sessions: Serving operators and weights as artefacts, Why processor load is the wrong signal, Scale to zero and cold start, Node scaling by accelerator type; page: https://sdaiaacademy.github.io/ae-307/slides/day3.html; about 6,302 tokens
+- [Day 4: Route, size and cost](https://sdaiaacademy.github.io/ae-307/slides/day4.md): Load-aware routing, priority and preemption, accelerator capacity and three hosting options; sessions: Load-aware inference gateways, Priority and preemption between tenants, Accelerator capacity per device, Cloud, on-premises or sovereign; page: https://sdaiaacademy.github.io/ae-307/slides/day4.html; about 5,405 tokens
+- [Capstone: Capstone: a hardened cluster and its design review](https://sdaiaacademy.github.io/ae-307/slides/capstone.md): A hardened cluster, its conformance audit and a 15-minute design review; page: https://sdaiaacademy.github.io/ae-307/slides/capstone.html; about 1,449 tokens
 
 ## Labs
 
@@ -39,9 +39,9 @@ Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by tha
 
 ## Context files
 
-- [context/course.md](https://sdaiaacademy.github.io/ae-307/context/course.md): the whole course, for an assistant that takes a file, about 29,319 tokens
-- [context/day1.md](https://sdaiaacademy.github.io/ae-307/context/day1.md): Day 1, about 6,445 tokens
-- [context/day2.md](https://sdaiaacademy.github.io/ae-307/context/day2.md): Day 2, about 7,866 tokens
-- [context/day3.md](https://sdaiaacademy.github.io/ae-307/context/day3.md): Day 3, about 7,387 tokens
-- [context/day4.md](https://sdaiaacademy.github.io/ae-307/context/day4.md): Day 4, about 5,642 tokens
-- [context/capstone.md](https://sdaiaacademy.github.io/ae-307/context/capstone.md): Capstone, about 1,447 tokens
+- [context/course.md](https://sdaiaacademy.github.io/ae-307/context/course.md): the whole course, for an assistant that takes a file, about 26,354 tokens
+- [context/day1.md](https://sdaiaacademy.github.io/ae-307/context/day1.md): Day 1, about 6,120 tokens
+- [context/day2.md](https://sdaiaacademy.github.io/ae-307/context/day2.md): Day 2, about 6,545 tokens
+- [context/day3.md](https://sdaiaacademy.github.io/ae-307/context/day3.md): Day 3, about 6,302 tokens
+- [context/day4.md](https://sdaiaacademy.github.io/ae-307/context/day4.md): Day 4, about 5,405 tokens
+- [context/capstone.md](https://sdaiaacademy.github.io/ae-307/context/capstone.md): Capstone, about 1,449 tokens

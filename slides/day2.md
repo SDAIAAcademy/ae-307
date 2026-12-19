@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.2.1"
+version: "2027.3.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -36,7 +36,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of day 1*
 
-**Question:** The driver has published a taint with effect `None` on a device that three letter-assistant pods share. You must empty the device today. What do you apply?
+**Question:** Three pods share a device that carries a taint with effect `None`. You must empty it today. What do you apply?
 
 - A. Delete the three pods and let the deployment recreate them
 - B. A DeviceTaintRule for that device with effect `NoExecute`
@@ -55,38 +55,35 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 Course map: Day 2 of 4, session 1 of 4
 
-#### [day2#admission-and-scheduling-ask-different-things] The scheduler asks where a pod fits; admission asks whether a job may start
+#### [day2#admission-and-scheduling-ask-different-things] The scheduler asks only where a pod fits
 
-*Two decisions, two components*
+*Two decisions*
 
-- **Admission.** Looks at a **whole job** and its team's quota. Keeps the job suspended, with no pods, until it may start. **Decides:** who, and in what order.
-- **Scheduling.** Looks at **one pod** and the nodes. Binds it to the first node where it fits, now. **Decides:** where.
+- **Scheduling: where.** Looks at **one pod** and the nodes. Places it now.
+- **Admission: who, and when.** Looks at a **whole job** and its team's share, before any pod exists.
 
-> **Without admission,** order of arrival is the policy. Nobody chose it, and the team with the longest jobs wins.
+> **Without admission,** order of arrival is the policy.
 
-#### [day2#a-job-enters-through-a-local-queue] A job enters through its team's queue and waits for quota
+#### [day2#a-job-enters-through-a-local-queue] A job enters through its team's queue
 
-*Queues and quotas*
+*From a job to its pods*
 
 1. **Job** carries a queue label, starts suspended
 2. **LocalQueue** the team's door, in its namespace
-3. **ClusterQueue** holds the quota, decides admission
-4. **Admitted** pods are created, the scheduler places them
+3. **ClusterQueue** holds the quota: how many devices the team may use
+4. **Admitted** pods are created, then placed
 
-> **Suspended means empty-handed.** A job that waits in a queue holds no device, no memory and no pod.
+> **A suspended job holds nothing:** no device, no pod.
 
-#### [day2#a-cluster-queue-holds-a-nominal-quota] A cluster queue holds a nominal quota
+#### [day2#a-cluster-queue-holds-a-nominal-quota] Each team's quota is written in a cluster queue
 
 *The platform's side*
 
 ```yaml
-# file: ClusterQueue
-apiVersion: kueue.x-k8s.io/v1beta2
+# file: ClusterQueue (part)
 kind: ClusterQueue
-metadata:
-  name: imaging
+metadata: {name: imaging}
 spec:
-  namespaceSelector: {}
   resourceGroups:
   - coveredResources: ["sim.platform.example/gpu"]
     flavors:
@@ -96,24 +93,16 @@ spec:
         nominalQuota: 3
 ```
 
-- **Nominal quota:** what the team is entitled to.
-- A job is admitted when its **whole** request fits the unused quota.
-- Six devices for batch on the platform; two serve the letter assistant.
-- First proposal: imaging 3, letters-dev 1, records 2.
+- The nominal quota is what the team is entitled to.
+- A job is admitted when its **whole** request fits.
+- First proposal for six devices: imaging 3, letters-dev 1, records 2.
 
-#### [day2#a-flavour-names-a-kind-of-device] A flavour names a kind of device, and quota is counted per flavour
+#### [day2#a-flavour-names-a-kind-of-device] A flavour names a kind of device, with its own quota
 
-*Two device sizes, one queue*
+*Two device sizes*
 
 ```yaml
-# file: ResourceFlavor, and a cluster queue's flavours (part)
-kind: ResourceFlavor
-metadata:
-  name: large
-spec:
-  nodeLabels:
-    platform.example/device-size: large
----
+# file: a cluster queue's flavours (part)
 flavors:
 - name: large
   resources:
@@ -125,50 +114,52 @@ flavors:
     nominalQuota: 1
 ```
 
-- Admitted on a flavour, a job's pods get its node labels as a node selector.
+- A `ResourceFlavor` ties each name to a node label.
+- The job's pods run only on those nodes.
 - Flavours are tried **in the order listed**.
-- Quota is a number per flavour.
 
-#### [day2#a-job-that-cannot-fit-can-block-a-queue] With strict order, a job that cannot fit blocks every job behind it
+#### [day2#a-job-that-cannot-fit-can-block-a-queue] The first job needs 4 devices; 3 are free. And the jobs behind it?
 
 *Order inside one queue*
 
-| `queueingStrategy` | The first job needs 4 devices, 3 are free | Choose it when |
+| `queueingStrategy` | The one-device jobs behind it | Choose it when |
 | --- | --- | --- |
-| `StrictFIFO` | the one-device jobs behind it wait too | jobs must start in the order sent |
-| `BestEffortFIFO`, the default | the one-device jobs that fit are admitted | jobs are independent of each other |
+| `StrictFIFO` | wait too | jobs must start in the order sent |
+| `BestEffortFIFO`, the default | start, if they fit | jobs are independent |
 
-> **Best effort has its own failure.** Small jobs can keep filling the gap, and the large job waits until a priority lets it through.
+> **The price of best effort:** the large job may wait for ever.
 
-#### [day2#the-week-nobody-governed] Jobs of ten minutes waited an hour and a half
+#### [day2#the-week-nobody-governed] Which team was treated worst?
 
-*The recorded week, first come first served*
+*First come, first served*
 
-| Team | Jobs | Typical job | Median wait | 90th percentile |
-| --- | --- | --- | --- | --- |
-| imaging | 150 | 30 to 210 min, up to 4 devices | 154 min | 552 min |
-| letters-dev | 180 | 5 to 20 min, 1 device | 93 min | 341 min |
-| records | 90 | nightly run, plus re-indexing | 59 min | 402 min |
+| Team | Typical job | Median wait | 9 in 10 waited under |
+| --- | --- | --- | --- |
+| imaging | 30 to 210 min | 154 min | 552 min |
+| letters-dev | 5 to 20 min | 93 min | 341 min |
+| records | nightly run | 59 min | 402 min |
 
-Lab 2.1: replay of 420 synthetic jobs on six devices. Utilisation 53.6%; the nightly run was on time on all 7 nights.
+> **letters-dev.** Jobs of ten minutes waited an hour and a half.
 
-#### [day2#quotas-protect-the-small-team] Quotas protected the small team and broke two other things
+Lab 2.1: 420 synthetic jobs, six devices, utilisation 53.6%.
 
-*The same week under quotas 3 / 1 / 2*
+#### [day2#quotas-protect-the-small-team] The same week, now under quotas
 
-| Team | Median wait before | After |
+*Quotas of 3, 1 and 2*
+
+| Team, median wait | Before | After |
 | --- | --- | --- |
-| imaging | 154 | 282 |
-| letters-dev | 93 | 12 |
-| records | 59 | 1 |
+| imaging | 154 min | 282 min |
+| letters-dev | 93 min | 12 min |
+| records | 59 min | 1 min |
 
-> **Late on 7 of 7 nights.** The nightly run is four jobs of two devices. With a quota of two they run one after another, while four devices stand idle.
+> **Late on 7 of 7 nights.** The nightly run is four two-device jobs; a quota of 2 runs them in turn.
 
-> **21 jobs never admitted.** They need four devices; their queue will never have more than three.
+> **21 jobs never admitted.** They need 4 devices.
 
-Lab 2.1, minutes. Utilisation fell from 53.6% to 42.1%: 116 more device-hours idle in the week.
+Utilisation fell from 53.6% to 42.1%.
 
-#### [day2#measure-waiting-against-the-job] Measure a wait against its job: slowdown is time in the system over run time
+#### [day2#measure-waiting-against-the-job] Slowdown measures a wait against its job
 
 *A fairer measure of waiting*
 
@@ -177,26 +168,26 @@ Lab 2.1, minutes. Utilisation fell from 53.6% to 42.1%: 116 more device-hours id
 slowdown = (wait + run) ÷ run
 ```
 
-| Team, median wait with a typical job | Run, min | No queues | Slowdown | Quotas 3 / 1 / 2 | Slowdown |
+| Team | Run, min | Median wait, no queues | Slowdown | Median wait, quotas | Slowdown |
 | --- | --- | --- | --- | --- | --- |
 | letters-dev | 12 | 93 | 8.8 | 12 | 2.0 |
 | imaging | 120 | 154 | 2.3 | 282 | 3.4 |
 
-In minutes, imaging waited longest. Against the length of its jobs, letters-dev was treated almost four times worse.
+With no queues, letters-dev was treated almost four times worse.
 
-#### [day2#no-fixed-split-fits-a-day-and-a-night] No fixed split fits a team that needs four devices at night and none by day
+#### [day2#no-fixed-split-fits-a-day-and-a-night] Would four devices for records fix the week?
 
-*Packing versus fairness*
+*Another split*
 
-| Quotas (imaging / letters-dev / records) | Nights late | Jobs never admitted | Utilisation |
+| Quotas: imaging, letters-dev, records | Nights late | Never admitted | Utilisation |
 | --- | --- | --- | --- |
 | none | 0 | 0 | 53.6% |
-| 3 / 1 / 2 | 7 | 21 | 42.1% |
-| 1 / 1 / 4 | 0 | 60 | 28.9% |
+| 3, 1, 2 | 7 | 21 | 42.1% |
+| 1, 1, 4 | 0 | 60 | 28.9% |
 
-> **The durable trade.** Packing fills devices and lets one team crowd out another. Fair shares protect teams and leave devices idle. A platform needs a rule for moving between the two.
+> **The lasting trade.** Packing fills devices; fair shares protect teams. No fixed split gives both.
 
-#### [day2#each-job-has-a-workload-that-says-why-it-waits] Each queued job has a Workload object, and its conditions say why it waits
+#### [day2#each-job-has-a-workload-that-says-why-it-waits] Each queued job's Workload object records why it waits
 
 *Operating the queues*
 
@@ -207,15 +198,15 @@ job-seg-4dev     imaging                 False      3d
 job-seg-2dev     imaging   imaging       True       12m
 ```
 
-- The first one's condition: insufficient quota, 4 requested where at most 3 can exist.
-- Watch per queue: pending jobs, time to admission, and usage against nominal quota.
-- A job pending for days is a setting saying something nobody intended.
+- The first one's condition: 4 requested, quota 3.
+- A job pending for days reveals a setting nobody intended.
+- Watch pending jobs, time to admission, and usage against quota.
 
 #### [day2#check-admission-before-scheduling] The job that never starts
 
 *Checkpoint*
 
-**Question:** A team's cluster queue has a nominal quota of 3 devices and no cohort. A job that needs 4 devices is submitted when all six devices of the cluster are free. What happens?
+**Question:** A cluster queue has a nominal quota of 3 and may not use any other team's. A job that needs 4 arrives while all six devices are free. What happens?
 
 - A. It starts at once, because four devices are free
 - B. Three workers start and the fourth waits for quota
@@ -249,9 +240,9 @@ Replay the recorded week of 420 jobs with no governance, then under a cluster qu
 
 Course map: Day 2 of 4, session 2 of 4
 
-#### [day2#a-cohort-lends-unused-quota] Queues in one cohort lend each other the quota they are not using
+#### [day2#a-cohort-lends-unused-quota] Queues in one cohort lend each other unused quota
 
-*Cohorts and borrowing*
+*Lending*
 
 | Item | Value |
 | --- | --- |
@@ -259,36 +250,31 @@ Course map: Day 2 of 4, session 2 of 4
 | letters-dev, quota 1 | uses 1 |
 | records, quota 2 | uses 0 |
 
-- `cohortName` on each cluster queue.
 - Imaging **borrows** the two devices records is not using.
 - `borrowingLimit` caps what a queue may borrow.
-- `lendingLimit` caps what a queue gives away.
+- `lendingLimit` caps what it gives away.
 
-> **Nominal quota becomes a guarantee, not a ceiling.** Whether it is a guarantee depends on the next slide.
+#### [day2#a-lending-limit-keeps-a-device-for-its-owner] A lending limit keeps quota for its owner
 
-#### [day2#a-lending-limit-keeps-a-device-for-its-owner] A lending limit keeps quota for its owner without an eviction, at the price of an idle device
-
-*Two dials on a cohort*
+*Two dials*
 
 ```yaml
 # file: two cluster queues (part)
 # letters-dev
-- name: sim.platform.example/gpu
   nominalQuota: 1
   lendingLimit: 0
 # imaging
-- name: sim.platform.example/gpu
   nominalQuota: 3
   borrowingLimit: 1
 ```
 
-- Letters-dev lends nothing: its short jobs never wait for an eviction.
-- The price: that device idles whenever the team does.
-- Imaging may borrow one: at most 3 + 1 = 4 devices, never the whole cohort.
+- Letters-dev lends nothing: its short jobs start at once.
+- The price: its device idles whenever it does.
+- Imaging may hold 4 devices at most.
 
-#### [day2#lending-without-reclaim-is-no-governance] Lending without taking back gave exactly the ungoverned week
+#### [day2#lending-without-reclaim-is-no-governance] The three queues now lend freely. Who gains, and who loses?
 
-*The replay with borrowing and no reclaim*
+*The same week again*
 
 | Median wait (min) | Fixed quotas | Borrowing | No queues at all |
 | --- | --- | --- | --- |
@@ -296,11 +282,13 @@ Course map: Day 2 of 4, session 2 of 4
 | letters-dev | 12 | 93 | 93 |
 | records | 1 | 59 | 59 |
 
-> **A lender that cannot take its quota back has lent it for as long as the borrower likes.** Unlimited borrowing with no reclaim is first come, first served with more YAML.
+> **If quota cannot be taken back,** this is first come, first served with more YAML.
 
 #### [day2#reclaim-takes-quota-back-by-eviction] Reclaim takes lent quota back by evicting the borrower
 
-*Preemption*
+*Taking quota back*
+
+Preemption is evicting one job to make room for another.
 
 ```yaml
 # file: ClusterQueue (part)
@@ -311,25 +299,22 @@ spec:
     withinClusterQueue: LowerPriority
 ```
 
-| Setting | Who may be evicted |
+| `reclaimWithinCohort` | Who may be evicted |
 | --- | --- |
-| `reclaimWithinCohort: Never` | Nobody: lenders wait |
-| `LowerPriority` | Borrowers with lower priority |
-| `Any` | Any job of a queue above its quota |
-| `withinClusterQueue` | Lower-priority jobs of the same team |
+| `Never` | Nobody: lenders wait |
+| `LowerPriority` | Borrowers of lower priority |
+| `Any` | Any borrower |
 
-> **Only borrowed quota is at risk.** A queue inside its nominal quota is never evicted by a neighbour.
+> **Only borrowed quota is at risk,** never the nominal quota.
 
-#### [day2#a-workload-priority-orders-a-teams-own-jobs] A workload priority orders a team's jobs and decides which of them may evict which
+#### [day2#a-workload-priority-orders-a-teams-own-jobs] A workload priority decides which of a team's jobs goes first
 
-*Priority for jobs, not for pods*
+*Priority for jobs*
 
 ```yaml
-# file: WorkloadPriorityClass, and the job's labels
-apiVersion: kueue.x-k8s.io/v1beta2
+# file: the class, and the job's labels
 kind: WorkloadPriorityClass
-metadata:
-  name: nightly
+metadata: {name: nightly}
 value: 1000
 ---
 metadata:
@@ -338,15 +323,15 @@ metadata:
     kueue.x-k8s.io/priority-class: nightly
 ```
 
-- A higher value is admitted earlier from the queue.
-- With `withinClusterQueue: LowerPriority`, it may evict the team's own lower jobs.
-- It does not set the pods' priority: Day 4's priority classes act at the scheduler.
+- A higher value is admitted earlier.
+- It may evict the team's own lower jobs.
+- It sets no priority on pods: that is Day 4.
 
-#### [day2#three-policies-one-week] Borrowing with reclaim kept the guarantees and the utilisation
+#### [day2#three-policies-one-week] What does reclaim cost?
 
 *The measured comparison*
 
-| Policy | letters-dev median wait | imaging median wait | Nights late | Utilisation | Work lost |
+| Policy | letters-dev, median wait | imaging, median wait | Nights late | Utilisation | Work lost |
 | --- | --- | --- | --- | --- | --- |
 | No queues | 93 min | 154 min | 0 | 53.6% | 0 |
 | Fixed quotas | 12 min | 282 min | 7 | 42.1% | 0 |
@@ -355,49 +340,49 @@ metadata:
 - **157** evictions in the week
 - **3.9%** of the week's work done twice
 
-#### [day2#a-guarantee-needs-quotas-that-add-up] A guarantee holds only if the cohort's nominal quotas add up to its devices
+#### [day2#a-guarantee-needs-quotas-that-add-up] Six devices: what if the quotas add up to seven, or five?
 
 *The sum of the nominal quotas*
 
-| Quotas on six devices | Sum | What happens |
+| Quotas | Sum | What happens |
 | --- | --- | --- |
-| 3 / 1 / 2 | 6 | every team can always get its quota back |
-| 4 / 1 / 2 | 7 | imaging on 4 is inside its quota; the night run finds no borrower to evict and waits |
-| 3 / 1 / 1 | 5 | one device is in no quota, so no queued job is admitted onto it |
+| 3, 1, 2 | 6 | every team can get its quota back |
+| 4, 1, 2 | 7 | imaging on 4 borrows nothing; the night run waits |
+| 3, 1, 1 | 5 | one device is in no quota and idles |
 
-> **Check the sum whenever a device is added or fails.** A failed device turns 6 into 5, and one team's guarantee into a hope.
+> **Check the sum whenever a device is added or fails.**
 
 #### [day2#the-borrower-pays-in-restarts] The borrower pays in restarts, and can pay less
 
 *What eviction costs*
 
-- **Without checkpoints.** An evicted job starts from zero. A three-hour job evicted after two hours lost two device-hours for each device.
-- **With checkpoints.** It resumes from the last one. The loss is the minutes since the checkpoint.
-- **With a borrowing limit.** Fewer borrowed devices, fewer evictions, longer waits. A dial, not a fix.
+- **Start again.** An evicted job loses all its work so far.
+- **Save the state.** From a training checkpoint, a saved state of the model, it loses only the minutes since.
+- **Borrow less.** Fewer evictions, longer waits.
 
-> **Tell the borrower.** A job that runs on borrowed quota should know it: checkpoint often, or wait for its own quota.
+> **Tell the borrower** when its job runs on borrowed quota.
 
-#### [day2#choose-how-often-a-borrower-saves] Save often enough that an eviction costs little, and rarely enough that saving costs little
+#### [day2#choose-how-often-a-borrower-saves] How often should a borrower save?
 
-*How often a borrower should save*
+*The interval between saves*
 
 ```text
 # file: Young's approximation
-interval ≈ √( 2 × time to write a checkpoint × mean time between evictions )
+interval ≈ √( 2 × time to write × mean time between evictions )
 ```
 
-| Time to write | Mean time between evictions | Interval | Lost per eviction, on average |
+| Time to write | Mean time between evictions | Interval | Lost per eviction |
 | --- | --- | --- | --- |
 | 1 min | 6 h | about 27 min | about 13 min |
 | 1 min | 2 h | about 15 min | about 8 min |
 
-An eviction lands on average half an interval after the last save. More borrowing brings more evictions, and a shorter interval.
+On average, half an interval is lost.
 
 #### [day2#check-borrowing-needs-reclaim] The lender comes back
 
 *Checkpoint*
 
-**Question:** Records (quota 2) is idle. Imaging (quota 3) runs jobs on 5 devices. The nightly run arrives and needs 2 devices; none is free. All queues set `reclaimWithinCohort: Any`. What happens?
+**Question:** Imaging (quota 3) uses 5 devices. Records (quota 2) was idle; its nightly run now needs 2, and none is free. All queues set `reclaimWithinCohort: Any`. What happens?
 
 - A. Imaging jobs holding borrowed devices are evicted until 2 are free
 - B. The nightly run waits until an imaging job finishes
@@ -431,21 +416,18 @@ Put the three queues in one cohort, replay the week with borrowing and with recl
 
 Course map: Day 2 of 4, session 3 of 4
 
-#### [day2#a-distributed-job-needs-all-its-workers] Three of four workers train nothing
+#### [day2#a-distributed-job-needs-all-its-workers] Three of a job's four workers are running. Why is that not enough?
 
-*Gang placement*
+*Distributed training*
 
-- A distributed training job starts when **every** worker has joined.
-- A worker that waits for its peers still **holds its device**.
-- The scheduler places pods **one at a time**. It does not know that four pods are one job.
-- Two such jobs, submitted together, share out the devices between them.
+- **They train nothing.** Training starts when every worker has joined.
+- The three still **hold their devices**, and no alert fires.
+- The scheduler places pods one at a time; it sees no job.
+- Gang scheduling places the whole group together, or not at all.
 
-- **Partly placed.** Devices held, nothing produced, nothing failing. No alert fires.
-- **All or nothing.** The group is placed together, or not at all.
+#### [day2#two-jobs-six-devices-nothing-runs] Two four-worker jobs, six free devices
 
-#### [day2#two-jobs-six-devices-nothing-runs] Two jobs, six devices: each holds three and waits for ever
-
-*Lab 2.3, before*
+*Pods placed in order of arrival*
 
 ```text
 # file: kubectl get jobs -n imaging-train
@@ -454,13 +436,13 @@ segment-a   Stuck   3/4
 segment-b   Stuck   3/4
 ```
 
-**6 held, 0 training** eight devices asked, six free, pods placed in order of arrival
+**6 held, 0 training** for ever
 
-> **Nothing will free a device.** Each job waits for a worker that only the other job's exit could make room for.
+> **This is a deadlock.** Each job waits for a device that the other holds.
 
-#### [day2#admission-as-a-unit] Through the queue, one job gets four workers and the other holds nothing
+#### [day2#admission-as-a-unit] The same two jobs, through a queue with a quota of 6
 
-*Lab 2.3, after*
+*The same six devices*
 
 ```text
 # file: kubectl get jobs -n imaging-train
@@ -469,10 +451,10 @@ segment-a   imaging   Running     4/4
 segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more needed
 ```
 
-- **One label on the job.** `kueue.x-k8s.io/queue-name: imaging`. The job is created suspended.
-- **Then it is the second job's turn.** When segment-a finishes, its quota is free and segment-b starts with all four.
+- One label does it: `kueue.x-k8s.io/queue-name: imaging`.
+- Then segment-b has its turn.
 
-#### [day2#a-job-whose-pods-are-not-ready-goes-back] If an admitted job's pods are not all ready in time, the queue takes the job back
+#### [day2#a-job-whose-pods-are-not-ready-goes-back] If a job's pods are not all ready in time, the queue takes it back
 
 *A safety net for admission*
 
@@ -482,74 +464,73 @@ waitForPodsReady:
   timeout: 10m
   blockAdmission: false
   requeuingStrategy:
-    timestamp: Eviction
     backoffBaseSeconds: 60
     backoffLimitCount: 5
 ```
 
-- After the timeout the job is **evicted and requeued**, and its devices are free.
-- Requeues back off from 60 s to an hour; after five, the job is deactivated.
+- After the timeout the job is **evicted and requeued**.
+- It waits longer before each try; after five it is switched off.
 - `blockAdmission: true` admits one job at a time.
 
-#### [day2#quota-is-not-placement] Admission by quota is all-or-nothing only while the quota is honest
+#### [day2#quota-is-not-placement] What if the quota says 8 and only 6 devices are free?
 
-*The limit of the method*
+*Quota and devices*
 
-- **Quota above capacity.** A quota of 8 on 6 free devices admits both jobs. The pods cannot all be placed: the deadlock is back.
-- **Wait for pods to be ready.** The queueing controller can evict and requeue a job whose pods are not all running within a timeout.
-- **Gang in the scheduler.** A pod group with a minimum count: the scheduler binds the group together or not at all.
+- **Both are admitted.** The deadlock is back.
+- **The queue corrects it.** After the timeout, one job is evicted and requeued.
+- **The scheduler prevents it.** It places a pod group together or not at all.
 
-> **Two layers.** Admission decides whose turn it is; a gang-aware scheduler guarantees the placement. Mature platforms use both.
+> **Two layers.** Admission decides the turn; a gang-aware scheduler guarantees the placement.
 
-#### [day2#some-jobs-may-start-smaller] A job of independent pods may start smaller; synchronous training may not
+#### [day2#some-jobs-may-start-smaller] Must every job wait for all its pods?
 
-*Not every multi-pod job is a gang*
+*Twenty pods, three free devices*
 
-- **Independent pods.** Twenty evaluation shards. With `kueue.x-k8s.io/job-min-parallelism: "2"` the queue admits 3 pods when 3 devices are free; all twenty still run.
-- **Synchronous workers.** Four workers exchange gradients at every step. Three train nothing: all or none.
+- **Independent pods: no.** Twenty evaluation parts. With `kueue.x-k8s.io/job-min-parallelism: "2"`, three start now; all twenty still run.
+- **Synchronous workers: yes.** They exchange results at every step.
 
 > **Elastic training sits between**, if its code accepts a changing number of workers.
 
-#### [day2#each-step-moves-the-gradients] Every training step sends about one and a half times the gradients through each worker's link
+#### [day2#each-step-moves-the-gradients] Every training step sends data between the workers
 
-*Why workers want one rack*
+*What workers send each other*
+
+Each worker computes corrections to the weights, its gradients; every step adds them up.
 
 ```text
-# file: ring all-reduce, per worker, per step
+# file: per worker, per step
 bytes sent ≈ 2 × (N − 1) ÷ N × size of the gradients
 ```
 
-| 1 billion parameters, 16-bit gradients (2 GB), 4 workers: 3 GB a step | Time on the link |
+| 2 GB of gradients, 4 workers | Time on the link |
 | --- | --- |
 | 400 Gbit/s inside a rack | 0.06 s |
 | 25 Gbit/s between racks | about 1 s |
 
-A step that computes for half a second nearly triples on the slow link. Placement, not the device, sets the speed.
+A half-second step nearly triples on the slow link.
 
-#### [day2#required-or-preferred-topology] Workers that talk all the time want one rack
+#### [day2#required-or-preferred-topology] Start now across racks, or wait for one rack?
 
-*Topology-aware placement*
+*Four workers; two racks, three free devices each*
 
-| Request on the pod template | With 3 devices free in each of two racks |
+The map of racks and zones is the cluster's topology.
+
+| Request on the pod template | What happens |
 | --- | --- |
 | None | Runs now, across both racks |
-| `podset-preferred-topology` | Runs now, packed as tightly as it can be |
-| `podset-required-topology` | Waits: no rack has 4 free devices |
+| `podset-preferred-topology` | Runs now, packed tightly |
+| `podset-required-topology` | Waits for one rack |
 
-- The level is a **node label**: rack, block, zone.
-- **Required** trades waiting for speed.
-- **Preferred** trades speed for starting.
-- The team that owns the job chooses; the platform offers both.
+> **An early start or a fast link:** the job's team chooses.
 
-#### [day2#the-platform-declares-its-topology-once] The platform declares its topology levels once, and a flavour points at them
+#### [day2#the-platform-declares-its-topology-once] The topology is declared once; a flavour points at it
 
 *What the platform declares*
 
 ```yaml
 # file: Topology and ResourceFlavor (part)
 kind: Topology
-metadata:
-  name: datacentre
+metadata: {name: datacentre}
 spec:
   levels:
   - nodeLabel: platform.example/block
@@ -557,21 +538,18 @@ spec:
   - nodeLabel: kubernetes.io/hostname
 ---
 kind: ResourceFlavor
-metadata:
-  name: large
-spec:
-  topologyName: datacentre
+spec: {topologyName: datacentre}
 ```
 
 - Levels run from the widest to one node.
-- A job names a level by its label: `podset-required-topology: platform.example/rack`.
-- A wrong rack label places jobs wrongly and silently: label nodes from the inventory, not by hand.
+- A job names a level by its label.
+- A wrong rack label misplaces jobs silently: label nodes from the inventory.
 
 #### [day2#check-partly-placed] Reading a job that makes no progress
 
 *Checkpoint*
 
-**Question:** A four-worker training job has shown 3 of 4 pods Running for two hours and has written no checkpoint. The cluster has no free device. What is the most likely state, and the fix?
+**Question:** A training job has shown 3 of 4 pods Running for two hours and saved nothing. No device is free. What is wrong, and the fix?
 
 - A. It is training slowly on three workers; give it time
 - B. It is short of quota; raise the team's nominal quota
@@ -605,46 +583,47 @@ Submit two four-worker jobs to six free devices and watch each hold three, then 
 
 Course map: Day 2 of 4, session 4 of 4
 
-#### [day2#classification-before-placement] The register's permitted zones come before the scheduler's search for room
+#### [day2#classification-before-placement] A register says where each kind of data may run
 
-*Recall · FN-106: the data's classification decides where it may be processed*
+*Data rules come first*
 
-| Asset in the register | Classification | Permitted hosting zones |
+> **Recap.** A data classification is a level set by the harm that disclosure could do: here Public, Restricted or Secret.
+
+| Data | Level | Permitted places |
 | --- | --- | --- |
-| Patient letters and their source records | Restricted | authority-dc, sovereign-cloud |
-| Imaging studies with patient identifiers | Restricted | authority-dc, sovereign-cloud |
-| Outbreak surveillance line lists | Secret | authority-dc |
-| Public imaging benchmark sets | Public | any |
+| Patient letters, identified images | Restricted | authority-dc, sovereign-cloud |
+| Outbreak line lists | Secret | authority-dc |
+| Public imaging benchmarks | Public | any |
 
-> **The cluster's part.** The scheduler only finds room, so the register's zones must reach it as labels and a policy.
+> **The scheduler knows none of this.**
 
-#### [day2#three-hosting-zones-as-node-labels] A hosting zone becomes a node label, and the register a namespace label
+#### [day2#three-hosting-zones-as-node-labels] Each permitted place becomes a hosting zone
 
 *From a register to the cluster*
 
-- **authority-dc.** The authority's own data centre. `dc-node-1`.
-- **sovereign-cloud.** A licensed provider inside the Kingdom. `sov-node-1`.
-- **global-cloud.** A region outside the Kingdom. `gc-node-1`.
+- **authority-dc.** Our data centre. `dc-node-1`
+- **sovereign-cloud.** A licensed provider inside the Kingdom. `sov-node-1`
+- **global-cloud.** Outside the Kingdom. `gc-node-1`
 
 ```yaml
-# file: the two labels a policy can read
+# file: two labels
 node:       platform.example/hosting-zone: sovereign-cloud
 namespace:  platform.example/data-classification: restricted
 ```
 
-#### [day2#who-may-write-the-two-labels] Whoever can write a zone or a classification label can move Restricted data
+#### [day2#who-may-write-the-two-labels] Whoever can write these labels can move Restricted data
 
-*The control is only as good as its labels*
+*Guarding the labels*
 
 | Label | Must not be written by | How |
 | --- | --- | --- |
-| zone, on a node | the node itself | a key under `node-restriction.kubernetes.io/`, which no kubelet may set |
-| zone, on a node | tenants | no tenant role may update nodes |
-| classification, on a namespace | the namespace's own team | only the platform updates namespaces; a policy refuses a change that lowers the level |
+| zone, on a node | the node's own agent | a key under `node-restriction.kubernetes.io/` |
+| zone, on a node | tenants | no role to update nodes |
+| level, on a namespace | the namespace's own team | only the platform updates namespaces |
 
-#### [day2#by-default-it-lands-where-there-is-room] With no rule, patient letters were drafted outside the Kingdom
+#### [day2#by-default-it-lands-where-there-is-room] The letter assistant is deployed. Where does it land?
 
-*Lab 2.4, before any rule*
+*Nodes labelled, no rule yet*
 
 ```text
 # file: kubectl get pods -n letters
@@ -652,25 +631,23 @@ NAME            STATUS    NODE
 letters-ksfmj   Running   gc-node-1
 ```
 
-- The deployment said nothing about placement.
-- `gc-node-1` had room.
-- Nothing failed and **nothing warned**.
+**Outside the Kingdom.** That node had room. Nothing failed and nothing warned.
 
-> **A placement rule nobody enforces is a wish.** The honest tenant forgets a selector; the cluster must refuse.
+> **The honest tenant forgets;** the cluster must refuse.
 
-#### [day2#where-to-enforce-placement] Enforce at admission; selectors and taints do the placing
+#### [day2#where-to-enforce-placement] Where could the platform put the rule?
 
 *Three places for the rule*
 
-| Mechanism | What it does | Why it is not enough alone |
+| Mechanism | What it does | Not enough alone, because |
 | --- | --- | --- |
-| Node selector on the workload | Places the pod in a zone | The tenant must remember it |
-| Taint on the global nodes | Keeps pods off unless they tolerate | Any tenant can write a toleration |
-| Admission policy | Refuses a request that breaks the rule | Checks requests, not what already runs |
+| Node selector | Places the pod in a zone | the tenant must remember it |
+| Taint on global nodes | Keeps pods off | any tenant can let its pods ignore it, with a toleration |
+| Admission policy | Refuses a request that breaks the rule | it does not check what already runs |
 
-> **Policy as code.** The built-in `ValidatingAdmissionPolicy` with a CEL expression, or a policy engine (Kyverno, OPA Gatekeeper) when you need mutation, reports and a library of rules.
+> **Enforce with the policy;** let selectors and taints do the placing.
 
-#### [day2#a-policy-and-its-binding] The policy states the rule; the binding says where and how hard
+#### [day2#a-policy-and-its-binding] The policy states the rule; its binding applies it
 
 *Two objects*
 
@@ -701,34 +678,34 @@ spec:
           restricted
 ```
 
-> **Audit is not Deny.** With `validationActions: ["Audit"]` the violation is recorded and allowed. Good for a first week; a finding if it stays.
+> **`["Audit"]`** records the violation and allows it.
 
-#### [day2#a-rule-on-deployments-misses-jobs] A rule that matches only deployments lets a Job or a bare pod through
+#### [day2#a-rule-on-deployments-misses-jobs] The policy matches deployments. What still gets through?
 
 *Which requests the policy sees*
 
 | The policy matches | Catches | The tenant sees |
 | --- | --- | --- |
-| Deployments | deployments only | a clear refusal when applying |
-| Each workload kind | each kind listed; the selector's path differs by kind | a clear refusal when applying |
-| Pods | everything that runs | an accepted deployment whose pods never appear |
+| Deployments | deployments; a Job or a bare pod gets through | a clear refusal |
+| Each workload kind | each kind listed | a clear refusal |
+| Pods | everything that runs | a deployment whose pods never appear |
 
-> **Do both.** Match the workload kinds for a clear message, and pods as the backstop.
+> **Do both:** kinds for a clear message, pods as the backstop.
 
-#### [day2#a-policy-is-finished-when-its-tests-pass] A policy is finished when its tests pass, both ways
+#### [day2#a-policy-is-finished-when-its-tests-pass] A policy is finished when its tests pass
 
 *Evidence for the control*
 
-| Test | Expected | Result in lab 2.4 |
+| A deployment in | Asks for zone | Expected and measured |
 | --- | --- | --- |
-| Restricted namespace, no zone | Refused | Forbidden, with the policy's message |
-| Restricted namespace, global-cloud | Refused | Forbidden |
-| Restricted namespace, sovereign-cloud | Admitted in the zone | Running on `sov-node-1` |
-| Public namespace, no zone | Left alone | Admitted |
+| a Restricted namespace | none | Refused, with a message |
+| a Restricted namespace | global-cloud | Refused |
+| a Restricted namespace | sovereign-cloud | Running on `sov-node-1` |
+| a Public namespace | none | Admitted, left alone |
 
-> **And one audit.** The two pods admitted before enforcement were still running outside the Kingdom. Admission does not look back.
+> **One gap.** Two pods admitted earlier still ran outside.
 
-#### [day2#a-scheduled-scan-finds-what-runs-outside] A scheduled scan finds what was admitted before the rule, or around it
+#### [day2#a-scheduled-scan-finds-what-runs-outside] A scheduled scan finds what was admitted before the rule
 
 *Admission does not look back*
 
@@ -740,14 +717,14 @@ for each pod in namespaces labelled restricted:
         report namespace, pod, node, zone
 ```
 
-- Policy engines run this as an audit: Gatekeeper's audit, Kyverno's background scans and reports.
-- Each finding is a pod to move, and a possible incident for the data protection officer to judge.
+- Policy engines can run this for you.
+- Each finding: a pod to move, perhaps an incident.
 
 #### [day2#check-placement-policy] The policy is applied and the violation still gets in
 
 *Checkpoint*
 
-**Question:** A placement policy for Restricted namespaces exists and its expression is correct. A deployment with no hosting zone is still accepted in the `letters` namespace. What do you check first?
+**Question:** A placement policy for Restricted namespaces has a correct expression. A deployment with no zone is still accepted in `letters`. What do you check first?
 
 - A. Whether the nodes carry the hosting-zone label
 - B. The binding: its actions and the namespaces it selects
@@ -773,12 +750,12 @@ Label nodes by hosting zone from the classification register, see the letter ass
 
 *Day 2 recap*
 
-- **Admission before scheduling.** Whole jobs, by team and quota, before any pod exists. A suspended job holds nothing.
-- **Lend, and take back.** Borrowing restores utilisation; reclaim keeps the guarantee; the borrower pays in restarts.
-- **Classification before placement.** A label on the namespace, a label on the node, a policy that denies, and tests that prove it.
+- **Admission before scheduling.** Whole jobs, before any pod exists.
+- **Lend, and take back.** Borrowing fills devices; reclaim keeps the guarantee.
+- **Classification before placement.** Two labels, a policy that denies, tests that prove it.
 
-#### [day2#tomorrow-serving] Serve and scale on the signal users feel
+#### [day2#tomorrow-serving] Serve, and scale on a signal you can trust
 
 *Tomorrow · Day 3*
 
-The letter assistant held two devices all day at 30% utilisation and still made clerks wait at the peak. Tomorrow you deploy it through a serving operator with weights from a registry, autoscale it on the wrong signal and then the right one, measure its cold start, and scale nodes by accelerator type.
+The letter assistant held two devices all day at 30% utilisation, and clerks still waited at the peak.

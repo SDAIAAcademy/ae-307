@@ -6,7 +6,7 @@
     "code": "AE-307",
     "title": "Container Orchestration and Cloud Infrastructure for AI Workloads",
     "lang": "en",
-    "version": "2027.2.1"
+    "version": "2027.3.0"
   },
   "questions": [
     {
@@ -22,7 +22,7 @@
       "correct": [
         2
       ],
-      "explanation": "A count is satisfied by any device. The need was a property of the device, and the request had no way to state it.",
+      "explanation": "Any device satisfies a count. The need was a property of the device, and the request had no way to state it.",
       "misconceptions": [
         "Blames the scheduler for a choice it was never asked to make: any free device satisfies a count of one",
         "Confuses host memory with device memory: the container's memory limit says nothing about the accelerator",
@@ -72,7 +72,7 @@
     {
       "id": "check-sharing-is-not-isolation-q1",
       "type": "single",
-      "prompt": "One 48 GiB device is free. The imaging team's notebook needs 10 GiB and the letter assistant needs one more 14 GiB replica. The platform offers time-slicing only. What do you do?",
+      "prompt": "One 48 GiB device is free. The imaging team's notebook needs 10 GiB and the letter assistant one more 14 GiB replica. The platform offers time-slicing only. What do you do?",
       "options": [
         "Time-slice the device between both, since 24 GiB fits in 48",
         "Taint the device so that only one of them is scheduled at a time",
@@ -82,7 +82,7 @@
       "correct": [
         3
       ],
-      "explanation": "Time-slicing isolates neither memory nor faults. Without partitions, two tenants on one device can break each other, and a patient-facing service is one of them.",
+      "explanation": "Time-slicing isolates neither memory nor faults. Two tenants on one device can break each other, and one of them serves patients.",
       "misconceptions": [
         "Assumes time-slicing limits memory per pod: it only takes turns on compute, so either pod can exhaust the device",
         "Treats a device taint as a sharing control: a taint keeps pods away, it does not divide a device",
@@ -112,7 +112,7 @@
       "correct": [
         1
       ],
-      "explanation": "Waiting comes from devices being held. At 31% utilisation, the first capacity to find is the capacity already bought.",
+      "explanation": "Waiting comes from devices being held. The first capacity to find is the capacity already bought.",
       "misconceptions": [
         "Reads allocation as demand: all devices held proves they are taken, not that they are working",
         "",
@@ -132,7 +132,7 @@
     {
       "id": "review-day-1-q1",
       "type": "single",
-      "prompt": "The driver has published a taint with effect None on a device that three letter-assistant pods share. You must empty the device today. What do you apply?",
+      "prompt": "Three pods share a device that carries a taint with effect None. You must empty it today. What do you apply?",
       "options": [
         "Delete the three pods and let the deployment recreate them",
         "A DeviceTaintRule for that device with effect NoExecute",
@@ -142,7 +142,7 @@
       "correct": [
         1
       ],
-      "explanation": "Only NoExecute evicts running pods, and a rule on the device leaves the other seven devices alone. The claim is then released and allocated on a healthy device.",
+      "explanation": "Only NoExecute evicts running pods. The other seven devices are left alone.",
       "misconceptions": [
         "Treats the pods as the problem: the deployment recreates them, and they may land on the same device",
         "",
@@ -161,7 +161,7 @@
     {
       "id": "check-admission-before-scheduling-q1",
       "type": "single",
-      "prompt": "A team's cluster queue has a nominal quota of 3 devices and no cohort. A job that needs 4 devices is submitted when all six devices of the cluster are free. What happens?",
+      "prompt": "A cluster queue has a nominal quota of 3 and may not use any other team's. A job that needs 4 arrives while all six devices are free. What happens?",
       "options": [
         "It starts at once, because four devices are free",
         "Three workers start and the fourth waits for quota",
@@ -171,7 +171,7 @@
       "correct": [
         3
       ],
-      "explanation": "Admission compares the whole request with the queue's quota. Four never fits in three, however empty the cluster is.",
+      "explanation": "Admission compares the whole request with the quota. Four never fits in three.",
       "misconceptions": [
         "Assumes free devices override the quota: admission looks at the queue's quota before anything is placed",
         "Assumes admission can split a job: a job is admitted whole or not at all",
@@ -191,7 +191,7 @@
     {
       "id": "check-borrowing-needs-reclaim-q1",
       "type": "single",
-      "prompt": "Records (quota 2) is idle. Imaging (quota 3) runs jobs on 5 devices. The nightly run arrives and needs 2 devices; none is free. All queues set reclaimWithinCohort: Any. What happens?",
+      "prompt": "Imaging (quota 3) uses 5 devices. Records (quota 2) was idle; its nightly run now needs 2, and none is free. All queues set reclaimWithinCohort: Any. What happens?",
       "options": [
         "Imaging jobs holding borrowed devices are evicted until 2 are free",
         "The nightly run waits until an imaging job finishes",
@@ -201,7 +201,7 @@
       "correct": [
         0
       ],
-      "explanation": "Records is inside its nominal quota and imaging is two above its own. Reclaim evicts borrowers, most recent first, only until the lender's request fits.",
+      "explanation": "Imaging is two above its quota. Reclaim evicts borrowers only until the lender's request fits.",
       "misconceptions": [
         "",
         "Assumes reclaim means waiting politely: that is the behaviour of Never, and it made the nightly run late",
@@ -221,7 +221,7 @@
     {
       "id": "check-partly-placed-q1",
       "type": "single",
-      "prompt": "A four-worker training job has shown 3 of 4 pods Running for two hours and has written no checkpoint. The cluster has no free device. What is the most likely state, and the fix?",
+      "prompt": "A training job has shown 3 of 4 pods Running for two hours and saved nothing. No device is free. What is wrong, and the fix?",
       "options": [
         "It is training slowly on three workers; give it time",
         "It is short of quota; raise the team's nominal quota",
@@ -231,7 +231,7 @@
       "correct": [
         2
       ],
-      "explanation": "Three running pods and no progress is the signature of a job that waits for a worker it cannot get. The fix is at admission, before pods exist.",
+      "explanation": "It waits for a worker it cannot get. Fix that before pods exist.",
       "misconceptions": [
         "Reads Running pods as progress: workers of a distributed job idle until the last one joins",
         "Treats the symptom: a larger quota admits more jobs onto the same devices and makes partial placement more likely",
@@ -251,7 +251,7 @@
     {
       "id": "check-placement-policy-q1",
       "type": "single",
-      "prompt": "A placement policy for Restricted namespaces exists and its expression is correct. A deployment with no hosting zone is still accepted in the letters namespace. What do you check first?",
+      "prompt": "A placement policy for Restricted namespaces has a correct expression. A deployment with no zone is still accepted in letters. What do you check first?",
       "options": [
         "Whether the nodes carry the hosting-zone label",
         "The binding: its actions and the namespaces it selects",
@@ -261,7 +261,7 @@
       "correct": [
         1
       ],
-      "explanation": "A policy does nothing without a binding that selects the namespace and denies. An audit-only binding, or a namespace without the classification label, lets the request through.",
+      "explanation": "A policy does nothing without a binding that selects the namespace and denies.",
       "misconceptions": [
         "Looks at the scheduler for an admission question: the request was accepted before any node was considered",
         "",
@@ -281,7 +281,7 @@
     {
       "id": "review-day-2-q1",
       "type": "single",
-      "prompt": "Three cluster queues share a cohort, with no borrowing limit and no preemption setting. The team with the smallest quota waits as long as it did with no queues at all. What is missing?",
+      "prompt": "Three queues share a cohort, with no borrowing limit and no preemption. The smallest team waits as long as with no queues. What is missing?",
       "options": [
         "A larger nominal quota for the small team",
         "Strict first-in, first-out order in the small team's queue",
@@ -291,7 +291,7 @@
       "correct": [
         2
       ],
-      "explanation": "A lender that cannot reclaim has lent for as long as the borrower likes. Quotas bind only when lending can be undone or borrowing is limited.",
+      "explanation": "Quotas bind only when lending can be undone or borrowing is limited.",
       "misconceptions": [
         "Raises a number that is not binding: with unlimited borrowing every queue can already take any free device",
         "Changes the order inside one queue: the team waits behind other teams' jobs, not behind its own",
@@ -310,7 +310,7 @@
     {
       "id": "check-serving-operators-q1",
       "type": "single",
-      "prompt": "The letter assistant runs two replicas from an inference service whose weights are given by tag. After a node drain, clinicians report that the same letter is drafted in two different styles. Nobody applied a change. What is the most likely cause?",
+      "prompt": "Two replicas get their weights by tag. After a node drain, the same letter is drafted in two styles. Nobody applied a change. What is the most likely cause?",
       "options": [
         "The tag was moved, and the restarted replica resolved it to new weights",
         "The restarted replica was placed on a different device",
@@ -320,7 +320,7 @@
       "correct": [
         0
       ],
-      "explanation": "A tag is resolved when a pod starts. Old and new replicas can hold different content under one name until the weights are pinned by digest.",
+      "explanation": "A tag is resolved when a pod starts. Pin the weights by digest.",
       "misconceptions": [
         "",
         "Blames the device: a different device changes speed, not which weights are loaded",
@@ -340,17 +340,17 @@
     {
       "id": "check-autoscaling-signal-q1",
       "type": "single",
-      "prompt": "An inference service is autoscaled on processor utilisation with a target of 70%. At the daily peak, time to first token passes 30 seconds and the replica count has not changed. What do you look at first?",
+      "prompt": "A service scales on processor utilisation, target 70%. At the peak, first tokens take 30 seconds and the replica count has not changed. What do you look at first?",
       "options": [
         "The scale-down window, in case it holds the count",
         "The maximum replica count",
-        "Whether the node group can add accelerator nodes",
+        "Whether the cluster can add accelerator nodes",
         "The metric's value at the peak, against its target"
       ],
       "correct": [
         3
       ],
-      "explanation": "The rule only acts on metric over target. If the metric sits below the target while users wait, the signal is wrong for this workload.",
+      "explanation": "Below its target while users wait, the signal is wrong.",
       "misconceptions": [
         "Assumes the scaler is too slow: it has had the whole peak, and it is not asking for more replicas at all",
         "Assumes the ceiling was reached: the count never moved, so no bound was hit",
@@ -370,7 +370,7 @@
     {
       "id": "check-cold-start-q1",
       "type": "single",
-      "prompt": "A new replica of a 15 GB model takes about three minutes to become ready on a node that has never served it, and about 45 seconds on a node that has. The team wants under 20 seconds. Which change can get there?",
+      "prompt": "A new replica is ready in about three minutes on a node that has never served the model, and in 45 seconds on one that has. The team wants under 20. Which change can get there?",
       "options": [
         "Pre-pull the weights to every accelerator node",
         "Keep a replica warm, or serve a smaller model that loads faster",
@@ -380,7 +380,7 @@
       "correct": [
         1
       ],
-      "explanation": "On a warm node the time left is loading weights into device memory and warming up. Only less to load, or nothing to start, shortens it.",
+      "explanation": "Loading and warming up are left. Only less to load, or nothing to start, shortens them.",
       "misconceptions": [
         "Removes a phase that is already gone on a warm node: the 45 seconds contain no pull",
         "",
@@ -400,7 +400,7 @@
     {
       "id": "check-node-scaling-q1",
       "type": "single",
-      "prompt": "Replicas that need a 48 GiB device are pending. The node autoscaler adds nodes, the nodes become ready, and the replicas are still pending. The new nodes carry 24 GiB devices. What do you change?",
+      "prompt": "Replicas that need a 48 GiB device are pending. New nodes arrive, and the replicas still wait. The new nodes carry 24 GiB devices. What do you change?",
       "options": [
         "Raise the maximum size of the node group that grew",
         "Lengthen the scale-down delay",
@@ -410,7 +410,7 @@
       "correct": [
         2
       ],
-      "explanation": "The node autoscaler chooses a group by simulating where pending pods would fit. A request that names the device's memory or type gives it something to choose by.",
+      "explanation": "It simulates where pending pods would fit. A named device gives it something to choose by.",
       "misconceptions": [
         "Adds more of the wrong nodes: the group that grows cannot hold these pods at any size",
         "Keeps wrong nodes longer: the delay governs removal, not which group is chosen",
@@ -440,7 +440,7 @@
       "correct": [
         1
       ],
-      "explanation": "An empty queue is true with a little spare capacity and with a lot. Requests in flight per replica show overload and headroom.",
+      "explanation": "An empty queue looks the same with a little spare capacity and with a lot. Requests in flight show both overload and headroom.",
       "misconceptions": [
         "Blames the bound: the maximum was reached and held, and the fall came from the metric",
         "",
@@ -469,7 +469,7 @@
       "correct": [
         3
       ],
-      "explanation": "A routing claim is tested by holding trace, replicas and objective fixed and counting only requests served in time.",
+      "explanation": "Hold trace, replicas and objective fixed, and count only requests served in time.",
       "misconceptions": [
         "Counts answers regardless of when they arrived: late answers raise throughput and help no clinician",
         "Measures the cache and not the service: hits can rise while the tail gets longer",
@@ -489,7 +489,7 @@
     {
       "id": "check-priority-and-preemption-q1",
       "type": "single",
-      "prompt": "Serving pods have priority 100000 and all batch pods 1000. At the morning peak a serving replica evicts the nightly indexing job, which then misses its deadline, while a long training job keeps running. What do you change?",
+      "prompt": "Serving pods have priority 100000 and all batch pods 1000. At the peak a serving replica evicts the nightly indexing job, which misses its deadline, while a long training job keeps running. What do you change?",
       "options": [
         "Set the serving class's preemption policy to Never",
         "Raise the nightly job's grace period to five minutes",
@@ -519,7 +519,7 @@
     {
       "id": "check-capacity-q1",
       "type": "single",
-      "prompt": "Weights take 15 GiB of a device with 43 GiB usable; the engine needs 2 GiB. The cache is 1 GiB per sequence at 8,192 tokens, and the engine serves 12 sequences within its objective. The context rises to 32,768 tokens. How many sequences per device?",
+      "prompt": "Weights take 15 GiB of a device with 43 GiB usable; the engine needs 2 GiB. The cache is 1 GiB per sequence at 8,192 tokens, and the engine serves 12 sequences within its objective. The context length rises to 32,768 tokens. How many sequences per device?",
       "options": [
         "6, because memory now allows fewer than the engine does",
         "12, because the engine's limit has not changed",
@@ -1090,7 +1090,7 @@
     {
       "id": "q-queues-01",
       "type": "single",
-      "prompt": "A team's cluster queue has a nominal quota of 4 devices and no cohort. Its running jobs use 3. A new job that needs 2 devices is submitted while 5 devices of the cluster are free. What happens to the new job?",
+      "prompt": "A team's cluster queue has a nominal quota of 4 devices and cannot use other teams' quota. Its running jobs use 3. A new job that needs 2 devices is submitted while 5 devices of the cluster are free. What happens to the new job?",
       "options": [
         "It starts at once, because 5 devices are free",
         "It starts with 1 device now and gets the second when one is released",
@@ -1100,7 +1100,7 @@
       "correct": [
         3
       ],
-      "explanation": "The queue has 1 device of unused quota and the job needs 2. Without a cohort there is nothing to borrow.",
+      "explanation": "The queue has 1 device of unused quota and the job needs 2. The queue cannot use other teams' quota, so the job waits.",
       "misconceptions": [
         "Lets free devices override the quota: admission looks at the queue's unused quota first",
         "Assumes admission can split a job: a job is admitted whole or not at all",
@@ -1202,8 +1202,8 @@
         "LO2"
       ],
       "day": 2,
-      "session": 1,
-      "slide": "a-cluster-queue-holds-a-nominal-quota",
+      "session": 2,
+      "slide": "a-cohort-lends-unused-quota",
       "level": "understand",
       "pool": "practice",
       "weight": 1,
