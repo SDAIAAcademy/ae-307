@@ -587,7 +587,7 @@ letters-ksfmj   Running   gc-node-1</code></pre>
     <tr><td><dfn>Admission policy</dfn></td><td>Refuses a request that breaks the rule</td><td class="frag">it does not check what already runs</td></tr>
   </table>
   <div class="callout tip mt frag"><b>Enforce with the policy;</b> let selectors and taints do the placing.</div>
-  <aside class="notes"><p>Before each press, ask how a Restricted pod could still end up outside. Press 1: the forgotten selector. Press 2: the toleration. Press 3: the pods of yesterday. Press 4: the choice.</p><p>The lab uses the built-in kind because it needs nothing installed and its expression language, CEL, is the one participants met in device selectors. A policy engine such as Kyverno or OPA Gatekeeper adds what a platform wants next: defaulting the selector for the tenant, background scans of existing objects, and reports. Tool names are examples.</p></aside>
+  <aside class="notes"><p>Before each press, ask how a Restricted pod could still end up outside. Press 1: the forgotten selector. Press 2: the toleration. Press 3: the pods of yesterday. Press 4: the choice.</p><p>The lab uses the built-in kind, ValidatingAdmissionPolicy, because it needs nothing installed and its expression language, CEL, is the one participants met in device selectors. A policy engine such as Kyverno or OPA Gatekeeper adds what a platform wants next: defaulting the selector for the tenant, background scans of existing objects, and reports. Tool names are examples.</p></aside>
 </section>
 
 <section class="slide" data-label="The policy" id="a-policy-and-its-binding" data-lo="LO6">
