@@ -389,7 +389,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
     </ul>
     <div class="stat center frag"><div class="big">170.8 s → 45.1 s</div><div class="lbl">still more than twenty times the objective</div></div>
   </div>
-  <aside class="notes"><p>Press 1: what disappears. Presses 2 and 3: what stays. Press 4: the new total. 45 seconds is the floor for this model on this device.</p><p>Lab 3.3, step 2. The floor depends on the size of the model and the speed of the device's memory path, not on the cluster. That is why autoscaling needs headroom in its target, and why going down to no replica is a decision about users, not only about cost.</p></aside>
+  <aside class="notes"><p>Press 1: what disappears. Presses 2 and 3: what stays. Press 4: the new total. The sum: 27.6 + 14, and 3.5 s for scheduling (2 s), the engine image check (0.5 s) and the check that the weights are there (1 s). 45 seconds is the floor for this model on this device.</p><p>Lab 3.3, step 2. The floor depends on the size of the model and the speed of the device's memory path, not on the cluster. That is why autoscaling needs headroom in its target, and why going down to no replica is a decision about users, not only about cost.</p></aside>
 </section>
 
 <section class="slide" data-label="Pre-pull" id="pre-pull-and-keep-the-cache" data-lo="LO3">
