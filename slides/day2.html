@@ -1,6 +1,6 @@
 <!-- ======================= OPENING ======================= -->
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Open with the question left overnight: the imaging team has a quota of three devices and the other three are idle. May it take them? Collect two or three answers and do not settle it: session 2 does, with numbers.</p></aside>
+  <aside class="notes"><p>Open with the question left overnight: the imaging team's share is three devices and the other three are idle. May it take them? Collect two or three answers and do not settle it: session 2 does, with numbers.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -9,58 +9,55 @@
   <div class="kicker">Review of day 1</div>
   <h2>A faulty device, three running pods</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">The driver has published a taint with effect <code>None</code> on a device that three letter-assistant pods share. You must empty the device today. What do you apply?</p>
+    <p class="lead">Three pods share a device that carries a taint with effect <code>None</code>. You must empty it today. What do you apply?</p>
     <div class="opts">
       <div class="opt" data-why="Treats the pods as the problem: the deployment recreates them, and they may land on the same device">Delete the three pods and let the deployment recreate them</div>
       <div class="opt" data-ok>A DeviceTaintRule for that device with effect <code>NoExecute</code></div>
       <div class="opt" data-why="Stops at keeping new pods away: NoSchedule leaves the three running pods where they are">A DeviceTaintRule for that device with effect <code>NoSchedule</code></div>
       <div class="opt" data-why="Empties the whole node for one device: seven healthy devices lose their pods too">A NoExecute taint on the node that holds the device</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Only NoExecute evicts running pods, and a rule on the device leaves the other seven devices alone. The claim is then released and allocated on a healthy device.</div>
+    <div class="callout tip why"><b>Why.</b> Only NoExecute evicts running pods. The other seven devices are left alone.</div>
   </div>
-  <aside class="notes"><p>Answer: the second option. Two minutes, no more. If the room hesitates between NoSchedule and NoExecute, draw the table of three effects again.</p></aside>
+  <aside class="notes"><p>Answer: the second option. Two minutes, no more. If the room hesitates between NoSchedule and NoExecute, draw the table of three effects again. The claim is then released and allocated on a healthy device.</p></aside>
 </section>
 
 <!-- ======================= SESSION 1 ======================= -->
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
 <section class="slide" data-label="Two questions" id="admission-and-scheduling-ask-different-things" data-lo="LO2">
-  <div class="kicker">Two decisions, two components</div>
-  <h2>The scheduler asks where a pod fits; admission asks whether a job may start</h2>
+  <div class="kicker">Two decisions</div>
+  <h2>The scheduler asks where a pod fits. Who asks whether a job may start?</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Admission</h4><p class="small">Looks at a <b>whole job</b> and its team's quota. Keeps the job suspended, with no pods, until it may start.</p><p class="small mb0"><b>Decides:</b> who, and in what order.</p></div>
-    <div class="card c-navy"><h4>Scheduling</h4><p class="small">Looks at <b>one pod</b> and the nodes. Binds it to the first node where it fits, now.</p><p class="small mb0"><b>Decides:</b> where.</p></div>
+    <div class="card c-navy frag"><h4>Scheduling: where</h4><p class="small mb0">Looks at <b>one pod</b> and the nodes. Places it now.</p></div>
+    <div class="card c-teal frag"><h4><dfn>Admission</dfn>: who, and when</h4><p class="small mb0">Looks at a <b>whole job</b> and its team's share, before any pod exists.</p></div>
   </div>
-  <div class="callout note mt"><b>Without admission,</b> order of arrival is the policy. Nobody chose it, and the team with the longest jobs wins.</div>
-  <aside class="notes"><p>Day 1 ended with pending pods: the scheduler's answer to "there is no device now". It has no notion of teams, shares or turns. A job queueing controller adds that layer on top and leaves the scheduler alone. Kueue is the example in this course; Volcano and KAI Scheduler are others, and they replace or extend the scheduler itself.</p></aside>
+  <div class="callout note mt frag"><b>Without admission,</b> order of arrival is the policy.</div>
+  <aside class="notes"><p>Press 1: what the scheduler does. Before press 2, ask what the scheduler does not know about the pods it places. Press 2: teams, shares and turns are admission's business. Press 3: what happens when nobody decides: the team with the longest jobs wins, and nobody chose that.</p><p>A job queueing controller adds that layer on top and leaves the scheduler alone. Kueue is the example in this course; Volcano and KAI Scheduler are others, and they replace or extend the scheduler itself.</p></aside>
 </section>
 
 <section class="slide" data-label="The objects" id="a-job-enters-through-a-local-queue" data-lo="LO2">
-  <div class="kicker">Queues and quotas</div>
-  <h2>A job enters through its team's queue and waits for quota</h2>
+  <div class="kicker">From a job to its pods</div>
+  <h2>A job enters through its team's queue</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Job</b>carries a queue label, starts suspended</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>LocalQueue</b>the team's door, in its namespace</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>ClusterQueue</b>holds the quota, decides admission</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Admitted</b>pods are created, the scheduler places them</div>
+    <div class="step c-navy frag" data-frag="a"><b>Job</b>carries a queue label, starts suspended</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-purple frag" data-frag="b"><b>LocalQueue</b>the team's door, in its namespace</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>ClusterQueue</b>holds the <dfn>quota</dfn>: how many devices the team may use</div>
+    <div class="arrow frag" data-frag="d">→</div>
+    <div class="step c-coral frag" data-frag="d"><b>Admitted</b>pods are created, then placed</div>
   </div>
-  <div class="callout tip mt"><b>Suspended means empty-handed.</b> A job that waits in a queue holds no device, no memory and no pod.</div>
-  <aside class="notes"><p>The tenant's side is one label on the job. The platform's side is the cluster queue: quota by resource and by flavour (a flavour is a kind of node or device, such as the two device sizes). The API group is kueue.x-k8s.io; the labs use version v1beta2, the current one for the release checked for this course. Sources: Kueue documentation, Cluster Queue.</p></aside>
+  <div class="callout tip mt frag"><b>A suspended job holds nothing:</b> no device, no pod.</div>
+  <aside class="notes"><p>Press 1: the tenant's side is one label on the job. Press 2: the team's own queue. Press 3: the platform's side, where the quota sits. Press 4: only now do pods exist. Press 5: why waiting in a queue costs nobody else anything.</p><p>The API group is kueue.x-k8s.io; the labs use version v1beta2, the current one for the release checked for this course. Sources: Kueue documentation, Cluster Queue.</p></aside>
 </section>
 
 <section class="slide" data-label="A cluster queue" id="a-cluster-queue-holds-a-nominal-quota" data-lo="LO2">
   <div class="kicker">The platform's side</div>
-  <h2>A cluster queue holds a nominal quota</h2>
+  <h2>Each team's quota is written in a <dfn>cluster queue</dfn></h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="ClusterQueue"><code class="language-yaml">apiVersion: kueue.x-k8s.io/v1beta2
-kind: ClusterQueue
-metadata:
-  name: imaging
+    <pre class="code s" data-file="ClusterQueue (part)"><code class="language-yaml">kind: ClusterQueue
+metadata: {name: imaging}
 spec:
-  namespaceSelector: {}
   resourceGroups:
   - coveredResources: ["sim.platform.example/gpu"]
     flavors:
@@ -69,27 +66,19 @@ spec:
       - name: sim.platform.example/gpu
         nominalQuota: 3</code></pre>
     <ul class="bullets">
-      <li><b>Nominal quota:</b> what the team is entitled to.</li>
-      <li>A job is admitted when its <b>whole</b> request fits the unused quota.</li>
-      <li>Six devices for batch on the platform; two serve the letter assistant.</li>
-      <li>First proposal: imaging 3, letters-dev 1, records 2.</li>
+      <li class="frag">The <dfn>nominal quota</dfn> is what the team is entitled to.</li>
+      <li class="frag">A job is admitted when its <b>whole</b> request fits.</li>
+      <li class="frag">First proposal for six devices: imaging 3, letters-dev 1, records 2.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Walk the YAML once: the resource group lists what the queue governs; the flavour carries the number. Participants write three of these in the lab. The platform lead's proposal of 3, 1 and 2 is deliberately reasonable and deliberately wrong in two ways the replay will show.</p></aside>
+  <aside class="notes"><p>Press 1: the number on the last line. Press 2: the rule of admission. Press 3: the platform lead's proposal; the other two devices serve the letter assistant. Ask each table to write down one thing that could go wrong with 3, 1 and 2, and keep the notes: the replay will show two.</p><p>The resource group lists what the queue governs. Participants write three of these in the lab.</p></aside>
 </section>
 
 <section class="slide" data-label="Flavours" id="a-flavour-names-a-kind-of-device" data-lo="LO2">
-  <div class="kicker">Two device sizes, one queue</div>
-  <h2>A flavour names a kind of device, and quota is counted per flavour</h2>
+  <div class="kicker">Two device sizes</div>
+  <h2>A <dfn>flavour</dfn> names a kind of device, with its own quota</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="ResourceFlavor, and a cluster queue's flavours (part)"><code class="language-yaml">kind: ResourceFlavor
-metadata:
-  name: large
-spec:
-  nodeLabels:
-    platform.example/device-size: large
----
-flavors:
+    <pre class="code s" data-file="a cluster queue's flavours (part)"><code class="language-yaml">flavors:
 - name: large
   resources:
   - name: sim.platform.example/gpu
@@ -98,111 +87,112 @@ flavors:
   resources:
   - name: sim.platform.example/gpu
     nominalQuota: 1</code></pre>
-    <ul class="bullets small">
-      <li>Admitted on a flavour, a job's pods get its node labels as a node selector.</li>
-      <li>Flavours are tried <b>in the order listed</b>.</li>
-      <li>Quota is a number per flavour.</li>
+    <ul class="bullets">
+      <li class="frag">A <code>ResourceFlavor</code> ties each name to a node label.</li>
+      <li class="frag">The job's pods run only on those nodes.</li>
+      <li class="frag">Flavours are tried <b>in the order listed</b>.</li>
     </ul>
   </div>
-  <aside class="notes"><p>An example with the two device sizes of Day 1; the labs keep one flavour, named default, so that the arithmetic stays about teams. Whether a job that could borrow in the first flavour does so or moves on to the next is the flavour fungibility setting: by default it borrows rather than move on, and moves on rather than evict. Order the list by what you want used first, usually the cheaper or the more plentiful kind. Sources: Kueue documentation, Resource Flavor; Cluster Queue (flavour fungibility).</p></aside>
+  <aside class="notes"><p>Press 1: where the name comes from. Press 2: what it does to the pods. Press 3: order the list by what you want used first, usually the cheaper or the more plentiful kind.</p><p>An example with the two device sizes of Day 1; the labs keep one flavour, named default, so that the arithmetic stays about teams. Whether a job that could borrow in the first flavour does so or moves on to the next is the flavour fungibility setting: by default it borrows rather than move on, and moves on rather than evict. Sources: Kueue documentation, Resource Flavor; Cluster Queue (flavour fungibility).</p></aside>
 </section>
 
 <section class="slide" data-label="Queue order" id="a-job-that-cannot-fit-can-block-a-queue" data-lo="LO2">
   <div class="kicker">Order inside one queue</div>
-  <h2>With strict order, a job that cannot fit blocks every job behind it</h2>
+  <h2>The first job needs 4 devices; 3 are free. And the jobs behind it?</h2>
   <table class="t small">
-    <tr><th><code>queueingStrategy</code></th><th>The first job needs 4 devices, 3 are free</th><th>Choose it when</th></tr>
-    <tr><td><code>StrictFIFO</code></td><td>the one-device jobs behind it wait too</td><td>jobs must start in the order sent</td></tr>
-    <tr class="hl"><td><code>BestEffortFIFO</code>, the default</td><td>the one-device jobs that fit are admitted</td><td>jobs are independent of each other</td></tr>
+    <tr><th><code>queueingStrategy</code></th><th>The one-device jobs behind it</th><th>Choose it when</th></tr>
+    <tr><td><code>StrictFIFO</code></td><td class="frag" data-frag="a">wait too</td><td class="frag" data-frag="a">jobs must start in the order sent</td></tr>
+    <tr><td><code>BestEffortFIFO</code>, the default</td><td class="frag" data-frag="b">start, if they fit</td><td class="frag" data-frag="b">jobs are independent</td></tr>
   </table>
-  <div class="callout note mt"><b>Best effort has its own failure.</b> Small jobs can keep filling the gap, and the large job waits until a priority lets it through.</div>
-  <aside class="notes"><p>Ask which the imaging team would want. Its large and small jobs are independent, so best effort; the price is that a four-device job can starve behind a stream of one-device jobs, which session 2 answers with a workload priority. Strict order suits a pipeline whose steps must start in sequence. Source: Kueue documentation, Cluster Queue (queueing strategy).</p></aside>
+  <div class="callout note mt frag"><b>The price of best effort:</b> the large job may starve.</div>
+  <aside class="notes"><p>Ask the room what it would want for the small jobs. Press 1: strict order, first in, first out. Press 2: best effort. Press 3: its price, when small jobs keep filling the gap.</p><p>The imaging team's large and small jobs are independent, so best effort suits it; a four-device job can starve behind a stream of one-device jobs, which session 2 answers with a workload priority. Strict order suits a pipeline whose steps must start in sequence. Source: Kueue documentation, Cluster Queue (queueing strategy).</p></aside>
 </section>
 
 <section class="slide" data-label="Ungoverned" id="the-week-nobody-governed" data-lo="LO2">
-  <div class="kicker">The recorded week, first come first served</div>
-  <h2>Jobs of ten minutes waited an hour and a half</h2>
+  <div class="kicker">First come, first served</div>
+  <h2>Which team was treated worst?</h2>
   <table class="t">
-    <tr><th>Team</th><th class="num">Jobs</th><th>Typical job</th><th class="num">Median wait</th><th class="num">90th percentile</th></tr>
-    <tr><td>imaging</td><td class="num">150</td><td>30 to 210 min, up to 4 devices</td><td class="num">154 min</td><td class="num">552 min</td></tr>
-    <tr class="hl"><td>letters-dev</td><td class="num">180</td><td>5 to 20 min, 1 device</td><td class="num">93 min</td><td class="num">341 min</td></tr>
-    <tr><td>records</td><td class="num">90</td><td>nightly run, plus re-indexing</td><td class="num">59 min</td><td class="num">402 min</td></tr>
+    <tr><th>Team</th><th>Typical job</th><th class="num">Median wait</th><th class="num">9 in 10 waited under</th></tr>
+    <tr><td>imaging</td><td>30 to 210 min</td><td class="num frag" data-frag="w">154 min</td><td class="num frag" data-frag="w">552 min</td></tr>
+    <tr><td>letters-dev</td><td>5 to 20 min</td><td class="num frag" data-frag="w">93 min</td><td class="num frag" data-frag="w">341 min</td></tr>
+    <tr><td>records</td><td>nightly run</td><td class="num frag" data-frag="w">59 min</td><td class="num frag" data-frag="w">402 min</td></tr>
   </table>
-  <p class="xsmall muted mt-s">Lab 2.1: replay of 420 synthetic jobs on six devices. Utilisation 53.6%; the nightly run was on time on all 7 nights.</p>
-  <aside class="notes"><p>Ask who is treated worst. Not the team that waits longest in minutes: the team whose wait is several times the length of its job. Short jobs behind long ones is the classic failure of first come, first served. Note that the nightly run is fine here: at night nobody competes.</p></aside>
+  <div class="callout warn mt frag"><b>letters-dev.</b> Jobs of ten minutes waited an hour and a half.</div>
+  <p class="xsmall muted mt-s">Lab 2.1: 420 synthetic jobs, six devices, utilisation 53.6%.</p>
+  <aside class="notes"><p>Press 1: the waits. Ask the heading's question now, and let the room argue. Press 2: not the team that waits longest in minutes, but the team whose wait is several times the length of its job.</p><p>Short jobs behind long ones is the classic failure of first come, first served. The week has 150 imaging jobs, 180 from letters-dev and 90 from records. The nightly run was on time on all 7 nights: at night nobody competes.</p></aside>
 </section>
 
 <section class="slide" data-label="Quotas" id="quotas-protect-the-small-team" data-lo="LO2">
-  <div class="kicker">The same week under quotas 3 / 1 / 2</div>
-  <h2>Quotas protected the small team and broke two other things</h2>
+  <div class="kicker">Quotas of 3, 1 and 2</div>
+  <h2>The same week, now under quotas</h2>
   <div class="cols cols-2">
     <table class="t small">
-      <tr><th>Team</th><th class="num">Median wait before</th><th class="num">After</th></tr>
-      <tr><td>imaging</td><td class="num">154</td><td class="num">282</td></tr>
-      <tr class="hl"><td>letters-dev</td><td class="num">93</td><td class="num">12</td></tr>
-      <tr><td>records</td><td class="num">59</td><td class="num">1</td></tr>
+      <tr><th>Team, median wait</th><th class="num">Before</th><th class="num">After</th></tr>
+      <tr><td>imaging</td><td class="num">154 min</td><td class="num frag" data-frag="a">282 min</td></tr>
+      <tr><td>letters-dev</td><td class="num">93 min</td><td class="num frag" data-frag="a">12 min</td></tr>
+      <tr><td>records</td><td class="num">59 min</td><td class="num frag" data-frag="a">1 min</td></tr>
     </table>
     <div class="stack">
-      <div class="callout warn small"><b>Late on 7 of 7 nights.</b> The nightly run is four jobs of two devices. With a quota of two they run one after another, while four devices stand idle.</div>
-      <div class="callout warn small"><b>21 jobs never admitted.</b> They need four devices; their queue will never have more than three.</div>
+      <div class="callout warn small frag"><b>Late on 7 of 7 nights.</b> The nightly run is four two-device jobs; a quota of 2 runs them in turn.</div>
+      <div class="callout warn small frag"><b>21 jobs never admitted.</b> They need 4 devices.</div>
     </div>
   </div>
-  <p class="xsmall muted mt-s">Lab 2.1, minutes. Utilisation fell from 53.6% to 42.1%: 116 more device-hours idle in the week.</p>
-  <aside class="notes"><p>Read the table first, then the two warnings. A quota smaller than a team's largest job is a ban on that job, and a real queueing controller behaves the same way: the job stays pending for ever with a message about insufficient quota. No job was partly placed in any replay, which is the second half of outcome 2's evidence.</p></aside>
+  <p class="small mt-s frag">Utilisation fell from 53.6% to 42.1%.</p>
+  <aside class="notes"><p>Ask for a guess for letters-dev before you press. Press 1: the waits; the small team is protected. Then ask what the same quotas may have broken, and bring back the notes the tables wrote earlier. Press 2: the nightly run. Press 3: the banned jobs. Press 4: the idle devices, 116 more device-hours in the week.</p><p>From Lab 2.1. A quota smaller than a team's largest job is a ban on that job, and a real queueing controller behaves the same way: the job stays pending for ever with a message about insufficient quota. No job was partly placed in any replay, which is the second half of outcome 2's evidence.</p></aside>
 </section>
 
 <section class="slide" data-label="Slowdown" id="measure-waiting-against-the-job" data-lo="LO2">
   <div class="kicker">A fairer measure of waiting</div>
-  <h2>Measure a wait against its job: slowdown is time in the system over run time</h2>
+  <h2><dfn>Slowdown</dfn> measures a wait against its job</h2>
   <pre class="code" data-file="per job"><code class="language-text">slowdown = (wait + run) ÷ run</code></pre>
   <table class="t small mt-s">
-    <tr><th>Team, median wait with a typical job</th><th class="num">Run, min</th><th class="num">No queues</th><th class="num">Slowdown</th><th class="num">Quotas 3 / 1 / 2</th><th class="num">Slowdown</th></tr>
-    <tr class="hl"><td>letters-dev</td><td class="num">12</td><td class="num">93</td><td class="num">8.8</td><td class="num">12</td><td class="num">2.0</td></tr>
-    <tr><td>imaging</td><td class="num">120</td><td class="num">154</td><td class="num">2.3</td><td class="num">282</td><td class="num">3.4</td></tr>
+    <tr><th>Team</th><th class="num">Run, min</th><th class="num">Wait, no queues</th><th class="num">Slowdown</th><th class="num">Wait, quotas</th><th class="num">Slowdown</th></tr>
+    <tr><td>letters-dev</td><td class="num">12</td><td class="num">93</td><td class="num frag" data-frag="a">8.8</td><td class="num">12</td><td class="num frag" data-frag="b">2.0</td></tr>
+    <tr><td>imaging</td><td class="num">120</td><td class="num">154</td><td class="num frag" data-frag="a">2.3</td><td class="num">282</td><td class="num frag" data-frag="b">3.4</td></tr>
   </table>
-  <p class="small mt-s">In minutes, imaging waited longest. Against the length of its jobs, letters-dev was treated almost four times worse.</p>
-  <aside class="notes"><p>Approximate on purpose: the median wait of Lab 2.1 with a typical run length from the week's table (5 to 20 minutes for letters-dev, 30 to 210 for imaging). A per-job median needs the replay's job list. Scheduling studies use a bounded slowdown, with a floor of a few minutes on the run time, so that one-minute jobs do not dominate the average. This is the number to show the team leads beside the waits.</p></aside>
+  <p class="small mt-s frag">With no queues, letters-dev was treated almost four times worse.</p>
+  <aside class="notes"><p>Have the room work out the first row with the formula. Press 1: slowdown with no queues. Press 2: slowdown under quotas. Press 3: imaging waited longest in minutes; against its jobs, letters-dev was treated worse.</p><p>Approximate on purpose: the median wait of Lab 2.1 with a typical run length from the week's table. A per-job median needs the replay's job list. Scheduling studies use a bounded slowdown, with a floor of a few minutes on the run time, so that one-minute jobs do not dominate the average. This is the number to show the team leads beside the waits.</p></aside>
 </section>
 
-<section class="slide" data-label="No fixed split" id="no-fixed-split-fits-a-day-and-a-night" data-lo="LO2">
-  <div class="kicker">Packing versus fairness</div>
-  <h2>No fixed split fits a team that needs four devices at night and none by day</h2>
+<section class="slide" data-label="Another split" id="no-fixed-split-fits-a-day-and-a-night" data-lo="LO2">
+  <div class="kicker">Another split</div>
+  <h2>Would four devices for records fix the week?</h2>
   <table class="t">
-    <tr><th>Quotas (imaging / letters-dev / records)</th><th class="num">Nights late</th><th class="num">Jobs never admitted</th><th class="num">Utilisation</th></tr>
+    <tr><th>Quotas: imaging, letters-dev, records</th><th class="num">Nights late</th><th class="num">Never admitted</th><th class="num">Utilisation</th></tr>
     <tr><td>none</td><td class="num">0</td><td class="num">0</td><td class="num">53.6%</td></tr>
-    <tr><td>3 / 1 / 2</td><td class="num">7</td><td class="num">21</td><td class="num">42.1%</td></tr>
-    <tr><td>1 / 1 / 4</td><td class="num">0</td><td class="num">60</td><td class="num">28.9%</td></tr>
+    <tr><td>3, 1, 2</td><td class="num">7</td><td class="num">21</td><td class="num">42.1%</td></tr>
+    <tr><td>1, 1, 4</td><td class="num frag" data-frag="a">0</td><td class="num frag" data-frag="a">60</td><td class="num frag" data-frag="a">28.9%</td></tr>
   </table>
-  <div class="callout note mt"><b>The durable trade.</b> Packing fills devices and lets one team crowd out another. Fair shares protect teams and leave devices idle. A platform needs a rule for moving between the two.</div>
-  <aside class="notes"><p>The third row is step 5 of the lab: give records four devices so that the nightly run is safe. It is, and every imaging job that needs more than one device is now banned. This is the durable idea of the session: packing against fairness. The mechanism that moves between them is borrowing, next session.</p></aside>
+  <div class="callout note mt frag"><b>The lasting trade.</b> Packing fills devices; fair shares protect teams. No fixed split gives both.</div>
+  <aside class="notes"><p>Ask for a prediction for the third row: the nights, the jobs never admitted, the utilisation. Press 1: the nightly run is safe, and every imaging job that needs more than one device is banned. Press 2: the trade. Packing lets one team crowd out another; fair shares leave devices idle.</p><p>The third row is step 5 of the lab. Records needs four devices at night and none by day, so any fixed number is wrong half the time. Session 2 gives the platform a rule for moving between the two.</p></aside>
 </section>
 
 <section class="slide" data-label="Reading a queue" id="each-job-has-a-workload-that-says-why-it-waits" data-lo="LO2">
   <div class="kicker">Operating the queues</div>
-  <h2>Each queued job has a Workload object, and its conditions say why it waits</h2>
+  <h2>Each queued job's Workload object records why it waits</h2>
   <pre class="code s" data-file="kubectl get workloads -n imaging (shortened)"><code class="language-text">NAME             QUEUE     RESERVED IN   ADMITTED   AGE
 job-seg-4dev     imaging                 False      3d
 job-seg-2dev     imaging   imaging       True       12m</code></pre>
   <ul class="bullets small mt-s">
-    <li>The first one's condition: insufficient quota, 4 requested where at most 3 can exist.</li>
-    <li>Watch per queue: pending jobs, time to admission, and usage against nominal quota.</li>
-    <li>A job pending for days is a setting saying something nobody intended.</li>
+    <li class="frag">The first one's condition: 4 requested, quota 3.</li>
+    <li class="frag">A job pending for days reveals a setting nobody intended.</li>
+    <li class="frag">Watch pending jobs, time to admission, and usage against quota.</li>
   </ul>
-  <aside class="notes"><p>The queueing controller creates one Workload for each job it governs; its conditions record whether quota is reserved and admitted, with the reason when it is not. These are the 21 jobs of Lab 2.1, seen the way an operator sees them. Kueue also exports pending workloads and admission wait time per cluster queue as Prometheus metrics, which is where a weekly table of waits should come from. Sources: Kueue documentation, Workload; Prometheus metrics.</p></aside>
+  <aside class="notes"><p>Ask which of the two lines needs attention, and what the operator should look up. Press 1: the condition of the first. Press 2: how to read it. Press 3: what to watch every week.</p><p>The queueing controller creates one Workload for each job it governs; its conditions record whether quota is reserved and admitted, with the reason when it is not. These are the 21 jobs of Lab 2.1, seen the way an operator sees them. Kueue also exports pending workloads and admission wait time per cluster queue as Prometheus metrics, which is where a weekly table of waits should come from. Sources: Kueue documentation, Workload; Prometheus metrics.</p></aside>
 </section>
 
 <section class="slide" id="check-admission-before-scheduling" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
   <h2>The job that never starts</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">A team's cluster queue has a nominal quota of 3 devices and no cohort. A job that needs 4 devices is submitted when all six devices of the cluster are free. What happens?</p>
+    <p class="lead">A cluster queue has a nominal quota of 3 and may not use any other team's. A job that needs 4 arrives while all six devices are free. What happens?</p>
     <div class="opts">
       <div class="opt" data-why="Assumes free devices override the quota: admission looks at the queue's quota before anything is placed">It starts at once, because four devices are free</div>
       <div class="opt" data-why="Assumes admission can split a job: a job is admitted whole or not at all">Three workers start and the fourth waits for quota</div>
       <div class="opt" data-why="Expects a refusal at submission: the job is accepted and stays suspended with a message about quota">The API refuses the job when it is submitted</div>
       <div class="opt" data-ok>It stays suspended for as long as the quota is 3</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Admission compares the whole request with the queue's quota. Four never fits in three, however empty the cluster is.</div>
+    <div class="callout tip why"><b>Why.</b> Admission compares the whole request with the quota. Four never fits in three.</div>
   </div>
   <aside class="notes"><p>Answer: the fourth option. This is the lab's 21 jobs. The honest follow-up: is that a bug? No, it is the configuration saying something nobody intended. Reading pending jobs and their messages is part of running a queue.</p></aside>
 </section>
@@ -215,8 +205,8 @@ job-seg-2dev     imaging   imaging       True       12m</code></pre>
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" data-label="A cohort" id="a-cohort-lends-unused-quota" data-lo="LO2">
-  <div class="kicker">Cohorts and borrowing</div>
-  <h2>Queues in one cohort lend each other the quota they are not using</h2>
+  <div class="kicker">Lending</div>
+  <h2>Queues in one <dfn>cohort</dfn> lend each other unused quota</h2>
   <div class="cols cols-2 mid">
     <div class="bars">
       <div class="row"><span>imaging, quota 3</span><div class="bar c-coral" style="--w:83%"></div><span class="val">uses 5</span></div>
@@ -224,53 +214,50 @@ job-seg-2dev     imaging   imaging       True       12m</code></pre>
       <div class="row"><span>records, quota 2</span><div class="bar c-purple" style="--w:1%"></div><span class="val">uses 0</span></div>
     </div>
     <ul class="bullets">
-      <li><code>cohortName</code> on each cluster queue.</li>
-      <li>Imaging <b>borrows</b> the two devices records is not using.</li>
-      <li><code>borrowingLimit</code> caps what a queue may borrow.</li>
-      <li><code>lendingLimit</code> caps what a queue gives away.</li>
+      <li class="frag">Imaging <b>borrows</b> the two devices records is not using.</li>
+      <li class="frag"><code>borrowingLimit</code> caps what a queue may borrow.</li>
+      <li class="frag"><code>lendingLimit</code> caps what it gives away.</li>
     </ul>
   </div>
-  <div class="callout tip mt"><b>Nominal quota becomes a guarantee, not a ceiling.</b> Whether it is a guarantee depends on the next slide.</div>
-  <aside class="notes"><p>The picture is illustrative: records idle by day, imaging at five devices, its four-device jobs able to run at last. In kueue.x-k8s.io/v1beta2 the field is cohortName; older guides write cohort, and the API refuses it: the lab shows the error. Sources: Kueue documentation, Cohort; Cluster Queue.</p></aside>
+  <aside class="notes"><p>Press 1: read the bars; imaging's four-device jobs can run at last. Presses 2 and 3: the two limits. The nominal quota is no longer a ceiling.</p><p>The picture is illustrative: records idle by day, imaging at five devices. A cluster queue joins a cohort with the field cohortName in kueue.x-k8s.io/v1beta2; older guides write cohort, and the API refuses it: the lab shows the error. Sources: Kueue documentation, Cohort; Cluster Queue.</p></aside>
 </section>
 
 <section class="slide" data-label="Limits" id="a-lending-limit-keeps-a-device-for-its-owner" data-lo="LO2">
   <div class="kicker">Two dials on a cohort</div>
-  <h2>A lending limit keeps quota for its owner without an eviction, at the price of an idle device</h2>
+  <h2>A lending limit keeps quota for its owner</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="two cluster queues (part)"><code class="language-yaml"># letters-dev
-- name: sim.platform.example/gpu
   nominalQuota: 1
   lendingLimit: 0
 # imaging
-- name: sim.platform.example/gpu
   nominalQuota: 3
   borrowingLimit: 1</code></pre>
-    <ul class="bullets small">
-      <li>Letters-dev lends nothing: its short jobs never wait for an eviction.</li>
-      <li>The price: that device idles whenever the team does.</li>
-      <li>Imaging may borrow one: at most 3 + 1 = 4 devices, never the whole cohort.</li>
+    <ul class="bullets">
+      <li class="frag">Letters-dev lends nothing: its short jobs start at once.</li>
+      <li class="frag">The price: its device idles whenever it does.</li>
+      <li class="frag">Imaging may hold 4 devices at most.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Reclaim gives quota back after an eviction; a lending limit never lends it. Quota a queue may not lend stays reserved for it. Reclaim, on the next slide, needs the borrower's pods to stop, which takes their grace period and, without checkpoints, their work. A team of 5-to-20-minute jobs gains little from lending one device and loses much from waiting a minute for it. Source: Kueue documentation, Cluster Queue (borrowingLimit, lendingLimit).</p></aside>
+  <aside class="notes"><p>Press 1: what a lending limit of 0 gives the small team. Press 2: what it costs. Before press 3, ask how many devices imaging can hold at most; the code has the two numbers. Press 3: four, never the whole cohort.</p><p>Quota a queue may not lend stays reserved for it. A team of 5-to-20-minute jobs gains little from lending one device and loses much from waiting for it to come back. Source: Kueue documentation, Cluster Queue (borrowingLimit, lendingLimit).</p></aside>
 </section>
 
-<section class="slide" data-label="Lending alone" id="lending-without-reclaim-is-no-governance" data-lo="LO2">
-  <div class="kicker">The replay with borrowing and no reclaim</div>
-  <h2>Lending without taking back gave exactly the ungoverned week</h2>
+<section class="slide" data-label="Lending freely" id="lending-without-reclaim-is-no-governance" data-lo="LO2">
+  <div class="kicker">The same week again</div>
+  <h2>The three queues now lend freely. Who gains, and who loses?</h2>
   <table class="t">
     <tr><th>Median wait (min)</th><th class="num">Fixed quotas</th><th class="num">Borrowing</th><th class="num">No queues at all</th></tr>
-    <tr><td>imaging</td><td class="num">282</td><td class="num">154</td><td class="num">154</td></tr>
-    <tr class="hl"><td>letters-dev</td><td class="num">12</td><td class="num">93</td><td class="num">93</td></tr>
-    <tr class="hl"><td>records</td><td class="num">1</td><td class="num">59</td><td class="num">59</td></tr>
+    <tr><td>imaging</td><td class="num">282</td><td class="num frag" data-frag="a">154</td><td class="num frag" data-frag="b">154</td></tr>
+    <tr><td>letters-dev</td><td class="num">12</td><td class="num frag" data-frag="a">93</td><td class="num frag" data-frag="b">93</td></tr>
+    <tr><td>records</td><td class="num">1</td><td class="num frag" data-frag="a">59</td><td class="num frag" data-frag="b">59</td></tr>
   </table>
-  <div class="callout warn mt"><b>A lender that cannot take its quota back has lent it for as long as the borrower likes.</b> Unlimited borrowing with no reclaim is first come, first served with more YAML.</div>
-  <aside class="notes"><p>From lab 2.2: the two right-hand columns are identical to the minute. The gains are real (21 jobs run, the nightly run is on time, utilisation is back to 53.6%) and the two small teams lost everything the quota had given them. This is the answer to the overnight question: yes, the imaging team may take the idle devices, and the question that matters is what happens when their owner comes back.</p></aside>
+  <div class="callout warn mt frag"><b>If quota cannot be taken back,</b> this is first come, first served with more YAML.</div>
+  <aside class="notes"><p>Ask the heading's question. Press 1: imaging gains, the two small teams lose. Before press 2, ask how this compares with having no queues. Press 2: the same waits, to the minute. Press 3: the reason; a lender with no way to take its quota back has lent it for as long as the borrower likes.</p><p>From lab 2.2. The gains are real (21 jobs run, the nightly run is on time, utilisation is back to 53.6%) and the two small teams lost everything the quota had given them. This answers the overnight question: yes, the imaging team may take the idle devices, and what matters is what happens when their owner comes back.</p></aside>
 </section>
 
 <section class="slide" data-label="Reclaim" id="reclaim-takes-quota-back-by-eviction" data-lo="LO2">
-  <div class="kicker">Preemption</div>
-  <h2>Reclaim takes lent quota back by evicting the borrower</h2>
+  <div class="kicker">Taking quota back</div>
+  <h2><dfn data-term="reclaim|reclaims|reclaimed">Reclaim</dfn> takes lent quota back by evicting the borrower</h2>
+  <p class="small"><dfn data-term="preemption|preempt">Preemption</dfn> is evicting one job to make room for another.</p>
   <div class="cols cols-2">
     <pre class="code s" data-file="ClusterQueue (part)"><code class="language-yaml">spec:
   cohortName: platform
@@ -278,106 +265,103 @@ job-seg-2dev     imaging   imaging       True       12m</code></pre>
     reclaimWithinCohort: Any
     withinClusterQueue: LowerPriority</code></pre>
     <table class="t small">
-      <tr><th>Setting</th><th>Who may be evicted</th></tr>
-      <tr><td><code>reclaimWithinCohort: Never</code></td><td>Nobody: lenders wait</td></tr>
-      <tr><td><code>LowerPriority</code></td><td>Borrowers with lower priority</td></tr>
-      <tr><td><code>Any</code></td><td>Any job of a queue above its quota</td></tr>
-      <tr><td><code>withinClusterQueue</code></td><td>Lower-priority jobs of the same team</td></tr>
+      <tr><th><code>reclaimWithinCohort</code></th><th>Who may be evicted</th></tr>
+      <tr><td><code>Never</code></td><td class="frag" data-frag="a">Nobody: lenders wait</td></tr>
+      <tr><td><code>LowerPriority</code></td><td class="frag" data-frag="b">Borrowers of lower priority</td></tr>
+      <tr><td><code>Any</code></td><td class="frag" data-frag="b">Any borrower</td></tr>
     </table>
   </div>
-  <div class="callout note mt"><b>Only borrowed quota is at risk.</b> A queue inside its nominal quota is never evicted by a neighbour.</div>
-  <aside class="notes"><p>The rule that makes reclaim acceptable: a job is evicted by another team only while its own queue is above its nominal quota. Inside your quota you are safe. An evicted job is suspended and queued again; whether it resumes or restarts depends on the job, which is the next slide. There is also a fair sharing mode that divides borrowed capacity by weights; name it and leave it. Source: Kueue documentation, Cluster Queue (preemption).</p></aside>
+  <div class="callout note mt frag"><b>Only borrowed quota is at risk,</b> never the nominal quota.</div>
+  <aside class="notes"><p>Press 1: the setting that reproduces the week just shown. Press 2: the two that reclaim. Press 3: the rule that makes reclaim acceptable.</p><p>The second field, withinClusterQueue, lets a team's higher-priority job evict its own lower ones; the next slide uses it. An evicted job is suspended and queued again; whether it resumes or restarts depends on the job. There is also a fair sharing mode that divides borrowed capacity by weights; name it and leave it. Source: Kueue documentation, Cluster Queue (preemption).</p></aside>
 </section>
 
 <section class="slide" data-label="Job priority" id="a-workload-priority-orders-a-teams-own-jobs" data-lo="LO2">
-  <div class="kicker">Priority for jobs, not for pods</div>
-  <h2>A workload priority orders a team's jobs and decides which of them may evict which</h2>
+  <div class="kicker">Priority for jobs</div>
+  <h2>A workload priority decides which of a team's jobs goes first</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="WorkloadPriorityClass, and the job's labels"><code class="language-yaml">apiVersion: kueue.x-k8s.io/v1beta2
-kind: WorkloadPriorityClass
-metadata:
-  name: nightly
+    <pre class="code s" data-file="the class, and the job's labels"><code class="language-yaml">kind: WorkloadPriorityClass
+metadata: {name: nightly}
 value: 1000
 ---
 metadata:
   labels:
     kueue.x-k8s.io/queue-name: records
     kueue.x-k8s.io/priority-class: nightly</code></pre>
-    <ul class="bullets small">
-      <li>A higher value is admitted earlier from the queue.</li>
-      <li>With <code>withinClusterQueue: LowerPriority</code>, it may evict the team's own lower jobs.</li>
-      <li>It does not set the pods' priority: Day 4's priority classes act at the scheduler.</li>
+    <ul class="bullets">
+      <li class="frag">A higher value is admitted earlier.</li>
+      <li class="frag">It may evict the team's own lower jobs.</li>
+      <li class="frag">It sets no priority on pods: that is Day 4.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The same value is used by reclaimWithinCohort: LowerPriority and orders borrowers inside a cohort. Keep it apart from pod priority: a job may have both, and they answer different questions (whose turn in the queue, and which running pod the scheduler may evict). This is how the starved four-device job of session 1 gets its turn. Source: Kueue documentation, Workload Priority Class.</p></aside>
+  <aside class="notes"><p>Press 1: whose turn in the queue. Press 2: eviction inside one team, with withinClusterQueue: LowerPriority from the slide before. Press 3: keep it apart from pod priority; a job may have both, and they answer different questions.</p><p>The same value is used by reclaimWithinCohort: LowerPriority and orders borrowers inside a cohort. This is how the starved four-device job of session 1 gets its turn. Source: Kueue documentation, Workload Priority Class.</p></aside>
 </section>
 
 <section class="slide" data-label="Three policies" id="three-policies-one-week" data-lo="LO2">
   <div class="kicker">The measured comparison</div>
-  <h2>Borrowing with reclaim kept the guarantees and the utilisation</h2>
+  <h2>What does reclaim cost?</h2>
   <table class="t small">
-    <tr><th>Policy</th><th class="num">letters-dev median wait</th><th class="num">imaging median wait</th><th class="num">Nights late</th><th class="num">Utilisation</th><th class="num">Work lost</th></tr>
+    <tr><th>Policy</th><th class="num">letters-dev, median wait</th><th class="num">imaging, median wait</th><th class="num">Nights late</th><th class="num">Utilisation</th><th class="num">Work lost</th></tr>
     <tr><td>No queues</td><td class="num">93 min</td><td class="num">154 min</td><td class="num">0</td><td class="num">53.6%</td><td class="num">0</td></tr>
     <tr><td>Fixed quotas</td><td class="num">12 min</td><td class="num">282 min</td><td class="num">7</td><td class="num">42.1%</td><td class="num">0</td></tr>
-    <tr class="hl"><td>Borrowing and reclaim</td><td class="num">2 min</td><td class="num">188 min</td><td class="num">0</td><td class="num">55.7%</td><td class="num">21.2 device-hours</td></tr>
+    <tr><td>Borrowing and reclaim</td><td class="num frag" data-frag="a">2 min</td><td class="num frag" data-frag="a">188 min</td><td class="num frag" data-frag="a">0</td><td class="num frag" data-frag="a">55.7%</td><td class="num frag" data-frag="b">21.2 device-hours</td></tr>
   </table>
-  <div class="cols cols-2 gap-s mt-s">
+  <div class="cols cols-2 gap-s mt-s frag">
     <div class="stat center"><div class="big">157</div><div class="lbl">evictions in the week</div></div>
     <div class="stat center"><div class="big">3.9%</div><div class="lbl">of the week's work done twice</div></div>
   </div>
-  <aside class="notes"><p>From lab 2.2. The third row beats both others on every column but one: work lost. Imaging pays for borrowing with restarts, and its median wait is between the two other policies. Say who decides: this table goes to the platform lead and the three team leads; the platform engineer brings the numbers, not the verdict.</p></aside>
+  <aside class="notes"><p>Press 1: the third row keeps the guarantees and the utilisation. Before press 2, ask for a guess at the last column. Press 2: the work lost. Press 3: the same loss as evictions and as a share.</p><p>From lab 2.2. Imaging pays for borrowing with restarts, and its median wait is between the two other policies. Say who decides: this table goes to the platform lead and the three team leads; the platform engineer brings the numbers, not the verdict.</p></aside>
 </section>
 
-<section class="slide" data-label="Quotas add up" id="a-guarantee-needs-quotas-that-add-up" data-lo="LO2">
+<section class="slide" data-label="The sum" id="a-guarantee-needs-quotas-that-add-up" data-lo="LO2">
   <div class="kicker">The sum of the nominal quotas</div>
-  <h2>A guarantee holds only if the cohort's nominal quotas add up to its devices</h2>
+  <h2>Six devices: what if the quotas add up to seven, or five?</h2>
   <table class="t small">
-    <tr><th>Quotas on six devices</th><th class="num">Sum</th><th>What happens</th></tr>
-    <tr class="hl"><td>3 / 1 / 2</td><td class="num">6</td><td>every team can always get its quota back</td></tr>
-    <tr><td>4 / 1 / 2</td><td class="num">7</td><td>imaging on 4 is inside its quota; the night run finds no borrower to evict and waits</td></tr>
-    <tr><td>3 / 1 / 1</td><td class="num">5</td><td>one device is in no quota, so no queued job is admitted onto it</td></tr>
+    <tr><th>Quotas</th><th class="num">Sum</th><th>What happens</th></tr>
+    <tr><td>3, 1, 2</td><td class="num">6</td><td class="frag">every team can get its quota back</td></tr>
+    <tr><td>4, 1, 2</td><td class="num">7</td><td class="frag">imaging on 4 borrows nothing; the night run waits</td></tr>
+    <tr><td>3, 1, 1</td><td class="num">5</td><td class="frag">one device is in no quota and idles</td></tr>
   </table>
-  <div class="callout tip mt"><b>Check the sum whenever a device is added or fails.</b> A failed device turns 6 into 5, and one team's guarantee into a hope.</div>
-  <aside class="notes"><p>Admission counts quota, not devices. A sum above the devices promises more than exists, and the same overcommitment brings back the partly placed jobs of session 3. A sum below wastes capacity that no queue may use. Ask who owns the sum: the platform engineer, reviewed whenever the fleet changes.</p></aside>
+  <div class="callout tip mt frag"><b>Check the sum whenever a device is added or fails.</b></div>
+  <aside class="notes"><p>Press 1: the sum that works. Before press 2, ask what the night run finds when imaging holds its four. Press 2: nobody to evict, so it waits. Press 3: the opposite error wastes a device. Press 4: a failed device turns 6 into 5, and one team's guarantee into a hope.</p><p>Admission counts quota, not devices. A sum above the devices promises more than exists, and it can bring back partly placed jobs, the subject of session 3. The platform engineer owns the sum and reviews it whenever the fleet changes.</p></aside>
 </section>
 
 <section class="slide" data-label="The price" id="the-borrower-pays-in-restarts" data-lo="LO2">
   <div class="kicker">What eviction costs</div>
   <h2>The borrower pays in restarts, and can pay less</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-coral"><h4>Without checkpoints</h4><p class="small mb0">An evicted job starts from zero. A three-hour job evicted after two hours lost two device-hours for each device.</p></div>
-    <div class="card c-teal"><h4>With checkpoints</h4><p class="small mb0">It resumes from the last one. The loss is the minutes since the checkpoint.</p></div>
-    <div class="card c-purple"><h4>With a borrowing limit</h4><p class="small mb0">Fewer borrowed devices, fewer evictions, longer waits. A dial, not a fix.</p></div>
+    <div class="card c-coral frag"><h4>Start again</h4><p class="small mb0">An evicted job loses all its work so far.</p></div>
+    <div class="card c-teal frag"><h4>Save the state</h4><p class="small mb0">From a <dfn data-term="training checkpoint">training checkpoint</dfn>, a saved state of the model, it loses only the minutes since.</p></div>
+    <div class="card c-purple frag"><h4>Borrow less</h4><p class="small mb0">Fewer evictions, longer waits.</p></div>
   </div>
-  <div class="callout tip mt"><b>Tell the borrower.</b> A job that runs on borrowed quota should know it: checkpoint often, or wait for its own quota.</div>
-  <aside class="notes"><p>The replay restarts every evicted job from zero, which is the worst case and the honest default. Do not confuse this with the activation checkpointing of AE-206, which trades recomputation for memory inside one step: here a checkpoint is the saved state of the model and optimiser that an evicted job resumes from, and this is where it earns its keep. The stretch task sets a borrowing limit of one for imaging: participants see evictions fall and the four-device jobs stop again, since three plus one is four only when the cohort has a spare device.</p></aside>
+  <div class="callout tip mt frag"><b>Tell the borrower</b> when its job runs on borrowed quota.</div>
+  <aside class="notes"><p>Press 1: the worst case, which the replay assumes; after two hours, two device-hours for each device. Before press 2, ask how a team could lose less. Press 2: checkpoints. Press 3: a limit, a dial and not a fix. Press 4: the borrower can then choose to save often or to wait for its own quota.</p><p>Activation checkpointing is something else: it trades recomputation for memory inside one training step (AE-206 has the depth). Here a checkpoint is the saved state of the model and optimiser. The stretch task sets a borrowing limit of one for imaging: participants see evictions fall and the four-device jobs stop again, since three plus one is four only when the cohort has a spare device.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint interval" id="choose-how-often-a-borrower-saves" data-lo="LO2">
-  <div class="kicker">How often a borrower should save</div>
-  <h2>Save often enough that an eviction costs little, and rarely enough that saving costs little</h2>
-  <pre class="code" data-file="Young's approximation"><code class="language-text">interval ≈ √( 2 × time to write a checkpoint × mean time between evictions )</code></pre>
+<section class="slide" data-label="How often" id="choose-how-often-a-borrower-saves" data-lo="LO2">
+  <div class="kicker">The interval between saves</div>
+  <h2>How often should a borrower save?</h2>
+  <pre class="code frag" data-file="Young's approximation"><code class="language-text">interval ≈ √( 2 × time to write × mean time between evictions )</code></pre>
   <table class="t small mt-s">
-    <tr><th class="num">Time to write</th><th class="num">Mean time between evictions</th><th class="num">Interval</th><th class="num">Lost per eviction, on average</th></tr>
-    <tr><td class="num">1 min</td><td class="num">6 h</td><td class="num">about 27 min</td><td class="num">about 13 min</td></tr>
-    <tr class="hl"><td class="num">1 min</td><td class="num">2 h</td><td class="num">about 15 min</td><td class="num">about 8 min</td></tr>
+    <tr><th class="num">Time to write</th><th class="num">Mean time between evictions</th><th class="num">Interval</th><th class="num">Lost per eviction</th></tr>
+    <tr><td class="num">1 min</td><td class="num">6 h</td><td class="num frag" data-frag="b">about 27 min</td><td class="num frag" data-frag="b">about 13 min</td></tr>
+    <tr><td class="num">1 min</td><td class="num">2 h</td><td class="num frag" data-frag="c">about 15 min</td><td class="num frag" data-frag="c">about 8 min</td></tr>
   </table>
-  <p class="small mt-s">An eviction lands on average half an interval after the last save. More borrowing brings more evictions, and a shorter interval.</p>
-  <aside class="notes"><p>Young (1974), A first order approximation to the optimum checkpoint interval. Multiply the loss by the job's devices: a four-device job evicted every two hours loses about 30 device-minutes per eviction, plus the time to reload. The replay restarts from zero, the worst case; this slide is the design that moves the 21.2 device-hours down. Source: J. W. Young, Communications of the ACM 17(9), 1974.</p></aside>
+  <p class="small mt-s frag">On average, half an interval is lost.</p>
+  <aside class="notes"><p>Ask for a guess for the first row: one minute to save, an eviction every six hours. Press 1: the formula balances the cost of saving against the cost of losing. Press 2: the first row. Press 3: more evictions, a shorter interval. Press 4: where the last column comes from; on average an eviction lands halfway between two saves.</p><p>Multiply the loss by the job's devices: a four-device job evicted every two hours loses about 30 device-minutes per eviction, plus the time to reload. The replay restarts from zero; this slide is the design that moves the 21.2 device-hours down. Source: J. W. Young, A first order approximation to the optimum checkpoint interval, Communications of the ACM 17(9), 1974.</p></aside>
 </section>
 
 <section class="slide" id="check-borrowing-needs-reclaim" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
   <h2>The lender comes back</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">Records (quota 2) is idle. Imaging (quota 3) runs jobs on 5 devices. The nightly run arrives and needs 2 devices; none is free. All queues set <code>reclaimWithinCohort: Any</code>. What happens?</p>
+    <p class="lead">Imaging (quota 3) uses 5 devices. Records (quota 2) was idle; its nightly run now needs 2, and none is free. All queues set <code>reclaimWithinCohort: Any</code>. What happens?</p>
     <div class="opts">
       <div class="opt" data-ok>Imaging jobs holding borrowed devices are evicted until 2 are free</div>
       <div class="opt" data-why="Assumes reclaim means waiting politely: that is the behaviour of Never, and it made the nightly run late">The nightly run waits until an imaging job finishes</div>
       <div class="opt" data-why="Assumes eviction can reach inside a quota: imaging keeps the 3 devices of its own nominal quota">All five imaging jobs are evicted and queued again</div>
       <div class="opt" data-why="Confuses reclaim with borrowing: records is inside its own quota and borrows nothing">The nightly run borrows two devices from letters-dev</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Records is inside its nominal quota and imaging is two above its own. Reclaim evicts borrowers, most recent first, only until the lender's request fits.</div>
+    <div class="callout tip why"><b>Why.</b> Imaging is two above its quota. Reclaim evicts borrowers only until the lender's request fits.</div>
   </div>
   <aside class="notes"><p>Answer: the first option. If someone asks which imaging jobs go: the replay evicts the lowest priority and most recently started first, so that the least work is lost. Real controllers have their own ordering; read it before you rely on it.</p></aside>
 </section>
@@ -389,135 +373,119 @@ metadata:
 <!-- ======================= SESSION 3 ======================= -->
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" data-label="All or none" id="a-distributed-job-needs-all-its-workers" data-lo="LO2">
-  <div class="kicker">Gang placement</div>
-  <h2>Three of four workers train nothing</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>A distributed training job starts when <b>every</b> worker has joined.</li>
-      <li>A worker that waits for its peers still <b>holds its device</b>.</li>
-      <li>The scheduler places pods <b>one at a time</b>. It does not know that four pods are one job.</li>
-      <li>Two such jobs, submitted together, share out the devices between them.</li>
-    </ul>
-    <div class="stack">
-      <div class="card c-coral flat"><h4>Partly placed</h4><p class="small mb0">Devices held, nothing produced, nothing failing. No alert fires.</p></div>
-      <div class="card c-teal flat"><h4>All or nothing</h4><p class="small mb0">The group is placed together, or not at all.</p></div>
-    </div>
-  </div>
-  <aside class="notes"><p>Gang scheduling is the old name from batch systems. It is one of the eight requirements the conformance checklist marks as a must: the platform has to run at least one solution that gives all-or-nothing scheduling for distributed workloads. The dangerous property of a partly placed job is that it looks healthy: pods are Running.</p></aside>
+<section class="slide" data-label="Three of four" id="a-distributed-job-needs-all-its-workers" data-lo="LO2">
+  <div class="kicker">Distributed training</div>
+  <h2>Three of a job's four workers are running. How much does it train?</h2>
+  <ul class="bullets">
+    <li class="frag"><b>Nothing.</b> Training starts when every worker has joined.</li>
+    <li class="frag">The three still <b>hold their devices</b>, and no alert fires.</li>
+    <li class="frag">The scheduler places pods one at a time; it sees no job.</li>
+    <li class="frag"><dfn>Gang scheduling</dfn> places the whole group together, or not at all.</li>
+  </ul>
+  <aside class="notes"><p>Ask the heading's question; some will say three quarters. Press 1: nothing. Press 2: the cost, and why nobody notices: the pods are Running. Press 3: why it happens: nothing tells the scheduler that four pods are one job. Press 4: the name of the remedy.</p><p>The name comes from batch systems. It is one of the eight requirements the conformance checklist marks as a must: the platform has to run at least one solution that gives all-or-nothing scheduling for distributed workloads.</p></aside>
 </section>
 
-<section class="slide" data-label="The deadlock" id="two-jobs-six-devices-nothing-runs" data-lo="LO2">
-  <div class="kicker">Lab 2.3, before</div>
-  <h2>Two jobs, six devices: each holds three and waits for ever</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="kubectl get jobs -n imaging-train"><code class="language-text">NAME        STATE   WORKERS
+<section class="slide" data-label="Two jobs" id="two-jobs-six-devices-nothing-runs" data-lo="LO2">
+  <div class="kicker">Pods placed in order of arrival</div>
+  <h2>Two four-worker jobs, six free devices</h2>
+  <div class="cols cols-2 mid">
+    <pre class="code s frag" data-file="kubectl get jobs -n imaging-train"><code class="language-text">NAME        STATE   WORKERS
 segment-a   Stuck   3/4
 segment-b   Stuck   3/4</code></pre>
-    <div class="stack">
-      <div class="stat center"><div class="big">6 held, 0 training</div><div class="lbl">eight devices asked, six free, pods placed in order of arrival</div></div>
-    </div>
+    <div class="stat center frag"><div class="big">6 held, 0 training</div><div class="lbl">for ever</div></div>
   </div>
-  <div class="callout warn mt"><b>Nothing will free a device.</b> Each job waits for a worker that only the other job's exit could make room for.</div>
-  <aside class="notes"><p>From lab 2.3, step 1. The pods of the two jobs reach the scheduler interleaved, so each job gets three of the six free devices. On a real cluster the split varies with timing; the deadlock does not need an even split, only that neither job gets all four. Ask how this would be noticed in production: by a person, days later, wondering why a job makes no progress.</p></aside>
+  <div class="callout warn mt frag"><b>This is a <dfn>deadlock</dfn>.</b> Each job waits for a device that the other holds.</div>
+  <aside class="notes"><p>Ask for a prediction: how many workers does each job have after a minute? Press 1: three each. Press 2: what that is worth. Press 3: its name, and why no time will cure it.</p><p>From lab 2.3, step 1. The pods of the two jobs reach the scheduler interleaved, so each job gets three of the six free devices. On a real cluster the split varies with timing; the deadlock does not need an even split, only that neither job gets all four. In production a person notices, days later, wondering why a job makes no progress.</p></aside>
 </section>
 
-<section class="slide" data-label="Admission as a unit" id="admission-as-a-unit" data-lo="LO2">
-  <div class="kicker">Lab 2.3, after</div>
-  <h2>Through the queue, one job gets four workers and the other holds nothing</h2>
-  <pre class="code s" data-file="kubectl get jobs -n imaging-train"><code class="language-text">NAME        QUEUE     STATE       WORKERS   MESSAGE
+<section class="slide" data-label="Through a queue" id="admission-as-a-unit" data-lo="LO2">
+  <div class="kicker">The same six devices</div>
+  <h2>The same two jobs, sent through a queue with a quota of 6</h2>
+  <pre class="code s frag" data-file="kubectl get jobs -n imaging-train"><code class="language-text">NAME        QUEUE     STATE       WORKERS   MESSAGE
 segment-a   imaging   Running     4/4
 segment-b   imaging   Suspended   0/4       insufficient unused quota … 2 more needed</code></pre>
-  <div class="cols cols-2 gap-s mt-s">
-    <div class="card c-teal flat"><h4>One label on the job</h4><p class="small mb0"><code>kueue.x-k8s.io/queue-name: imaging</code>. The job is created suspended.</p></div>
-    <div class="card c-purple flat"><h4>Then it is the second job's turn</h4><p class="small mb0">When segment-a finishes, its quota is free and segment-b starts with all four.</p></div>
-  </div>
-  <aside class="notes"><p>From lab 2.3, steps 3 and 4. The queue's quota is six, the number of free devices, so whatever is admitted can really be placed. Both jobs train, one after the other, where before neither did: for a distributed job, waiting is cheaper than holding.</p></aside>
+  <ul class="bullets mt-s">
+    <li class="frag">One label does it: <code>kueue.x-k8s.io/queue-name: imaging</code>.</li>
+    <li class="frag">Then segment-b has its turn.</li>
+  </ul>
+  <aside class="notes"><p>Ask what the same listing shows this time. Press 1: one job with four workers, the other with none and nothing held. Press 2: what the team had to change. Press 3: the second job's turn.</p><p>From lab 2.3, steps 3 and 4. The queue's quota is the number of free devices, so whatever is admitted can really be placed. Both jobs train, one after the other, where before neither did: for a distributed job, waiting is cheaper than holding.</p></aside>
 </section>
 
 <section class="slide" data-label="Ready or requeued" id="a-job-whose-pods-are-not-ready-goes-back" data-lo="LO2">
   <div class="kicker">A safety net for admission</div>
-  <h2>If an admitted job's pods are not all ready in time, the queue takes the job back</h2>
+  <h2>If a job's pods are not all ready in time, the queue takes it back</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Kueue configuration (part)"><code class="language-yaml">waitForPodsReady:
   timeout: 10m
   blockAdmission: false
   requeuingStrategy:
-    timestamp: Eviction
     backoffBaseSeconds: 60
     backoffLimitCount: 5</code></pre>
     <ul class="bullets small">
-      <li>After the timeout the job is <b>evicted and requeued</b>, and its devices are free.</li>
-      <li>Requeues back off from 60 s to an hour; after five, the job is deactivated.</li>
-      <li><code>blockAdmission: true</code> admits one job at a time.</li>
+      <li class="frag">After the timeout the job is <b>evicted and requeued</b>.</li>
+      <li class="frag">It waits longer before each try; after five it is switched off.</li>
+      <li class="frag"><code>blockAdmission: true</code> admits one job at a time.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The default timeout is 30 minutes; ten is a choice for a platform whose pods pull large images. This is the second card of the next slide in configuration form. Blocking admission removes the deadlock entirely and slows admission to one job at a time, which suits few large jobs, not many small ones. Source: Kueue documentation, Setup All-or-nothing with ready Pods.</p></aside>
+  <aside class="notes"><p>Press 1: what the timeout does. Press 2: the back-off, from 60 seconds up to an hour. Press 3: the stricter setting, which removes the deadlock entirely and suits few large jobs, not many small ones.</p><p>The default timeout is 30 minutes; ten is a choice for a platform whose pods pull large images. Source: Kueue documentation, Setup All-or-nothing with ready Pods.</p></aside>
 </section>
 
-<section class="slide" data-label="What admission cannot see" id="quota-is-not-placement" data-lo="LO2">
-  <div class="kicker">The limit of the method</div>
-  <h2>Admission by quota is all-or-nothing only while the quota is honest</h2>
+<section class="slide" data-label="A quota of 8" id="quota-is-not-placement" data-lo="LO2">
+  <div class="kicker">Quota and devices</div>
+  <h2>What if the quota says 8 and only 6 devices are free?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-coral"><h4>Quota above capacity</h4><p class="small mb0">A quota of 8 on 6 free devices admits both jobs. The pods cannot all be placed: the deadlock is back.</p></div>
-    <div class="card c-teal"><h4>Wait for pods to be ready</h4><p class="small mb0">The queueing controller can evict and requeue a job whose pods are not all running within a timeout.</p></div>
-    <div class="card c-purple"><h4>Gang in the scheduler</h4><p class="small mb0">A pod group with a minimum count: the scheduler binds the group together or not at all.</p></div>
+    <div class="card c-coral frag"><h4>Both are admitted</h4><p class="small mb0">The deadlock is back.</p></div>
+    <div class="card c-teal frag"><h4>The queue corrects it</h4><p class="small mb0">After the timeout, one job is evicted and requeued.</p></div>
+    <div class="card c-purple frag"><h4>The scheduler prevents it</h4><p class="small mb0">It places a pod group together or not at all.</p></div>
   </div>
-  <div class="callout note mt"><b>Two layers.</b> Admission decides whose turn it is; a gang-aware scheduler guarantees the placement. Mature platforms use both.</div>
-  <aside class="notes"><p>The stretch task of the lab is the first card. The second is the waitForPodsReady setting of Kueue, with a timeout and a requeue strategy. The third exists in several forms: Volcano and KAI Scheduler have had it for years, and Kubernetes itself now has a PodGroup API with a gang policy and a minimum count; in v1.37 it is beta and switched off by default. Maturity is perishable: check the feature gate before you design on it. Sources: Kueue documentation, all-or-nothing with ready pods; Kubernetes documentation, Gang scheduling.</p></aside>
+  <div class="callout note mt frag"><b>Two layers.</b> Admission decides the turn; a gang-aware scheduler guarantees the placement.</div>
+  <aside class="notes"><p>Ask what happens to segment-a and segment-b now. Press 1: admission trusts the quota, so both go in, and their pods cannot all be placed. Press 2: the safety net of the slide before. Press 3: a gang in the scheduler itself. Press 4: mature platforms use both layers.</p><p>The stretch task of the lab is the first card. The third exists in several forms: Volcano and KAI Scheduler have had it for years, and Kubernetes itself now has a PodGroup API with a gang policy and a minimum count; in v1.37 it is beta and switched off by default. Maturity changes: check the feature gate before you design on it. Sources: Kueue documentation, all-or-nothing with ready pods; Kubernetes documentation, Gang scheduling.</p></aside>
 </section>
 
 <section class="slide" data-label="Start smaller" id="some-jobs-may-start-smaller" data-lo="LO2">
-  <div class="kicker">Not every multi-pod job is a gang</div>
-  <h2>A job of independent pods may start smaller; synchronous training may not</h2>
+  <div class="kicker">Twenty pods, three free devices</div>
+  <h2>Must every job wait for all its pods?</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal"><h4>Independent pods</h4><p class="small mb0">Twenty evaluation shards. With <code>kueue.x-k8s.io/job-min-parallelism: "2"</code> the queue admits 3 pods when 3 devices are free; all twenty still run.</p></div>
-    <div class="card c-coral"><h4>Synchronous workers</h4><p class="small mb0">Four workers exchange gradients at every step. Three train nothing: all or none.</p></div>
+    <div class="card c-teal frag"><h4>Independent pods: no</h4><p class="small mb0">Twenty evaluation parts. With <code>kueue.x-k8s.io/job-min-parallelism: "2"</code>, three start now; all twenty still run.</p></div>
+    <div class="card c-coral frag"><h4>Synchronous workers: yes</h4><p class="small mb0">They exchange results at every step.</p></div>
   </div>
-  <div class="callout note mt"><b>Elastic training sits between</b>, if its code accepts a changing number of workers.</div>
-  <aside class="notes"><p>Partial admission is used only when the full parallelism does not fit, after borrowing and preemption are considered; completions stay the same. Ask the room to sort their own jobs: hyperparameter trials and evaluation shards are independent; data-parallel training is a gang. Source: Kueue documentation, Run a Kubernetes Job (partial admission).</p></aside>
+  <div class="callout note mt frag"><b>Elastic training sits between</b>, if its code accepts a changing number of workers.</div>
+  <aside class="notes"><p>Ask the room for one job of their own that could start with three pods of twenty. Press 1: independent pods. Press 2: workers that need each other. Press 3: the case between.</p><p>Partial admission is used only when the full parallelism does not fit, after borrowing and preemption are considered; completions stay the same. Hyperparameter trials and evaluation parts are independent; data-parallel training is a gang. Source: Kueue documentation, Run a Kubernetes Job (partial admission).</p></aside>
 </section>
 
 <section class="slide" data-label="The link" id="each-step-moves-the-gradients" data-lo="LO2">
-  <div class="kicker">Why workers want one rack</div>
-  <h2>Every training step sends about one and a half times the gradients through each worker's link</h2>
-  <pre class="code" data-file="ring all-reduce, per worker, per step"><code class="language-text">bytes sent ≈ 2 × (N − 1) ÷ N × size of the gradients</code></pre>
+  <div class="kicker">What workers send each other</div>
+  <h2>Every training step sends data between the workers</h2>
+  <pre class="code" data-file="per worker, per step"><code class="language-text">bytes sent ≈ 2 × (N − 1) ÷ N × size of the gradients</code></pre>
   <table class="t small mt-s">
-    <tr><th>1 billion parameters, 16-bit gradients (2 GB), 4 workers: 3 GB a step</th><th class="num">Time on the link</th></tr>
-    <tr><td>400 Gbit/s inside a rack</td><td class="num">0.06 s</td></tr>
-    <tr class="hl"><td>25 Gbit/s between racks</td><td class="num">about 1 s</td></tr>
+    <tr><th>1 billion parameters, 2 GB of gradients, 4 workers</th><th class="num">Time on the link</th></tr>
+    <tr><td>400 Gbit/s inside a rack</td><td class="num frag">0.06 s</td></tr>
+    <tr><td>25 Gbit/s between racks</td><td class="num frag">about 1 s</td></tr>
   </table>
-  <p class="small mt-s">A step that computes for half a second nearly triples on the slow link. Placement, not the device, sets the speed.</p>
-  <aside class="notes"><p>Illustrative links; read your own fabric's numbers. Real training overlaps communication with computation, which narrows the gap without closing it on a link sixteen times slower. Independent trials send nothing between pods, which is why the same platform offers both required and preferred topology.</p></aside>
+  <p class="small mt-s frag">A half-second step nearly triples on the slow link.</p>
+  <aside class="notes"><p>Gradients are the corrections each worker has computed; the workers add them up before the next step. Work the formula first: with four workers each sends one and a half times 2 GB, so 3 GB a step. Then ask for a guess for each link. Press 1: inside a rack. Press 2: between racks. Press 3: placement, not the device, now sets the speed.</p><p>The formula is ring all-reduce with 16-bit gradients. Illustrative links; read your own fabric's numbers. Real training overlaps communication with computation, which narrows the gap without closing it on a link sixteen times slower. Independent trials send nothing between pods.</p></aside>
 </section>
 
-<section class="slide" data-label="Topology" id="required-or-preferred-topology" data-lo="LO2">
-  <div class="kicker">Topology-aware placement</div>
-  <h2>Workers that talk all the time want one rack</h2>
-  <div class="cols cols-2">
-    <table class="t small">
-      <tr><th>Request on the pod template</th><th>With 3 devices free in each of two racks</th></tr>
-      <tr><td>None</td><td>Runs now, across both racks</td></tr>
-      <tr><td><code>podset-preferred-topology</code></td><td>Runs now, packed as tightly as it can be</td></tr>
-      <tr class="hl"><td><code>podset-required-topology</code></td><td>Waits: no rack has 4 free devices</td></tr>
-    </table>
-    <ul class="bullets">
-      <li>The level is a <b>node label</b>: rack, block, zone.</li>
-      <li><b>Required</b> trades waiting for speed.</li>
-      <li><b>Preferred</b> trades speed for starting.</li>
-      <li>The team that owns the job chooses; the platform offers both.</li>
-    </ul>
-  </div>
-  <aside class="notes"><p>From lab 2.3, step 5: six devices are free and the job with a required rack is suspended with the message that no domain has four free devices. Whether waiting is right depends on the job: workers that exchange gradients every step lose much on a slow link, independent trials lose nothing. The annotations are those of Kueue's topology-aware scheduling, a beta feature in the release checked for this course. Source: Kueue documentation, Topology Aware Scheduling.</p></aside>
+<section class="slide" data-label="Start or wait" id="required-or-preferred-topology" data-lo="LO2">
+  <div class="kicker">Four workers; two racks, three free devices each</div>
+  <h2>Start now across racks, or wait for one rack?</h2>
+  <p class="small">The map of racks and zones is the cluster's <dfn>topology</dfn>.</p>
+  <table class="t small">
+    <tr><th>Request on the pod template</th><th>What happens</th></tr>
+    <tr><td>None</td><td class="frag">Runs now, across both racks</td></tr>
+    <tr><td><code>podset-preferred-topology</code></td><td class="frag">Runs now, packed tightly</td></tr>
+    <tr><td><code>podset-required-topology</code></td><td class="frag">Waits for one rack</td></tr>
+  </table>
+  <div class="callout note mt frag"><b>An early start or a fast link:</b> the job's team chooses.</div>
+  <aside class="notes"><p>Ask what each request does here, before each press. Press 1: no request. Press 2: preferred. Press 3: required. Press 4: the trade, and who makes it.</p><p>From lab 2.3, step 5: six devices are free and the job with a required rack is suspended with the message that no domain has four free devices. Whether waiting is right depends on the job: workers that exchange gradients every step lose much on a slow link, independent trials lose nothing. The annotations are those of Kueue's topology-aware scheduling, a beta feature in the release checked for this course. Source: Kueue documentation, Topology Aware Scheduling.</p></aside>
 </section>
 
 <section class="slide" data-label="Topology levels" id="the-platform-declares-its-topology-once" data-lo="LO2">
   <div class="kicker">What the platform declares</div>
-  <h2>The platform declares its topology levels once, and a flavour points at them</h2>
+  <h2>The topology is declared once; a flavour points at it</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Topology and ResourceFlavor (part)"><code class="language-yaml">kind: Topology
-metadata:
-  name: datacentre
+metadata: {name: datacentre}
 spec:
   levels:
   - nodeLabel: platform.example/block
@@ -525,31 +493,28 @@ spec:
   - nodeLabel: kubernetes.io/hostname
 ---
 kind: ResourceFlavor
-metadata:
-  name: large
-spec:
-  topologyName: datacentre</code></pre>
+spec: {topologyName: datacentre}</code></pre>
     <ul class="bullets small">
-      <li>Levels run from the widest to one node.</li>
-      <li>A job names a level by its label: <code>podset-required-topology: platform.example/rack</code>.</li>
-      <li>A wrong rack label places jobs wrongly and silently: label nodes from the inventory, not by hand.</li>
+      <li class="frag">Levels run from the widest to one node.</li>
+      <li class="frag">A job names a level by its label.</li>
+      <li class="frag">A wrong rack label misplaces jobs silently: label nodes from the inventory.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The label in a job's annotation must be one of the levels of the flavour's topology. Who writes node labels is the same question as in session 4, for a different reason: here a wrong label costs speed, there it costs compliance. Source: Kueue documentation, Topology Aware Scheduling.</p></aside>
+  <aside class="notes"><p>Press 1: the order of the levels. Press 2: how a job uses one. Press 3: the failure nobody sees.</p><p>The label in a job's annotation must be one of the levels of the flavour's topology. Who writes node labels comes back in session 4, for a different reason: here a wrong label costs speed, there it costs compliance. Source: Kueue documentation, Topology Aware Scheduling.</p></aside>
 </section>
 
 <section class="slide" id="check-partly-placed" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
   <h2>Reading a job that makes no progress</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">A four-worker training job has shown 3 of 4 pods Running for two hours and has written no checkpoint. The cluster has no free device. What is the most likely state, and the fix?</p>
+    <p class="lead">A training job has shown 3 of 4 pods Running for two hours and saved nothing. No device is free. What is wrong, and the fix?</p>
     <div class="opts">
       <div class="opt" data-why="Reads Running pods as progress: workers of a distributed job idle until the last one joins">It is training slowly on three workers; give it time</div>
       <div class="opt" data-why="Treats the symptom: a larger quota admits more jobs onto the same devices and makes partial placement more likely">It is short of quota; raise the team's nominal quota</div>
       <div class="opt" data-ok>It is partly placed and blocked; admit jobs all at once or not at all</div>
       <div class="opt" data-why="Blames a device for a scheduling state: a faulty device shows as a taint or a crashed pod, not as a missing worker">One device is faulty; taint it so that the pods move</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Three running pods and no progress is the signature of a job that waits for a worker it cannot get. The fix is at admission, before pods exist.</div>
+    <div class="callout tip why"><b>Why.</b> It waits for a worker it cannot get. Fix that before pods exist.</div>
   </div>
   <aside class="notes"><p>Answer: the third option. Add the operational point: a panel of jobs whose running pods are fewer than their parallelism for more than a few minutes is a cheap and valuable alert.</p></aside>
 </section>
@@ -561,77 +526,73 @@ spec:
 <!-- ======================= SESSION 4 ======================= -->
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" data-label="Classification first" id="classification-before-placement" data-lo="LO6">
-  <div class="kicker">Recall · FN-106: the data's classification decides where it may be processed</div>
-  <h2>The register's permitted zones come before the scheduler's search for room</h2>
-  <table class="t small">
-    <tr><th>Asset in the register</th><th>Classification</th><th>Permitted hosting zones</th></tr>
-    <tr><td>Patient letters and their source records</td><td>Restricted</td><td>authority-dc, sovereign-cloud</td></tr>
-    <tr><td>Imaging studies with patient identifiers</td><td>Restricted</td><td>authority-dc, sovereign-cloud</td></tr>
-    <tr><td>Outbreak surveillance line lists</td><td>Secret</td><td>authority-dc</td></tr>
-    <tr><td>Public imaging benchmark sets</td><td>Public</td><td>any</td></tr>
+<section class="slide" data-label="The register" id="classification-before-placement" data-lo="LO6">
+  <div class="kicker">Data rules come first</div>
+  <h2>A register says where each kind of data may run</h2>
+  <div class="callout recap"><b>Recap.</b> A <dfn data-term="data classification|classification">data classification</dfn> is a level set by the harm that disclosure could do: here Public, Restricted or Secret.</div>
+  <table class="t small mt-s">
+    <tr><th>Data</th><th>Level</th><th>Permitted places</th></tr>
+    <tr><td>Patient letters, identified images</td><td>Restricted</td><td class="frag" data-frag="a">authority-dc, sovereign-cloud</td></tr>
+    <tr><td>Outbreak line lists</td><td>Secret</td><td class="frag" data-frag="b">authority-dc</td></tr>
+    <tr><td>Public imaging benchmarks</td><td>Public</td><td class="frag" data-frag="c">any</td></tr>
   </table>
-  <div class="callout note mt"><b>The cluster's part.</b> The scheduler only finds room, so the register's zones must reach it as labels and a policy.</div>
-  <aside class="notes"><p>FN-106 taught the classification levels and when a copy abroad is a transfer, and AE-205 applied them service by service; do not teach them again. This session's own question is how a shared cluster enforces the register: node and namespace labels, who may write them, a policy that denies, and tests that prove it. The register is synthetic and owned by the data protection officer. The level names follow the national Data Classification Policy; the mapping from a level to permitted zones is this fictional authority's own decision, which a real one takes with its data office and, for personal data leaving the Kingdom, under the transfer regulation. Do not state what the law permits: say where the rule comes from and who signs it. National references: Data Classification Policy; Personal Data Protection Law and the Regulation on Personal Data Transfer Outside the Kingdom; NCA Cloud Cybersecurity Controls.</p></aside>
+  <div class="callout note mt-s frag"><b>The scheduler knows none of this.</b></div>
+  <aside class="notes"><p>The authority can use three places: its own data centre, a licensed provider inside the Kingdom, and a global cloud outside it. Ask which of the three suits each row. Press 1: Restricted data. Press 2: Secret data. Press 3: Public data. Press 4: the session's own question, how a shared cluster enforces this.</p><p>The recap line is all the room needs; depth is in FN-106. The register is synthetic and owned by the data protection officer. The level names follow the national Data Classification Policy; the mapping from a level to permitted places is this fictional authority's own decision, which a real one takes with its data office and, for personal data leaving the Kingdom, under the transfer regulation. Do not state what the law permits: say where the rule comes from and who signs it. National references: Data Classification Policy; Personal Data Protection Law and the Regulation on Personal Data Transfer Outside the Kingdom; NCA Cloud Cybersecurity Controls.</p></aside>
 </section>
 
 <section class="slide" data-label="Zones" id="three-hosting-zones-as-node-labels" data-lo="LO6">
   <div class="kicker">From a register to the cluster</div>
-  <h2>A hosting zone becomes a node label, and the register a namespace label</h2>
+  <h2>Each permitted place becomes a <dfn>hosting zone</dfn></h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>authority-dc</h4><p class="small mb0">The authority's own data centre. <code>dc-node-1</code>.</p></div>
-    <div class="card c-purple"><h4>sovereign-cloud</h4><p class="small mb0">A licensed provider inside the Kingdom. <code>sov-node-1</code>.</p></div>
-    <div class="card c-coral"><h4>global-cloud</h4><p class="small mb0">A region outside the Kingdom. <code>gc-node-1</code>.</p></div>
+    <div class="card c-teal"><h4>authority-dc</h4><p class="small mb0">Our data centre. <code>dc-node-1</code></p></div>
+    <div class="card c-purple"><h4>sovereign-cloud</h4><p class="small mb0">A licensed provider inside the Kingdom. <code>sov-node-1</code></p></div>
+    <div class="card c-coral"><h4>global-cloud</h4><p class="small mb0">Outside the Kingdom. <code>gc-node-1</code></p></div>
   </div>
-  <pre class="code s mt-s" data-file="the two labels a policy can read"><code class="language-yaml">node:       platform.example/hosting-zone: sovereign-cloud
+  <pre class="code s mt-s frag" data-file="two labels"><code class="language-yaml">node:       platform.example/hosting-zone: sovereign-cloud
 namespace:  platform.example/data-classification: restricted</code></pre>
-  <aside class="notes"><p>Two labels carry the whole control: what the data in this namespace is, and what this node is. Both must be true for the control to mean anything, so who may write them is part of the design: tenants do not label nodes or their own namespace's classification.</p></aside>
+  <aside class="notes"><p>Say that the cluster knows neither the place of a node nor the level of a team's data, and ask where each could be written down. Press 1: one label on the node, one on the namespace.</p><p>Two labels carry the whole control: what the data in this namespace is, and where this node stands. Both must be true for the control to mean anything.</p></aside>
 </section>
 
 <section class="slide" data-label="Who labels" id="who-may-write-the-two-labels" data-lo="LO6">
-  <div class="kicker">The control is only as good as its labels</div>
-  <h2>Whoever can write a zone or a classification label can move Restricted data</h2>
+  <div class="kicker">Guarding the labels</div>
+  <h2>Whoever can write these labels can move Restricted data</h2>
   <table class="t small">
     <tr><th>Label</th><th>Must not be written by</th><th>How</th></tr>
-    <tr><td>zone, on a node</td><td>the node itself</td><td>a key under <code>node-restriction.kubernetes.io/</code>, which no kubelet may set</td></tr>
-    <tr><td>zone, on a node</td><td>tenants</td><td>no tenant role may update nodes</td></tr>
-    <tr class="hl"><td>classification, on a namespace</td><td>the namespace's own team</td><td>only the platform updates namespaces; a policy refuses a change that lowers the level</td></tr>
+    <tr><td>zone, on a node</td><td class="frag" data-frag="a">the node's own agent</td><td class="frag" data-frag="a">a key under <code>node-restriction.kubernetes.io/</code></td></tr>
+    <tr><td>zone, on a node</td><td class="frag" data-frag="b">tenants</td><td class="frag" data-frag="b">no role to update nodes</td></tr>
+    <tr><td>level, on a namespace</td><td class="frag" data-frag="c">the namespace's own team</td><td class="frag" data-frag="c">only the platform updates namespaces</td></tr>
   </table>
-  <aside class="notes"><p>A kubelet may set labels on its own node outside the kubernetes.io namespace, so a compromised or misconfigured node could call itself sovereign-cloud under the lab's key. The NodeRestriction admission plugin reserves the node-restriction.kubernetes.io/ prefix for administrators, and the Kubernetes documentation recommends it for labels used to isolate workloads. The lab keeps the shorter key for readability. Sources: Kubernetes documentation, Admission Control (NodeRestriction); Assigning Pods to Nodes.</p></aside>
+  <aside class="notes"><p>Before each press, ask who could profit from changing this label, or change it by mistake. Press 1: the node itself. Press 2: a tenant. Press 3: the team that owns the namespace; a policy can also refuse a change that lowers the level.</p><p>A kubelet, the agent on each node, may set labels on its own node outside the kubernetes.io namespace, so a compromised or misconfigured node could call itself sovereign-cloud under the lab's key. The NodeRestriction admission plugin reserves the node-restriction.kubernetes.io/ prefix for administrators, and the Kubernetes documentation recommends it for labels used to isolate workloads. The lab keeps the shorter key for readability. Sources: Kubernetes documentation, Admission Control (NodeRestriction); Assigning Pods to Nodes.</p></aside>
 </section>
 
-<section class="slide" data-label="By default" id="by-default-it-lands-where-there-is-room" data-lo="LO6">
-  <div class="kicker">Lab 2.4, before any rule</div>
-  <h2>With no rule, patient letters were drafted outside the Kingdom</h2>
+<section class="slide" data-label="Without a rule" id="by-default-it-lands-where-there-is-room" data-lo="LO6">
+  <div class="kicker">Nodes labelled, no rule yet</div>
+  <h2>The letter assistant is deployed. Where does it land?</h2>
   <div class="cols cols-2 mid">
-    <pre class="code s" data-file="kubectl get pods -n letters"><code class="language-text">NAME            STATUS    NODE
+    <pre class="code s frag" data-file="kubectl get pods -n letters"><code class="language-text">NAME            STATUS    NODE
 letters-ksfmj   Running   gc-node-1</code></pre>
-    <ul class="bullets">
-      <li>The deployment said nothing about placement.</li>
-      <li><code>gc-node-1</code> had room.</li>
-      <li>Nothing failed and <b>nothing warned</b>.</li>
-    </ul>
+    <p class="frag"><b>Outside the Kingdom.</b> That node had room. Nothing failed and nothing warned.</p>
   </div>
-  <div class="callout warn mt"><b>A placement rule nobody enforces is a wish.</b> The honest tenant forgets a selector; the cluster must refuse.</div>
-  <aside class="notes"><p>From lab 2.4, step 3. Make the point without drama: this is not an attack, it is a default. The letter-assistant team did nothing wrong by their own lights. The platform's job is to make the wrong placement impossible to request.</p></aside>
+  <div class="callout warn mt frag"><b>The honest tenant forgets;</b> the cluster must refuse.</div>
+  <aside class="notes"><p>Say that the deployment names no place, and ask for a vote among the three zones. Press 1: the node. Press 2: what that means for patient letters, and why nobody noticed. Press 3: the conclusion.</p><p>From lab 2.4, step 3. Make the point without drama: this is not an attack, it is a default. The letter-assistant team did nothing wrong by their own lights. The platform's job is to make the wrong placement impossible to request.</p></aside>
 </section>
 
 <section class="slide" data-label="Where to enforce" id="where-to-enforce-placement" data-lo="LO6">
   <div class="kicker">Three places for the rule</div>
-  <h2>Enforce at admission; selectors and taints do the placing</h2>
+  <h2>Where could the platform put the rule?</h2>
   <table class="t small">
-    <tr><th>Mechanism</th><th>What it does</th><th>Why it is not enough alone</th></tr>
-    <tr><td>Node selector on the workload</td><td>Places the pod in a zone</td><td>The tenant must remember it</td></tr>
-    <tr><td>Taint on the global nodes</td><td>Keeps pods off unless they tolerate</td><td>Any tenant can write a toleration</td></tr>
-    <tr class="hl"><td>Admission policy</td><td>Refuses a request that breaks the rule</td><td>Checks requests, not what already runs</td></tr>
+    <tr><th>Mechanism</th><th>What it does</th><th>Not enough alone, because</th></tr>
+    <tr><td>Node selector</td><td>Places the pod in a zone</td><td class="frag">the tenant must remember it</td></tr>
+    <tr><td>Taint on global nodes</td><td>Keeps pods off</td><td class="frag">any tenant can write a toleration</td></tr>
+    <tr><td><dfn>Admission policy</dfn></td><td>Refuses a request that breaks the rule</td><td class="frag">it does not check what already runs</td></tr>
   </table>
-  <div class="callout tip mt"><b>Policy as code.</b> The built-in <code>ValidatingAdmissionPolicy</code> with a CEL expression, or a policy engine (Kyverno, OPA Gatekeeper) when you need mutation, reports and a library of rules.</div>
-  <aside class="notes"><p>The lab uses the built-in kind because it needs nothing installed and its expression language is the one participants met in device selectors. A policy engine adds what a platform wants next: defaulting the selector for the tenant, background scans of existing objects, and reports. Tool names are examples.</p></aside>
+  <div class="callout tip mt frag"><b>Enforce with the policy;</b> let selectors and taints do the placing.</div>
+  <aside class="notes"><p>Before each press, ask how a Restricted pod could still end up outside. Press 1: the forgotten selector. Press 2: the toleration. Press 3: the pods of yesterday. Press 4: the choice.</p><p>The lab uses the built-in kind because it needs nothing installed and its expression language, CEL, is the one participants met in device selectors. A policy engine such as Kyverno or OPA Gatekeeper adds what a platform wants next: defaulting the selector for the tenant, background scans of existing objects, and reports. Tool names are examples.</p></aside>
 </section>
 
 <section class="slide" data-label="The policy" id="a-policy-and-its-binding" data-lo="LO6">
   <div class="kicker">Two objects</div>
-  <h2>The policy states the rule; the binding says where and how hard</h2>
+  <h2>The policy states the rule; its binding applies it</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="ValidatingAdmissionPolicy (part)"><code class="language-yaml">validations:
 - expression: >-
@@ -644,7 +605,7 @@ letters-ksfmj   Running   gc-node-1</code></pre>
   message: "Restricted data: set nodeSelector
     platform.example/hosting-zone to
     authority-dc or sovereign-cloud"</code></pre>
-    <pre class="code s" data-file="ValidatingAdmissionPolicyBinding (part)"><code class="language-yaml">spec:
+    <pre class="code s frag" data-file="ValidatingAdmissionPolicyBinding (part)"><code class="language-yaml">spec:
   policyName: restricted-placement
   validationActions: ["Deny"]
   matchResources:
@@ -653,63 +614,63 @@ letters-ksfmj   Running   gc-node-1</code></pre>
         platform.example/data-classification:
           restricted</code></pre>
   </div>
-  <div class="callout warn small mt"><b>Audit is not Deny.</b> With <code>validationActions: ["Audit"]</code> the violation is recorded and allowed. Good for a first week; a finding if it stays.</div>
-  <aside class="notes"><p>The supplied binding in the lab audits only, and the violating deployment is accepted a second time: participants find the reason in the binding. Point at the message: it tells the tenant what to write. A refusal that only says "denied" produces a support ticket.</p></aside>
+  <div class="callout warn small mt frag"><b><code>["Audit"]</code></b> records the violation and allows it.</div>
+  <aside class="notes"><p>Read the expression in three parts: a selector exists, it names a zone, the zone is one of two. Press 1: the binding, with the namespaces it covers and its action. Press 2: the softer action, good for a first week and a finding if it stays.</p><p>The supplied binding in the lab audits only, and the violating deployment is accepted a second time: participants find the reason in the binding. Point at the message: it tells the tenant what to write. A refusal that only says "denied" produces a support ticket.</p></aside>
 </section>
 
 <section class="slide" data-label="What to match" id="a-rule-on-deployments-misses-jobs" data-lo="LO6">
   <div class="kicker">Which requests the policy sees</div>
-  <h2>A rule that matches only deployments lets a Job or a bare pod through</h2>
+  <h2>The policy matches deployments. What still gets through?</h2>
   <table class="t small">
     <tr><th>The policy matches</th><th>Catches</th><th>The tenant sees</th></tr>
-    <tr><td>Deployments</td><td>deployments only</td><td>a clear refusal when applying</td></tr>
-    <tr><td>Each workload kind</td><td>each kind listed; the selector's path differs by kind</td><td>a clear refusal when applying</td></tr>
-    <tr class="hl"><td>Pods</td><td>everything that runs</td><td>an accepted deployment whose pods never appear</td></tr>
+    <tr><td>Deployments</td><td class="frag" data-frag="a">deployments; a Job or a bare pod gets through</td><td class="frag" data-frag="a">a clear refusal</td></tr>
+    <tr><td>Each workload kind</td><td class="frag" data-frag="b">each kind listed</td><td class="frag" data-frag="b">a clear refusal</td></tr>
+    <tr><td>Pods</td><td class="frag" data-frag="c">everything that runs</td><td class="frag" data-frag="c">a deployment whose pods never appear</td></tr>
   </table>
-  <div class="callout tip mt"><b>Do both.</b> Match the workload kinds for a clear message, and pods as the backstop.</div>
-  <aside class="notes"><p>A CronJob keeps the selector under spec.jobTemplate.spec.template.spec, a bare pod under spec.nodeSelector. When the policy matches pods, the deployment is accepted and its ReplicaSet fails to create pods; the refusal appears as an event the tenant has to look for. The capstone's policy tests include a Job. Keep failurePolicy at Fail, its default, so that an expression error refuses the request instead of letting it through; guard each field with has(...) so that a missing selector is a refusal with a message. Source: Kubernetes documentation, Validating Admission Policy.</p></aside>
+  <div class="callout tip mt frag"><b>Do both:</b> kinds for a clear message, pods as the backstop.</div>
+  <aside class="notes"><p>Ask for other objects that create pods. Press 1: what today's rule misses. Press 2: list the kinds. Press 3: match pods themselves. Press 4: the two together.</p><p>The selector's path differs by kind: a CronJob keeps it under spec.jobTemplate.spec.template.spec, a bare pod under spec.nodeSelector. When the policy matches pods, the deployment is accepted and its ReplicaSet fails to create pods; the refusal appears as an event the tenant has to look for. The capstone's policy tests include a Job. Keep failurePolicy at Fail, its default, so that an expression error refuses the request instead of letting it through; guard each field with has(...) so that a missing selector is a refusal with a message. Source: Kubernetes documentation, Validating Admission Policy.</p></aside>
 </section>
 
 <section class="slide" data-label="Tests" id="a-policy-is-finished-when-its-tests-pass" data-lo="LO6">
   <div class="kicker">Evidence for the control</div>
   <h2>A policy is finished when its tests pass, both ways</h2>
   <table class="t">
-    <tr><th>Test</th><th>Expected</th><th>Result in lab 2.4</th></tr>
-    <tr><td>Restricted namespace, no zone</td><td>Refused</td><td>Forbidden, with the policy's message</td></tr>
-    <tr><td>Restricted namespace, global-cloud</td><td>Refused</td><td>Forbidden</td></tr>
-    <tr><td>Restricted namespace, sovereign-cloud</td><td>Admitted in the zone</td><td>Running on <code>sov-node-1</code></td></tr>
-    <tr><td>Public namespace, no zone</td><td>Left alone</td><td>Admitted</td></tr>
+    <tr><th>A deployment in</th><th>Asks for zone</th><th>Expected and measured</th></tr>
+    <tr><td>a Restricted namespace</td><td>none</td><td class="frag" data-frag="a">Refused, with a message</td></tr>
+    <tr><td>a Restricted namespace</td><td>global-cloud</td><td class="frag" data-frag="a">Refused</td></tr>
+    <tr><td>a Restricted namespace</td><td>sovereign-cloud</td><td class="frag" data-frag="b">Running on <code>sov-node-1</code></td></tr>
+    <tr><td>a Public namespace</td><td>none</td><td class="frag" data-frag="c">Admitted, left alone</td></tr>
   </table>
-  <div class="callout warn mt"><b>And one audit.</b> The two pods admitted before enforcement were still running outside the Kingdom. Admission does not look back.</div>
-  <aside class="notes"><p>These four tests and the listing after clean-up are the evidence outcome 6 asks for: policy tests that reject a violating deployment. In the capstone they run from a script and their output is committed. The last point is the one audits find: a control introduced today says nothing about yesterday's workloads.</p></aside>
+  <div class="callout warn mt frag"><b>One gap.</b> Two pods admitted earlier still ran outside.</div>
+  <aside class="notes"><p>Before each press, ask what the test should expect. Press 1: the two refusals. Press 2: the compliant request. Press 3: the one the policy must not touch. Press 4: what the tests do not show.</p><p>These four tests from lab 2.4 and the listing after clean-up are the evidence outcome 6 asks for: policy tests that reject a violating deployment. In the capstone they run from a script and their output is committed. The last point is the one audits find: a control introduced today says nothing about yesterday's workloads.</p></aside>
 </section>
 
 <section class="slide" data-label="What runs" id="a-scheduled-scan-finds-what-runs-outside" data-lo="LO6">
   <div class="kicker">Admission does not look back</div>
-  <h2>A scheduled scan finds what was admitted before the rule, or around it</h2>
+  <h2>A scheduled scan finds what was admitted before the rule</h2>
   <pre class="code s" data-file="the scan, every hour"><code class="language-text">for each pod in namespaces labelled restricted:
     zone = the hosting-zone label of its node
     if zone not in {authority-dc, sovereign-cloud}:
         report namespace, pod, node, zone</code></pre>
   <ul class="bullets small mt-s">
-    <li>Policy engines run this as an audit: Gatekeeper's audit, Kyverno's background scans and reports.</li>
-    <li>Each finding is a pod to move, and a possible incident for the data protection officer to judge.</li>
+    <li class="frag">Policy engines can run this for you.</li>
+    <li class="frag">Each finding: a pod to move, perhaps an incident.</li>
   </ul>
-  <aside class="notes"><p>Lab 2.4 found two such pods by hand, admitted before enforcement. A scan also catches a node whose label was changed after its pods arrived, which admission never sees. Tool names are examples. Sources: OPA Gatekeeper documentation, Audit; Kyverno documentation, Background scans.</p></aside>
+  <aside class="notes"><p>Read the four lines aloud. Press 1: nobody has to write it by hand; Gatekeeper's audit and Kyverno's background scans do it. Press 2: what to do with a finding; the data protection officer judges whether it is an incident.</p><p>Lab 2.4 found two such pods by hand. A scan also catches a node whose label was changed after its pods arrived, which admission never sees. Tool names are examples. Sources: OPA Gatekeeper documentation, Audit; Kyverno documentation, Background scans.</p></aside>
 </section>
 
 <section class="slide" id="check-placement-policy" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
   <h2>The policy is applied and the violation still gets in</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
-    <p class="lead">A placement policy for Restricted namespaces exists and its expression is correct. A deployment with no hosting zone is still accepted in the <code>letters</code> namespace. What do you check first?</p>
+    <p class="lead">A placement policy for Restricted namespaces has a correct expression. A deployment with no zone is still accepted in <code>letters</code>. What do you check first?</p>
     <div class="opts">
       <div class="opt" data-why="Looks at the scheduler for an admission question: the request was accepted before any node was considered">Whether the nodes carry the hosting-zone label</div>
       <div class="opt" data-ok>The binding: its actions and the namespaces it selects</div>
       <div class="opt" data-why="Assumes a quota governs placement: a queue decides when a job starts, not where data may be processed">Whether the namespace has a queue with enough quota</div>
       <div class="opt" data-why="Expects the policy to remove running pods: admission judges new requests only">Whether older pods of the deployment are still running</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> A policy does nothing without a binding that selects the namespace and denies. An audit-only binding, or a namespace without the classification label, lets the request through.</div>
+    <div class="callout tip why"><b>Why.</b> A policy does nothing without a binding that selects the namespace and denies.</div>
   </div>
   <aside class="notes"><p>Answer: the second option. Both failure modes are in the lab and the capstone: an audit-only binding, and a namespace that was never labelled.</p></aside>
 </section>
@@ -723,16 +684,16 @@ letters-ksfmj   Running   gc-node-1</code></pre>
   <div class="kicker">Day 2 recap</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Admission before scheduling</h4><p class="small mb0">Whole jobs, by team and quota, before any pod exists. A suspended job holds nothing.</p></div>
-    <div class="card c-coral"><h4>Lend, and take back</h4><p class="small mb0">Borrowing restores utilisation; reclaim keeps the guarantee; the borrower pays in restarts.</p></div>
-    <div class="card c-purple"><h4>Classification before placement</h4><p class="small mb0">A label on the namespace, a label on the node, a policy that denies, and tests that prove it.</p></div>
+    <div class="card c-teal frag"><h4>Admission before scheduling</h4><p class="small mb0">Whole jobs, before any pod exists.</p></div>
+    <div class="card c-coral frag"><h4>Lend, and take back</h4><p class="small mb0">Borrowing fills devices; reclaim keeps the guarantee.</p></div>
+    <div class="card c-purple frag"><h4>Classification before placement</h4><p class="small mb0">Two labels, a policy that denies, tests that prove it.</p></div>
   </div>
-  <aside class="notes"><p>Ask which number from today each table would show the three team leads. Good answers: median wait by team under the three policies; nights late; device-hours lost to eviction.</p></aside>
+  <aside class="notes"><p>Before the first press, ask which number from today each table would show the three team leads. Good answers: median wait by team under the three policies; nights late; device-hours lost to eviction. Press 1: queues. Press 2: cohorts. Press 3: data rules.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-serving">
   <div class="kicker">Tomorrow · Day 3</div>
-  <h2>Serve and scale on the signal users feel</h2>
-  <p class="lead">The letter assistant held two devices all day at 30% utilisation and still made clerks wait at the peak. Tomorrow you deploy it through a serving operator with weights from a registry, autoscale it on the wrong signal and then the right one, measure its cold start, and scale nodes by accelerator type.</p>
+  <h2>Serve, and scale on a signal you can trust</h2>
+  <p class="lead">The letter assistant held two devices all day at 30% utilisation, and clerks still waited at the peak. Tomorrow it becomes a managed service that adds replicas, and nodes, when they are needed.</p>
   <aside class="notes"><p>Nothing to prepare. Tomorrow's labs replay a recorded day of about 33,600 letter requests against a simulated engine; each starts from its own supplied state.</p></aside>
 </section>
