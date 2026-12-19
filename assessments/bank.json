@@ -515,7 +515,7 @@
     {
       "id": "q-queues-01",
       "type": "single",
-      "prompt": "A team's cluster queue has a nominal quota of 4 devices and no cohort. Its running jobs use 3. A new job that needs 2 devices is submitted while 5 devices of the cluster are free. What happens to the new job?",
+      "prompt": "A team's cluster queue has a nominal quota of 4 devices and cannot use other teams' quota. Its running jobs use 3. A new job that needs 2 devices is submitted while 5 devices of the cluster are free. What happens to the new job?",
       "options": [
         "It starts at once, because 5 devices are free",
         "It starts with 1 device now and gets the second when one is released",
@@ -525,7 +525,7 @@
       "correct": [
         3
       ],
-      "explanation": "The queue has 1 device of unused quota and the job needs 2. Without a cohort there is nothing to borrow.",
+      "explanation": "The queue has 1 device of unused quota and the job needs 2. The queue cannot use other teams' quota, so the job waits.",
       "misconceptions": [
         "Lets free devices override the quota: admission looks at the queue's unused quota first",
         "Assumes admission can split a job: a job is admitted whole or not at all",
@@ -627,7 +627,7 @@
         "LO2"
       ],
       "day": "day2",
-      "session": 1,
+      "session": 2,
       "slide": "a-cluster-queue-holds-a-nominal-quota",
       "level": "understand",
       "pool": "practice",

@@ -30,27 +30,27 @@ advanced_inference_ingress   SHOULD   FAIL
 robust_controller            MUST     FAIL
 restricted_placement         COURSE   FAIL</code></pre>
     <ul class="bullets">
-      <li>Three nodes, twelve devices, the letter assistant already serving.</li>
-      <li>The audit says <b>what</b> fails. Finding <b>why</b> is the work.</li>
-      <li>Every check writes an evidence file with a timestamp.</li>
+      <li class="frag">Three nodes, twelve devices, the letter assistant already serving.</li>
+      <li class="frag">The audit says <b>what</b> fails. Finding <b>why</b> is the work.</li>
+      <li class="frag">Every check writes an evidence file with a timestamp.</li>
     </ul>
   </div>
-  <aside class="notes"><p>This is the audit's output on the cluster as supplied. Do not list the gaps for the room. If a pair is stuck for more than ten minutes on one, point them at the lab named beside that file in the kit's README. The eleventh line is the course's own requirement, placement by classification, and is not part of the public checklist.</p></aside>
+  <aside class="notes"><p>Let the room read the audit first: one line passes, two checks are not written, the rest fail. Press 1: the cluster. Press 2: what the audit does and does not say. Press 3: where the evidence comes from.</p><p>This is the audit's output on the cluster as supplied. Do not list the gaps for the room. If a pair is stuck for more than ten minutes on one, point them at the lab named beside that file in the kit's README. The eleventh line is the course's own requirement, placement by classification, and is not part of the public checklist.</p></aside>
 </section>
 
 <section class="slide" data-label="The submission" id="what-you-submit" data-lo="LO2 LO3 LO4 LO5 LO6">
   <div class="kicker">One public repository per pair</div>
   <h2>Five things the repository holds</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>1 · The audit</h4><p class="small mb0">The checklist filled, every evidence line a committed file.</p></div>
-    <div class="card c-navy"><h4>2 · Scheduling</h4><p class="small mb0">Queues that admit all or nothing, and the week's wait per team.</p></div>
-    <div class="card c-coral"><h4>3 · Measurements</h4><p class="small mb0">Autoscaling and routing, before and after, from the audit's tables.</p></div>
+    <div class="card c-teal frag"><h4>1 · The audit</h4><p class="small mb0">The checklist filled, every evidence line a committed file.</p></div>
+    <div class="card c-navy frag"><h4>2 · Scheduling</h4><p class="small mb0">Queues that admit all or nothing, and the week's wait per team.</p></div>
+    <div class="card c-coral frag"><h4>3 · Measurements</h4><p class="small mb0">Autoscaling and routing, before and after, from the audit's tables.</p></div>
   </div>
   <div class="cols cols-2 gap-s mt-s">
-    <div class="card c-purple"><h4>4 · The plan</h4><p class="small mb0">Memory, replicas, the hosting option, monthly cost, energy, and the classification and transfer rules applied.</p></div>
-    <div class="card c-amber"><h4>5 · Reproducibility</h4><p class="small mb0">A clean clone and two commands reproduce every number in the README.</p></div>
+    <div class="card c-purple frag"><h4>4 · The plan</h4><p class="small mb0">Memory, replicas, the hosting option, monthly cost, energy, and the classification and transfer rules applied.</p></div>
+    <div class="card c-amber frag"><h4>5 · Reproducibility</h4><p class="small mb0">A clean clone and two commands reproduce every number in the README.</p></div>
   </div>
-  <aside class="notes"><p>The full brief is labs/capstone/README.md. The AI policy today is AI-full: assistants and coding agents are allowed. The run logs with their timestamps and the live review are the evidence of authorship.</p></aside>
+  <aside class="notes"><p>Presses 1 to 5: the five parts, one at a time. For each, ask which lab already produced a first version of it.</p><p>The full brief is labs/capstone/README.md. The AI policy today is AI-full: assistants and coding agents are allowed. The run logs with their timestamps and the live review are the evidence of authorship.</p></aside>
 </section>
 
 <section class="slide" data-label="Evidence" id="evidence-not-claims" data-lo="LO6">
@@ -66,13 +66,13 @@ restricted_placement         COURSE   FAIL</code></pre>
     Two four-worker jobs through the imaging
     queue: one runs 4/4, one waits 0/4.</code></pre>
     <ul class="bullets">
-      <li><b>Evidence is a committed file</b> that a test wrote, with its timestamp.</li>
-      <li>A requirement you could not meet is marked so, with the reason.</li>
-      <li>The note says what the evidence shows, in one sentence.</li>
+      <li class="frag"><b>Evidence is a committed file</b> that a test wrote, with its timestamp.</li>
+      <li class="frag">A requirement you could not meet is marked so, with the reason.</li>
+      <li class="frag">The note says what the evidence shows, in one sentence.</li>
     </ul>
   </div>
-  <div class="callout tip mt"><b>An honest "Not Implemented" scores above an unsupported "Implemented".</b></div>
-  <aside class="notes"><p>The ids and levels are those of the public Kubernetes AI conformance checklist for the release checked for this course; the ten used here are the ones a simulated cluster can demonstrate. Passing this audit says nothing about a real platform's conformance: say so, and say that the habit, evidence beside every claim, is what carries over.</p></aside>
+  <div class="callout tip mt frag"><b>An honest "Not Implemented" scores above an unsupported "Implemented".</b></div>
+  <aside class="notes"><p>Read the entry line by line. Press 1: what counts as evidence. Press 2: what to do with a gap. Press 3: the note. Press 4: how the two are scored.</p><p>The ids and levels are those of the public Kubernetes AI conformance checklist for the release checked for this course; the ten used here are the ones a simulated cluster can demonstrate. Passing this audit says nothing about a real platform's conformance: say so, and say that the habit, evidence beside every claim, is what carries over.</p></aside>
 </section>
 
 <section class="slide" id="rubric" data-label="The rubric">
@@ -93,12 +93,12 @@ restricted_placement         COURSE   FAIL</code></pre>
   <div class="kicker">The design review</div>
   <h2>Fifteen minutes: ten of walkthrough, five of questions</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>1 · Walk through</h4><p class="small mb0">The audit table, the two measurement tables, the first page of the plan.</p></div>
-    <div class="card c-coral"><h4>2 · Re-run, live</h4><p class="small mb0">The autoscaling test, then again with one setting the assessor names. Say what you expect first.</p></div>
-    <div class="card c-purple"><h4>3 · Explain</h4><p class="small mb0">One scheduling decision the assessor selects, and one line of the capacity arithmetic by hand.</p></div>
+    <div class="card c-teal frag"><h4>1 · Walk through</h4><p class="small mb0">The audit table, the two measurement tables, the first page of the plan.</p></div>
+    <div class="card c-coral frag"><h4>2 · Re-run, live</h4><p class="small mb0">The autoscaling test, then again with one setting the assessor names. Say what you expect first.</p></div>
+    <div class="card c-purple frag"><h4>3 · Explain</h4><p class="small mb0">One scheduling decision the assessor selects, and one line of the capacity arithmetic by hand.</p></div>
   </div>
-  <div class="callout note mt"><b>Both members answer.</b> The assessor chooses who takes which question.</div>
-  <aside class="notes"><p>Settings to name for the re-run: the target (9 to 12), the minimum replica count (2 to 1), the scale-down window. Decisions to ask about: why the second job is suspended; why a replica landed on that node; why a batch request was refused. A prediction that turns out wrong and is then explained scores well.</p></aside>
+  <div class="callout note mt frag"><b>Both members answer.</b> The assessor chooses who takes which question.</div>
+  <aside class="notes"><p>Presses 1 to 3: the three parts of the review, in order. Press 4: both members prepare all three.</p><p>Settings to name for the re-run: the target (9 to 12), the minimum replica count (2 to 1), the scale-down window. Decisions to ask about: why the second job is suspended; why a replica landed on that node; why a batch request was refused. A prediction that turns out wrong and is then explained scores well.</p></aside>
 </section>
 
 <section class="slide order" id="running-order" data-label="Running order">
@@ -138,22 +138,22 @@ restricted_placement         COURSE   FAIL</code></pre>
   <div class="kicker">After the reviews</div>
   <h2>What the room learned</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>The gap found last</h4><p class="small mb0">Which gap did most pairs find latest, and what would have shown it sooner?</p></div>
-    <div class="card c-coral"><h4>The best evidence</h4><p class="small mb0">Whose evidence file would convince an auditor who was not in the room?</p></div>
-    <div class="card c-purple"><h4>The number to measure again</h4><p class="small mb0">Which figure in the plans rests on the weakest input?</p></div>
+    <div class="card c-teal frag"><h4>The gap found last</h4><p class="small mb0">Which gap did most pairs find latest, and what would have shown it sooner?</p></div>
+    <div class="card c-coral frag"><h4>The best evidence</h4><p class="small mb0">Whose evidence file would convince an auditor who was not in the room?</p></div>
+    <div class="card c-purple frag"><h4>The number to measure again</h4><p class="small mb0">Which figure in the plans rests on the weakest input?</p></div>
   </div>
-  <aside class="notes"><p>Ten minutes. Fill these in from your scoring notes. Name pairs for strengths; keep gaps anonymous.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: one question at a time; take the answers before the next press.</p><p>Ten minutes. Fill these in from your scoring notes. Name pairs for strengths; keep gaps anonymous.</p></aside>
 </section>
 
 <section class="slide" id="what-next" data-label="What next">
   <div class="kicker">What next</div>
   <h2>The follow-up task, and where this leads</h2>
   <ul class="bullets">
-    <li><b>Follow-up task.</b> Within four weeks, take one workload on a cluster at your entity and report one requirement with a test as evidence, and its utilisation before and after one change.</li>
-    <li><b>Keep the repository.</b> It is the evidence the AE Associate badge looks at.</li>
-    <li><b>Next in the track.</b> AE-312, AI Cost Engineering and Model Routing, takes cost down to the token; AE-401, Inference Performance and Cost Engineering, goes inside the serving engine.</li>
+    <li class="frag"><b>Follow-up task.</b> Within four weeks, take one workload on a cluster at your entity and report one requirement with a test as evidence, and its utilisation before and after one change.</li>
+    <li class="frag"><b>Keep the repository.</b> It shows what you can do, with evidence beside every claim.</li>
+    <li class="frag"><b>Next in the track.</b> AE-312, AI Cost Engineering and Model Routing, takes cost down to the token; AE-401, Inference Performance and Cost Engineering, goes inside the serving engine.</li>
   </ul>
-  <aside class="notes"><p>The catalog names a tracked follow-up task for this format; confirm its exact wording and deadline with the programme office before the cohort, then replace the first bullet if it differs.</p></aside>
+  <aside class="notes"><p>Press 1: the follow-up task. Press 2: the repository. Press 3: the two courses.</p><p>Confirm the wording and the deadline of the follow-up task with the programme office before the cohort, and replace the first bullet if it differs.</p></aside>
 </section>
 
 <section class="slide dark" id="thanks" data-label="Thank you">

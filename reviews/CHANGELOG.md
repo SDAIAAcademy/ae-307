@@ -1,5 +1,14 @@
 # Changes
 
+## 2027.3.0 (2026-12-20)
+
+- Pace: one idea per press. Slides with three or more points now build in steps, and the notes say what each press shows. New on day 1: `course-map` and `course-assumes`, one screen with what the course assumes (pods, replicas, requests and limits, weights). No slide is removed; slide ids, outcomes and checkpoint keys are unchanged.
+- Terms: each term is defined once, where the room first meets it, and `course.json` lists them.
+- Headings and labels no longer give away what the notes ask the room to predict (for example the replays of days 2, 3 and 4).
+- Words: days 1 to 3 are shorter. Detail moved from the slides to the notes; no measured figure changed.
+- Questions: `q-queues-01` is worded without "cohort", which session 2 of day 2 defines, and `q-queues-04` moves to that session. Keys unchanged.
+- Capstone: the last slide describes the repository and the follow-up task in plain words.
+
 ## 2027.2.1 (2026-12-15)
 
 - Recalls instead of re-teaching. Day 3, session 1: `a-tag-is-a-name-a-digest-is-the-content` now recalls AE-205 for tag and digest in one line and keeps this course's point: the operator resolves a weights tag for every new pod, so replicas drift unless the storage address carries the digest. The session outcome reads "Pin weights by digest so that every replica loads the evaluated bytes". Day 2, session 4: `classification-before-placement` recalls FN-106 for classification deciding where data may be processed and keeps the cluster's part (labels, a policy, tests); the session summary follows. Day 4, session 4: the kicker of `classification-removes-options-before-price-does` names FN-106 and Lab 2.4. No figure, checkpoint or question changed.

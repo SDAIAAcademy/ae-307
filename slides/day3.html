@@ -88,8 +88,8 @@ spec:
 </section>
 
 <section class="slide" data-label="Runtimes" id="the-platform-owns-the-runtime" data-lo="LO3">
-  <div class="kicker">Who owns the engine</div>
-  <h2>The tenant names a model format. Who chooses the engine?</h2>
+  <div class="kicker">From a format to an engine</div>
+  <h2>The tenant names a model format; this file names the engine</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="ClusterServingRuntime (part)"><code class="language-yaml">kind: ClusterServingRuntime
 metadata: {name: platform-llm}
@@ -102,12 +102,12 @@ spec:
   - name: kserve-container
     image: registry…/engine@sha256:…</code></pre>
     <ul class="bullets small">
-      <li class="frag">The platform: its <dfn data-term="serving runtime|serving runtimes">serving runtime</dfn> maps a format to an engine image.</li>
+      <li class="frag">The platform owns it: a <dfn data-term="serving runtime|serving runtimes">serving runtime</dfn> maps a format to an engine image.</li>
       <li class="frag">If two match, the higher priority wins.</li>
       <li class="frag">An engine upgrade is one change for every tenant.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The inference service said only huggingface; ask where the engine was decided. Press 1: in the platform's runtime; autoSelect lets the operator pick it. Press 2: how a tie is settled. Press 3: why the platform wants it this way.</p><p>A ClusterServingRuntime is available to every namespace; a ServingRuntime belongs to one. Without priorities the operator takes the most recently created matching runtime, so set them. The engine image is pinned by its content address, for the reason the last slide of this session gives. Source: KServe documentation, Serving Runtime.</p></aside>
+  <aside class="notes"><p>The inference service said only huggingface. Point at the image line, and ask who should be allowed to change it. Press 1: the platform; autoSelect lets the operator pick this runtime. Press 2: how a tie is settled. Press 3: why the platform wants it this way.</p><p>A ClusterServingRuntime is available to every namespace; a ServingRuntime belongs to one. Without priorities the operator takes the most recently created matching runtime, so set them. The engine image is pinned by its content address, for the reason the last slide of this session gives. Source: KServe documentation, Serving Runtime.</p></aside>
 </section>
 
 <section class="slide" data-label="Tenant rights" id="tenants-get-the-resource-not-its-children" data-lo="LO3">
@@ -142,7 +142,7 @@ spec:
 
 <section class="slide" data-label="Into the pod" id="three-ways-weights-reach-a-pod" data-lo="LO3">
   <div class="kicker">Three ways in</div>
-  <h2>Which way into a pod uses the node's cache?</h2>
+  <h2>What does each way cost when a replica starts?</h2>
   <table class="t small">
     <tr><th>Way</th><th>On each start</th><th>Watch for</th></tr>
     <tr><td>Download from object storage or a model hub</td><td class="frag" data-frag="a">all 15 GB, every time</td><td class="frag" data-frag="a">the hub's limits</td></tr>
@@ -154,7 +154,7 @@ spec:
 
 <section class="slide" data-label="Tag or digest" id="a-tag-is-a-name-a-digest-is-the-content" data-lo="LO3">
   <div class="kicker">Which weights did a replica load?</div>
-  <h2>Each new pod looks up the name again, so replicas can drift</h2>
+  <h2>Somebody moves the tag 1.2. What do the replicas serve?</h2>
   <div class="callout recap"><b>Recap.</b> A <dfn>tag</dfn> is a name that can move; a <dfn>digest</dfn> is computed from the content.</div>
   <pre class="code s mt-s" data-file="the registry, lab 3.1 (part)"><code class="language-text">TAG      DIGEST                SIGNED   EVALUATED
 1.2      sha256:7b8f160a707f   True     True
@@ -163,7 +163,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
     <div class="card c-coral flat frag"><h4>Address by tag</h4><p class="small mb0"><code>letters-s:1.2</code>: after a push, a new replica loads other weights.</p></div>
     <div class="card c-teal flat frag"><h4>Address by digest</h4><p class="small mb0"><code>letters-s@sha256:7b8f…</code>: the evaluated weights, on every replica.</p></div>
   </div>
-  <aside class="notes"><p>Say that a pipeline pushes a rebuilt model under the tag 1.2, and ask what the running replicas serve, and what a restarted one serves. Press 1: by tag, two answers. Press 2: by digest, one.</p><p>The recap line is all the room needs; depth is in AE-205. The new part is that weights are a registry artefact too, and that an operator starts pods on its own schedule: every pod it creates after a drain, a scale-out or a restart resolves the tag again. In the lab nobody touches the cluster; a replica restarts, as happens any week, and clinicians are served weights nobody evaluated. No manifest changed and no review saw it. With the digest in the storage address, the evaluation report, the signature and the running service are tied to the same bytes, and the lab's stretch adds an admission policy that refuses weights given by tag.</p></aside>
+  <aside class="notes"><p>Say that a pipeline pushes a rebuilt model under the tag 1.2, and ask what the running replicas serve, and what a restarted one serves. Press 1: by tag, two answers, because each new pod looks up the name again. Press 2: by digest, one.</p><p>The recap line is all the room needs; depth is in AE-205. The new part is that weights are a registry artefact too, and that an operator starts pods on its own schedule: every pod it creates after a drain, a scale-out or a restart resolves the tag again. In the lab nobody touches the cluster; a replica restarts, as happens any week, and clinicians are served weights nobody evaluated. No manifest changed and no review saw it. With the digest in the storage address, the evaluation report, the signature and the running service are tied to the same bytes, and the lab's stretch adds an admission policy that refuses weights given by tag.</p></aside>
 </section>
 
 <section class="slide" id="check-serving-operators" data-lo="LO3">
@@ -351,7 +351,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" data-label="Phases" id="a-cold-start-has-five-phases" data-lo="LO3">
-  <div class="kicker">One new replica, an empty node</div>
+  <div class="kicker">One new replica, no weights on the node</div>
   <h2>A cold start has five phases. Which one is the longest?</h2>
   <div class="bars">
     <div class="row"><span>schedule, claim a device</span><div class="bar c-navy frag" data-frag="a" style="--w:1.2%"></div><span class="val frag" data-frag="a">2.0 s</span></div>
@@ -481,7 +481,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
       <li class="frag">The price: four, even on a quiet day.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Ask what the pool does when the clock says 4 and the load says 2. Press 1: the highest wins. Press 2: what users gain. Press 3: what it costs.</p><p>Etc/GMT-3 is UTC+3; the sign in these zone names is inverted. With several triggers the autoscaler computes replicas for each metric and keeps the largest. Days 0 to 4 are Sunday to Thursday. Source: KEDA documentation, Cron scaler.</p></aside>
+  <aside class="notes"><p>Read the clock line: from half past six until three in the afternoon, Sunday to Thursday. Press 1: the highest trigger wins. Press 2: what users gain. Before press 3, ask what this does on a public holiday. Press 3: what it costs.</p><p>Etc/GMT-3 is UTC+3; the sign in these zone names is inverted. With several triggers the autoscaler computes replicas for each metric and keeps the largest. Days 0 to 4 are Sunday to Thursday. Source: KEDA documentation, Cron scaler.</p></aside>
 </section>
 
 <section class="slide" id="check-cold-start" data-lo="LO3">
@@ -607,7 +607,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
 
 <section class="slide" data-label="Placeholders" id="placeholder-pods-keep-a-node-warm" data-lo="LO3">
   <div class="kicker">Keeping a node warm</div>
-  <h2>A pod that does nothing can hold a node for one that will</h2>
+  <h2>Why would a platform run a pod that does nothing?</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="placeholder (part)"><code class="language-yaml">kind: PriorityClass
 metadata: {name: overprovisioning}
