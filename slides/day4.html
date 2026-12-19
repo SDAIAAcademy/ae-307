@@ -305,7 +305,7 @@ spec:
 
 <section class="slide" data-label="Memory" id="weights-once-cache-per-sequence" data-lo="LO5">
   <div class="kicker">What fills the device</div>
-  <h2>What does one more sequence cost, once the weights are loaded?</h2>
+  <h2>How much memory does one more request take, once the weights are loaded?</h2>
   <div class="cols cols-2">
     <div class="card c-navy frag"><h4>Weights, paid once</h4><p class="small">parameters × bytes per parameter</p><p class="small mb0">8 billion × 2 bytes = <b>14.9 GiB</b></p></div>
     <div class="card c-teal frag"><h4><dfn>Key-value cache</dfn>, paid per sequence</h4><p class="small">What the engine keeps for each token: 2 × layers × key-value heads × head dimension × bytes</p><p class="small mb0">2 × 32 × 8 × 128 × 2 = 131,072 bytes a token<br>× 8,192 tokens = <b>1.0 GiB a sequence</b></p></div>

@@ -426,7 +426,7 @@ spec:
       <li class="frag">New pods need an allocation. <code>gpu-2</code> is not offered; they land on <b>gpu-3</b>.</li>
     </ol>
   </div>
-  <aside class="notes"><p>Press 1: before the rule. Press 2: the eviction. Press 3: the claim lets go of its device. Before press 4, ask what a replacement pod needs before it can run, and whether it can be given gpu-2 again. Press 4: on gpu-3, because a tainted device is not offered.</p><p>From lab 1.3, steps 3 and 4: the event log shows DeviceFault, three DeviceTaintEviction lines, Deallocated, then Allocated on gpu-3. The API version is resource.k8s.io/v1. A rule without a selector taints nothing, by design, so that a forgotten selector cannot empty the cluster. The users paid for the move: three replicas restarted at once, each loading its weights again. Day 3 measures that.</p></aside>
+  <aside class="notes"><p>Press 1: before the rule. Press 2: the eviction. Press 3: the claim lets go of its device. Before press 4, ask what a replacement pod needs before it can run. Press 4: on gpu-3, because a tainted device is not offered.</p><p>From lab 1.3, steps 3 and 4: the event log shows DeviceFault, three DeviceTaintEviction lines, Deallocated, then Allocated on gpu-3. The API version is resource.k8s.io/v1. A rule without a selector taints nothing, by design, so that a forgotten selector cannot empty the cluster. The users paid for the move: three replicas restarted at once, each loading its weights again. Day 3 measures that.</p></aside>
 </section>
 
 <section class="slide" data-label="Two requirements" id="sharing-is-not-secure-access" data-lo="LO1 LO6">

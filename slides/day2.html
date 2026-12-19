@@ -26,13 +26,13 @@
 
 <section class="slide" data-label="Two questions" id="admission-and-scheduling-ask-different-things" data-lo="LO2">
   <div class="kicker">Two decisions</div>
-  <h2>The scheduler asks where a pod fits. What does it not ask?</h2>
+  <h2>The scheduler asks only where a pod fits</h2>
   <div class="cols cols-2">
     <div class="card c-navy frag"><h4>Scheduling: where</h4><p class="small mb0">Looks at <b>one pod</b> and the nodes. Places it now.</p></div>
     <div class="card c-teal frag"><h4><dfn>Admission</dfn>: who, and when</h4><p class="small mb0">Looks at a <b>whole job</b> and its team's share, before any pod exists.</p></div>
   </div>
   <div class="callout note mt frag"><b>Without admission,</b> order of arrival is the policy.</div>
-  <aside class="notes"><p>Press 1: what the scheduler does. Before press 2, ask the heading's question: what does the scheduler not know about the pods it places? Press 2: teams, shares and turns are admission's business. Press 3: what happens when nobody decides: the team with the longest jobs wins, and nobody chose that.</p><p>A job queueing controller adds that layer on top and leaves the scheduler alone. Kueue is the example in this course; Volcano and KAI Scheduler are others, and they replace or extend the scheduler itself.</p></aside>
+  <aside class="notes"><p>Press 1: what the scheduler does. Press 2: teams, shares and turns are admission's business. Before press 3, ask: if nobody decides who may start, what decides the order? Press 3: what happens when nobody decides: the team with the longest jobs wins, and nobody chose that.</p><p>A job queueing controller adds that layer on top and leaves the scheduler alone. Kueue is the example in this course; Volcano and KAI Scheduler are others, and they replace or extend the scheduler itself.</p></aside>
 </section>
 
 <section class="slide" data-label="The objects" id="a-job-enters-through-a-local-queue" data-lo="LO2">
@@ -377,7 +377,7 @@ metadata:
   <div class="kicker">Distributed training</div>
   <h2>Three of a job's four workers are running. Why is that not enough?</h2>
   <ul class="bullets">
-    <li class="frag"><b>Nothing.</b> Training starts when every worker has joined.</li>
+    <li class="frag"><b>They train nothing.</b> Training starts when every worker has joined.</li>
     <li class="frag">The three still <b>hold their devices</b>, and no alert fires.</li>
     <li class="frag">The scheduler places pods one at a time; it sees no job.</li>
     <li class="frag"><dfn>Gang scheduling</dfn> places the whole group together, or not at all.</li>
@@ -643,7 +643,7 @@ letters-ksfmj   Running   gc-node-1</code></pre>
     <tr><td>a Public namespace</td><td>none</td><td class="frag" data-frag="c">Admitted, left alone</td></tr>
   </table>
   <div class="callout warn mt frag"><b>One gap.</b> Two pods admitted earlier still ran outside.</div>
-  <aside class="notes"><p>Before each press, ask what the test should expect. Press 1: the two refusals. Press 2: the compliant request. Press 3: the one the policy must not touch. Press 4: what the tests do not show.</p><p>These four tests from lab 2.4 and the listing after clean-up are the evidence outcome 6 asks for: policy tests that reject a violating deployment. In the capstone they run from a script and their output is committed. The last point is the one audits find: a control introduced today says nothing about yesterday's workloads.</p></aside>
+  <aside class="notes"><p>Before each press, ask what the test should expect. Press 1: the two refusals. Press 2: the compliant request. Press 3: the one the policy must not touch. The tests run in both directions: what must be refused, and what must be let through. Press 4: what the tests do not show.</p><p>These four tests from lab 2.4 and the listing after clean-up are the evidence outcome 6 asks for: policy tests that reject a violating deployment. In the capstone they run from a script and their output is committed. The last point is the one audits find: a control introduced today says nothing about yesterday's workloads.</p></aside>
 </section>
 
 <section class="slide" data-label="What runs" id="a-scheduled-scan-finds-what-runs-outside" data-lo="LO6">
