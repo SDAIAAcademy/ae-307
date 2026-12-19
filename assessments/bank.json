@@ -628,7 +628,7 @@
       ],
       "day": "day2",
       "session": 2,
-      "slide": "a-cluster-queue-holds-a-nominal-quota",
+      "slide": "a-cohort-lends-unused-quota",
       "level": "understand",
       "pool": "practice",
       "weight": 1,

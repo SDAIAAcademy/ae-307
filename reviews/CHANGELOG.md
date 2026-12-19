@@ -7,6 +7,7 @@
 - Headings and labels no longer give away what the notes ask the room to predict (for example the replays of days 2, 3 and 4).
 - Words: days 1 to 3 are shorter. Detail moved from the slides to the notes; no measured figure changed.
 - Questions: `q-queues-01` is worded without "cohort", which session 2 of day 2 defines, and `q-queues-04` moves to that session. Keys unchanged.
+- Review fixes: "gradients" and "toleration" are defined where they first appear; the slides say again why processor load stays flat and that the 45-second start assumes weights already on the node; questions to the room no longer have their answer in a session title, an outcome or the slide before.
 - Capstone: the last slide describes the repository and the follow-up task in plain words.
 
 ## 2027.2.1 (2026-12-15)

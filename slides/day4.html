@@ -70,7 +70,7 @@ spec:
       <li class="frag">It reads what waits, what runs, and each <dfn>prefix cache</dfn>: prompt openings a replica has already processed.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Press 1: the pool. Press 2: the picker, named on the last lines of the file. Before press 3, ask what the picker would need to know about each replica. Press 3: its three inputs.</p><p>The Gateway API Inference Extension defines the pool and the picker protocol; llm-d builds a serving stack on it. The manifest follows the extension's documentation for the release checked. The conformance checklist asks for Gateway API support as a must and lists inference-aware routing as a should. In the lab the picker is a Python function with the same inputs: this is why Day 1's metrics are a requirement and not decoration.</p></aside>
+  <aside class="notes"><p>Press 1: the pool. Press 2: the picker, named on the last lines of the file. Before press 3, ask where the picker could read the state of each replica. Press 3: its three inputs, from the metrics page each engine publishes, as on Day 1.</p><p>The Gateway API Inference Extension defines the pool and the picker protocol; llm-d builds a serving stack on it. The manifest follows the extension's documentation for the release checked. The conformance checklist asks for Gateway API support as a must and lists inference-aware routing as a should. In the lab the picker is a Python function with the same inputs: this is why Day 1's metrics are a requirement and not decoration.</p></aside>
 </section>
 
 <section class="slide" data-label="The measure" id="goodput-counts-what-arrived-in-time" data-lo="LO4">
@@ -292,7 +292,7 @@ spec:
 
 <section class="slide" data-label="Four facts" id="capacity-starts-from-four-facts" data-lo="LO5">
   <div class="kicker">Before any quotation or load test</div>
-  <h2>What do you need to know to size a fleet that does not exist yet?</h2>
+  <h2>Four facts size a fleet that does not exist yet</h2>
   <div class="cols cols-4 gap-s">
     <div class="card c-navy frag"><h4>The model</h4><p class="small mb0">Parameters, bytes each, layers, heads. From its model card.</p></div>
     <div class="card c-purple frag"><h4>The <dfn>context length</dfn></h4><p class="small mb0">Tokens a sequence may hold. From the product.</p></div>
@@ -300,12 +300,12 @@ spec:
     <div class="card c-coral frag"><h4>The forecast</h4><p class="small mb0">Peak requests a second, now and in a year.</p></div>
   </div>
   <div class="callout note mt frag"><b>The lab is done without AI assistance.</b> In the design review you will redo one line of it.</div>
-  <aside class="notes"><p>Collect the room's list on the board first. Presses 1 to 4: the four facts, each with the place it comes from; the forecast is the business's. Press 5: how the lab is done, because anyone who signs a fleet's size should be able to redo its arithmetic without help.</p><p>A sequence is one request with its answer. Everything this week that looked like tuning sits on these numbers: the autoscaler's target of 9, the fleet of lab 3.4, the bill of the next session. A calculator or plain Python is fine; an assistant is not. Sizing from a load test needs a service that already runs (AE-205 has the depth); this session predicts the devices before the service exists, and the load test later checks the prediction.</p></aside>
+  <aside class="notes"><p>Name each fact before its press and ask where the room would look it up. Presses 1 to 4: the four facts, each with its source; the forecast is the business's. Press 5: how the lab is done, because anyone who signs a fleet's size should be able to redo its arithmetic without help.</p><p>A sequence is one request with its answer. Everything this week that looked like tuning sits on these numbers: the autoscaler's target of 9, the fleet of lab 3.4, the bill of the next session. A calculator or plain Python is fine; an assistant is not. Sizing from a load test needs a service that already runs (AE-205 has the depth); this session predicts the devices before the service exists, and the load test later checks the prediction.</p></aside>
 </section>
 
 <section class="slide" data-label="Memory" id="weights-once-cache-per-sequence" data-lo="LO5">
   <div class="kicker">What fills the device</div>
-  <h2>What grows when a replica gets busier: the weights, or something else?</h2>
+  <h2>What does one more sequence cost, once the weights are loaded?</h2>
   <div class="cols cols-2">
     <div class="card c-navy frag"><h4>Weights, paid once</h4><p class="small">parameters × bytes per parameter</p><p class="small mb0">8 billion × 2 bytes = <b>14.9 GiB</b></p></div>
     <div class="card c-teal frag"><h4><dfn>Key-value cache</dfn>, paid per sequence</h4><p class="small">What the engine keeps for each token: 2 × layers × key-value heads × head dimension × bytes</p><p class="small mb0">2 × 32 × 8 × 128 × 2 = 131,072 bytes a token<br>× 8,192 tokens = <b>1.0 GiB a sequence</b></p></div>
@@ -346,7 +346,7 @@ replicas   = ceil( in flight ÷ (concurrency × target utilisation) )</code></pr
     <tr><td>in twelve months</td><td class="num">2.1</td><td class="num frag" data-frag="c">69.3</td><td class="num">9</td><td class="num frag" data-frag="c">8</td><td class="num frag" data-frag="c">2.80 kW</td></tr>
   </table>
   <div class="callout note mt-s frag"><b>The free quarter</b> pays for a cold start, forecast error and a lost replica.</div>
-  <aside class="notes"><p>Work the first row with the room. Press 1: 1.3 × 33 = 42.9 inside at once. Press 2: 42.9 ÷ 9, rounded up, and the power of five devices. Let pairs do the second row. Press 3: the year ahead. Before press 4, ask why plan with 9 and not 12. Press 4: what the free quarter is for.</p><p>Lab 4.3, step 4. Point at the 9: it is the autoscaler's target from Day 3, and here is where it came from. Power is devices at full draw, 350 watts each, before cooling; the cost model multiplies by the site's overhead factor.</p></aside>
+  <aside class="notes"><p>Work the first row with the room. Press 1: 1.3 × 33 = 42.9 inside at once. Press 2: 42.9 ÷ 9, rounded up, and the power of five devices. Let pairs do the second row. Press 3: the year ahead. Before press 4, ask for three things the free quarter has to cover. Press 4: what the free quarter is for.</p><p>Lab 4.3, step 4. Point at the 9: it is the autoscaler's target from Day 3, and here is where it came from. Power is devices at full draw, 350 watts each, before cooling; the cost model multiplies by the site's overhead factor.</p></aside>
 </section>
 
 <section class="slide" id="check-capacity" data-lo="LO5">

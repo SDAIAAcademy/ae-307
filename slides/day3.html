@@ -30,7 +30,7 @@
   <div class="cols cols-3 gap-s">
     <div class="card c-navy frag"><h4>Deployment</h4><p class="small mb0">The engine that runs the model, its claim, its probes.</p></div>
     <div class="card c-purple frag"><h4>Service</h4><p class="small mb0">A stable name in front of the replicas.</p></div>
-    <div class="card c-teal frag"><h4>Route</h4><p class="small mb0">The address clients call.</p></div>
+    <div class="card c-teal frag"><h4>Route</h4><p class="small mb0">The address clients call, at the cluster's gateway.</p></div>
   </div>
   <div class="callout warn mt frag"><b>Three files repeat the same names.</b> One edit, and the route points at nothing.</div>
   <aside class="notes"><p>Presses 1 to 3: the three objects. Before press 4, ask who has debugged a selector that did not match its pods. Press 4: why that happens.</p><p>Days 1 and 2 deployed the letter assistant with a hand-written deployment because the subject was the device. From today it is a service. Scaling and monitoring add a fourth and fifth object with the same names again.</p></aside>
@@ -73,7 +73,7 @@ spec:
 
 <section class="slide" data-label="A hand edit" id="the-controller-puts-hand-edits-back" data-lo="LO3">
   <div class="kicker">Asked for, and running</div>
-  <h2>Someone edits the deployment by hand. What does the operator do?</h2>
+  <h2>Someone edits the deployment by hand. How does the operator notice?</h2>
   <div class="flow">
     <div class="step c-navy frag" data-frag="a"><b>Watch</b>the resource and its children</div>
     <div class="arrow frag" data-frag="b">→</div>
@@ -84,7 +84,7 @@ spec:
     <div class="step c-coral frag" data-frag="d"><b>Report</b>readiness, in its status</div>
   </div>
   <div class="callout warn mt frag">This loop is called <dfn data-term="reconciliation|reconcile|reconciles">reconciliation</dfn>. <b>Change the resource, not its children:</b> a hand edit is undone.</div>
-  <aside class="notes"><p>Take two answers to the heading first. Press 1: it watches. Press 2: it compares. Press 3: it acts, so the edit is put back. Press 4: it reports. Press 5: the loop's name, and the rule for everyone who works on the service.</p><p>This is the operator pattern: a custom resource plus a controller that drives the cluster towards it, again and again. Read the inference service's status first when something is wrong: it says which child is not ready. Source: Kubernetes documentation, Operator pattern.</p></aside>
+  <aside class="notes"><p>The room knows that the operator repairs its objects; take two answers on how it finds out. Press 1: it watches. Press 2: it compares. Press 3: it acts, so the edit is put back. Press 4: it reports. Press 5: the loop's name, and the rule for everyone who works on the service.</p><p>This is the operator pattern: a custom resource plus a controller that drives the cluster towards it, again and again. Read the inference service's status first when something is wrong: it says which child is not ready. Source: Kubernetes documentation, Operator pattern.</p></aside>
 </section>
 
 <section class="slide" data-label="Runtimes" id="the-platform-owns-the-runtime" data-lo="LO3">
@@ -120,7 +120,7 @@ spec:
     <tr><td>Runtimes, the gateway</td><td class="frag" data-frag="c">none</td><td class="frag" data-frag="c">all</td></tr>
   </table>
   <div class="callout note mt frag"><b>Otherwise</b> tenants and the operator undo each other's changes.</div>
-  <aside class="notes"><p>Ask the room to fill each row before you press. Press 1: the one object a tenant writes. Press 2: its children, read only. Press 3: the platform's own objects. Press 4: the reason.</p><p>In practice: a Role per team namespace with verbs on inferenceservices.serving.kserve.io, and get, list and watch on the rest, plus pods/log.</p></aside>
+  <aside class="notes"><p>Ask the room to fill the first two rows before you press. Press 1: the one object a tenant writes. Press 2: its children, read only. Press 3: the platform's own objects, as the slide before said. Press 4: the reason.</p><p>In practice: a Role per team namespace with verbs on inferenceservices.serving.kserve.io, and get, list and watch on the rest, plus pods/log.</p></aside>
 </section>
 
 <section class="slide" data-label="Weights as artefacts" id="weights-travel-as-registry-artefacts" data-lo="LO3">
@@ -149,11 +149,11 @@ spec:
     <tr><td>Mount a shared volume</td><td class="frag" data-frag="b">read over the network</td><td class="frag" data-frag="b">who may write it</td></tr>
     <tr><td>Pull an image from the registry</td><td class="frag" data-frag="c">nothing, if the node has it</td><td class="frag" data-frag="c">disk on every node</td></tr>
   </table>
-  <aside class="notes"><p>Before each press, ask what crosses the network when a replica starts. Press 1: everything. Press 2: everything again, while loading. Press 3: nothing, once the node holds the image.</p><p>KServe's storage initializer, an init container, is the first row; a volume usually exists per zone, so the second needs one in each. The third, modelcars, must be switched on in the operator's configuration and needs a shared process namespace in the pod. Only images live in the node's cache. Sources: KServe documentation, Storage overview; serving models from OCI images.</p></aside>
+  <aside class="notes"><p>Before presses 1 and 2, ask what crosses the network when a replica starts. Let the room recall the third row from the slide before. Press 1: everything. Press 2: everything again, while loading. Press 3: nothing, once the node holds the image.</p><p>KServe's storage initializer, an init container, is the first row; a volume usually exists per zone, so the second needs one in each. The third, modelcars, must be switched on in the operator's configuration and needs a shared process namespace in the pod. Only images live in the node's cache. Sources: KServe documentation, Storage overview; serving models from OCI images.</p></aside>
 </section>
 
 <section class="slide" data-label="Tag or digest" id="a-tag-is-a-name-a-digest-is-the-content" data-lo="LO3">
-  <div class="kicker">Which weights did a replica load?</div>
+  <div class="kicker">Name or content</div>
   <h2>Somebody pushes new weights under the same name. What do the replicas serve?</h2>
   <div class="callout recap"><b>Recap.</b> A <dfn>tag</dfn> is a name that can move; a <dfn>digest</dfn> is computed from the content.</div>
   <pre class="code s mt-s" data-file="the registry, lab 3.1 (part)"><code class="language-text">TAG      DIGEST                SIGNED   EVALUATED
@@ -190,7 +190,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" data-label="The rule" id="the-autoscaler-has-one-rule" data-lo="LO3">
-  <div class="kicker">Changing the number of replicas</div>
+  <div class="kicker">Counting replicas</div>
   <h2>The <dfn data-term="autoscaler|autoscaling|autoscale|autoscaled">autoscaler</dfn> sets the replica count by one rule</h2>
   <pre class="code" data-file="every 15 seconds"><code class="language-text">desired replicas = ceil( current replicas × metric / target )</code></pre>
   <div class="cols cols-3 gap-s mt-s">
@@ -204,7 +204,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
 
 <section class="slide" data-label="Processor load" id="processor-load-stops-at-55-percent" data-lo="LO3">
   <div class="kicker">One morning on two replicas</div>
-  <h2>The load grows sevenfold. What does processor load show?</h2>
+  <h2>The load grows sevenfold. How many requests end up waiting?</h2>
   <table class="t small">
     <tr><th>Morning</th><th class="num">Requests a minute</th><th class="num">Processor load</th><th class="num">Waiting</th><th class="num">First token, 95th percentile</th></tr>
     <tr><td>start</td><td class="num">10</td><td class="num">22%</td><td class="num">0</td><td class="num">0.5 s</td></tr>
@@ -213,8 +213,8 @@ latest   sha256:29f5af727354   False    False</code></pre>
     <tr><td>late morning</td><td class="num">55</td><td class="num frag" data-frag="a">55%</td><td class="num frag" data-frag="b">5,447</td><td class="num frag" data-frag="b">2 h 20 min</td></tr>
   </table>
   <p class="xsmall muted">95th percentile: 19 requests in 20 were faster.</p>
-  <div class="callout warn mt-s frag"><b>The work is on the accelerator.</b></div>
-  <aside class="notes"><p>Ask for the processor load at 76 requests a minute, given the first two rows. Press 1: 55% again, and at every load after that. Before press 2, ask how many requests are waiting by now. Press 2: the queue and the wait for a first token. Press 3: the reason; on the processor the engine runs one busy loop.</p><p>The 95th percentile is the value that 95 in 100 requests stay under; the room meets it all day. From lab 3.2, step 1: the recorded morning replayed on a fixed pool of two replicas. The engine is a synthetic latency profile, so the 55% is a modelling choice with the shape of the real thing: a serving engine pins a processor thread or two regardless of how many sequences it batches. If a real accelerator node is available, this is the second of the week's two demonstrations: open the engine's metrics page under load and show processor use flat while the count of waiting requests climbs.</p></aside>
+  <div class="callout warn mt-s frag"><b>The work is on the accelerator.</b> On the processor the engine runs one busy loop, whatever the load.</div>
+  <aside class="notes"><p>The session title has said that processor load misleads; this table shows how. Press 1: it stays at 55%. Before press 2, ask for a guess at the number waiting by late morning. Press 2: the queue and the wait for a first token. Press 3: the reason; the loop is as busy at half load as at ten times the load.</p><p>The 95th percentile is the value that 95 in 100 requests stay under; the room meets it all day. From lab 3.2, step 1: the recorded morning replayed on a fixed pool of two replicas. The engine is a synthetic latency profile, so the 55% is a modelling choice with the shape of the real thing: a serving engine pins a processor thread or two regardless of how many sequences it batches. If a real accelerator node is available, this is the second of the week's two demonstrations: open the engine's metrics page under load and show processor use flat while the count of waiting requests climbs.</p></aside>
 </section>
 
 <section class="slide" data-label="On processor load" id="scaling-on-processor-load-fails-both-ways" data-lo="LO3">
@@ -309,10 +309,10 @@ latest   sha256:29f5af727354   False    False</code></pre>
     <ul class="bullets small">
       <li class="frag">Up: double, or add 4, every 15 seconds.</li>
       <li class="frag">Down: after 5 minutes of lower advice, all the way.</li>
-      <li class="frag">A limit of one replica a minute makes a slope.</li>
+      <li class="frag">Removing at most one replica a minute makes the fall gradual.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Give the room a minute to read the block and answer the heading. Press 1: up. Press 2: down; the default policy removes up to 100% in one period. Press 3: a gentler setting, which would turn the fall from 8 to 2 into a slope. On the way up the larger of the two policies applies.</p><p>The defaults are from the Kubernetes documentation. A slope is still a guess on the wrong signal; the fix of this session is the signal, and the behaviour block is the second adjustment, not the first. Source: Kubernetes documentation, Horizontal Pod Autoscaling (configurable scaling behaviour).</p></aside>
+  <aside class="notes"><p>Give the room a minute to read the block and answer the heading. Press 1: up. Press 2: down; the default policy removes up to 100% in one period. Press 3: a gentler setting, which would spread the fall from 8 to 2 over six minutes. On the way up the larger of the two policies applies.</p><p>The defaults are from the Kubernetes documentation. A slope is still a guess on the wrong signal; the fix of this session is the signal, and the behaviour block is the second adjustment, not the first. Source: Kubernetes documentation, Horizontal Pod Autoscaling (configurable scaling behaviour).</p></aside>
 </section>
 
 <section class="slide" data-label="Delay" id="the-autoscaler-sees-the-load-late" data-lo="LO3">
@@ -321,10 +321,10 @@ latest   sha256:29f5af727354   False    False</code></pre>
   <div class="bars">
     <div class="row frag"><span>metric scraped</span><div class="bar c-navy" style="--w:33%"></div><span class="val">up to 30 s</span></div>
     <div class="row frag"><span>autoscaler's period</span><div class="bar c-purple" style="--w:17%"></div><span class="val">up to 15 s</span></div>
-    <div class="row frag"><span>new replica gets ready</span><div class="bar c-coral" style="--w:50%"></div><span class="val">45 s</span></div>
+    <div class="row frag"><span>new replica, weights already on the node</span><div class="bar c-coral" style="--w:50%"></div><span class="val">45 s</span></div>
   </div>
   <div class="callout tip mt frag"><b>Up to a minute and a half.</b> The last part is the <dfn>cold start</dfn>: from no pod to the first answer.</div>
-  <aside class="notes"><p>Take guesses. Press 1: the scrape. Press 2: the autoscaler's period. Press 3: the new replica. Press 4: the sum, and the name of its largest part, which is session 3's subject. Headroom carries the rise until then.</p><p>Prometheus scrapes every 15 to 30 seconds in most set-ups; the autoscaler runs every 15 seconds by default; KEDA's own polling, every 30 seconds by default, matters for waking from zero. At the peak of 1.3 requests a second, about 120 requests arrive in a minute and a half.</p></aside>
+  <aside class="notes"><p>Take guesses. Press 1: the scrape. Press 2: the autoscaler's period. Press 3: the new replica, on a node that already holds the weights; without them it takes far longer, as session 3 shows. Press 4: the sum, and the name of its largest part, which is session 3's subject. Headroom carries the rise until then.</p><p>Prometheus scrapes every 15 to 30 seconds in most set-ups; the autoscaler runs every 15 seconds by default; KEDA's own polling, every 30 seconds by default, matters for waking from zero. At the peak of 1.3 requests a second, about 120 requests arrive in a minute and a half.</p></aside>
 </section>
 
 <section class="slide" id="check-autoscaling-signal" data-lo="LO3">
@@ -371,8 +371,9 @@ latest   sha256:29f5af727354   False    False</code></pre>
     <tr><th>Slowest link</th><th class="num">15 GB takes</th></tr>
     <tr><td>the lab's registry at 120 MB/s</td><td class="num frag">125 s</td></tr>
     <tr><td>a node's disk at 500 MB/s</td><td class="num frag">30 s</td></tr>
-    <tr><td>a mirror on site at 1 GB/s</td><td class="num frag">15 s</td></tr>
+    <tr><td>a mirror on site at 1 GB/s</td><td class="num frag" data-frag="m">15 s</td></tr>
   </table>
+  <p class="small mt-s frag" data-frag="m">A faster registry helps until the next link is the slowest.</p>
   <p class="small mt-s frag">Eight nodes pulling at once get an eighth each.</p>
   <aside class="notes"><p>The room divides: 15,000 MB by the link. Press 1: the lab's registry. Press 2: a disk. Press 3: a mirror; with that disk behind it, the disk is the slowest link again and the pull takes 30 seconds. Press 4: why a fleet that adds nodes at once can make every new replica slower than the one before.</p><p>Illustrative links apart from the first. Measure each link before buying a faster one.</p></aside>
 </section>
@@ -393,17 +394,17 @@ latest   sha256:29f5af727354   False    False</code></pre>
 
 <section class="slide" data-label="Pre-pull" id="pre-pull-and-keep-the-cache" data-lo="LO3">
   <div class="kicker">Keeping weights on the node</div>
-  <h2>How do the weights get onto every node, and stay there?</h2>
+  <h2>How do the weights get onto every accelerator node, and stay there?</h2>
   <ul class="bullets">
-    <li class="frag"><b>Get there:</b> a DaemonSet, one pod on every node, pulls them early.</li>
+    <li class="frag"><b>Get there:</b> a DaemonSet, one pod on every accelerator node, pulls them early.</li>
     <li class="frag"><b>Stay there:</b> a node deletes unused images once its disk is 85% full.</li>
     <li class="frag">On a new node, the pre-pull races the first replica.</li>
   </ul>
-  <aside class="notes"><p>Press 1: pre-pulling; an init container in the DaemonSet's pod uses the weights image. Before press 2, ask what could remove the weights again. Press 2: image clean-up, down to 80%; so size the disk. Press 3: the case pre-pulling does not cover.</p><p>The thresholds are the defaults of the kubelet, the agent on each node (imageGCHighThresholdPercent and imageGCLowThresholdPercent). Count the disk: every model kept warm, at 15 GB each, plus the engine images. Source: Kubernetes documentation, Garbage collection of unused containers and images.</p></aside>
+  <aside class="notes"><p>Press 1: pre-pulling, on accelerator nodes only, so that no other node stores 15 GB for nothing; an init container in the DaemonSet's pod uses the weights image. Before press 2, ask what could remove the weights again. Press 2: image clean-up, down to 80%; so size the disk. Press 3: the case pre-pulling does not cover.</p><p>The thresholds are the defaults of the kubelet, the agent on each node (imageGCHighThresholdPercent and imageGCLowThresholdPercent). Count the disk: every model kept warm, at 15 GB each, plus the engine images. Source: Kubernetes documentation, Garbage collection of unused containers and images.</p></aside>
 </section>
 
 <section class="slide" data-label="Scale to zero" id="scale-to-zero-charges-the-next-user" data-lo="LO3">
-  <div class="kicker">A minimum of no replicas</div>
+  <div class="kicker">Minimum zero</div>
   <h2>With <dfn data-term="scale to zero|scaling to zero|scales to zero">scale to zero</dfn>, an idle service keeps no replica. Who pays?</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="ScaledObject (KEDA)"><code class="language-yaml">spec:
@@ -555,6 +556,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
     <pre class="code s frag" data-file="events, lab 3.4"><code class="language-text">MINUTE   EVENT           GROUP
 420      scale up by 1   s24-x2
 421      scale up by 1   s24-x2
+…
 424      node ready      s24-x2</code></pre>
     <ul class="bullets">
       <li class="frag">The expander grew the group with the <b>smallest</b> node.</li>
@@ -566,7 +568,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
 </section>
 
 <section class="slide" data-label="Three fleets" id="scaling-by-type-trades-idle-hours-for-waiting" data-lo="LO3">
-  <div class="kicker">The same day, three fleets</div>
+  <div class="kicker">The same day</div>
   <h2>What changes when the request names the device type?</h2>
   <table class="t small">
     <tr><th>Fleet</th><th class="num">Accelerator-hours paid</th><th class="num">Idle</th><th class="num">Pending device-minutes</th></tr>
@@ -591,7 +593,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
 </section>
 
 <section class="slide" data-label="Scale-down delay" id="the-scale-down-delay-has-a-knee" data-lo="LO3">
-  <div class="kicker">How long an unneeded node stays</div>
+  <div class="kicker">Removing nodes</div>
   <h2>How long should the platform keep a node nobody needs?</h2>
   <table class="t small">
     <tr><th class="num">Delay, minutes</th><th class="num">Idle accelerator-hours</th><th class="num">Pending device-minutes</th><th class="num">Scale-ups</th></tr>
@@ -669,14 +671,14 @@ spec:
   <div class="cols cols-3 gap-s">
     <div class="card c-teal frag"><h4>Pin what you serve</h4><p class="small mb0">One resource for the service; weights by digest.</p></div>
     <div class="card c-coral frag"><h4>Scale on how full a replica is</h4><p class="small mb0">Leave headroom for the cold start.</p></div>
-    <div class="card c-purple frag"><h4>Name the device</h4><p class="small mb0">Then the right node arrives. Choose how long it stays.</p></div>
+    <div class="card c-purple frag"><h4>Name the device</h4><p class="small mb0">Then the right node arrives.</p></div>
   </div>
-  <aside class="notes"><p>Before the first press, ask each pair for the one table from today they would show the patient communications lead, who owns the objective, and the one they would show the finance and capacity analyst. Good answers: the morning's policies; the night table; the three fleets. Press 1: serving. Press 2: replicas. Press 3: nodes.</p></aside>
+  <aside class="notes"><p>Before the first press, ask each pair for the one table from today they would show the patient communications lead, who owns the objective, and the one they would show the finance and capacity analyst. Good answers: the morning's policies; the night table; the three fleets. Press 1: serving. Press 2: replicas. Press 3: nodes, and how long each one stays.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-routing-and-cost">
   <div class="kicker">Tomorrow · Day 4</div>
   <h2>Route, size and cost</h2>
-  <p class="lead">Tomorrow you choose how requests reach a replica, decide which tenant gives up a device at the morning peak, then size and price the letter assistant's accelerators.</p>
-  <aside class="notes"><p>Tomorrow's third lab is done without AI assistance: arithmetic on paper or in plain Python, checked against reference figures within 10%. Say so today.</p></aside>
+  <p class="lead">Tomorrow you route requests, choose who gives up a device, and price the fleet.</p>
+  <aside class="notes"><p>Tomorrow: how requests reach a replica, which tenant gives up a device at the morning peak, and the size and price of the letter assistant's accelerators. Tomorrow's third lab is done without AI assistance: arithmetic on paper or in plain Python, checked against reference figures within 10%. Say so today.</p></aside>
 </section>
