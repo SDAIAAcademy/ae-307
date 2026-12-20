@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T06:41:40Z",
-    "version": "2027.3.1",
-    "commit": "68e1c8d"
+    "at": "2026-12-20T13:26:39Z",
+    "version": "2027.4.0",
+    "commit": "343328f"
   },
   "lang": "en",
   "dir": "ltr",
@@ -42,7 +42,7 @@
       "n": 4,
       "session": 0,
       "title": "The lab cluster is an emulator that accepts real files",
-      "text": "How the labs work The lab cluster is an emulator that accepts real files Real files You write manifests: the YAML files that tell a cluster what to run. The emulator answers as kubectl would. Simulated devices No accelerator and no model runs. Speeds come from a synthetic profile. Measured decisions Every decision ends in a number: minutes waited, requests served in time, cost. AI policy. AI off for the supervised checks and Lab 4.3. In other labs an assistant may explain a manifest or an error; it does not write the configuration. In the capstone anything goes, and you defend it live.",
+      "text": "How the labs work The lab cluster is an emulator that accepts real files Real files You write manifests: the YAML files that tell a cluster what to run. The emulator answers as kubectl would. Simulated devices No accelerator and no model runs. Speeds come from a synthetic profile. Measured decisions Every decision ends in a number: minutes waited, requests served in time, cost. AI policy. AI off for Lab 4.3. In other labs an assistant may explain a manifest or an error; it does not write the configuration. In the capstone anything goes, and you defend it live.",
       "href": "../slides/day1.html#emulator-and-real-cluster"
     },
     {
@@ -1770,7 +1770,7 @@
       "n": 6,
       "session": 0,
       "title": "Five criteria, 100 points",
-      "text": "How the repository is scored Five criteria, 100 points Conformance evidence 25 Scheduling and quotas 20 Autoscaling and routing measurements 25 Capacity and cost plan 20 Reproducibility 10 The repository is 60% of the course result, with at least 60 of these 100 points. The design review is 20%; the supervised checks are 20%. The pass mark is 70% overall.",
+      "text": "How the repository is scored Five criteria, 100 points Conformance evidence 25 Scheduling and quotas 20 Autoscaling and routing measurements 25 Capacity and cost plan 20 Reproducibility 10 The repository is 75% of the course result, with at least 60 of these 100 points. The design review is 25%. The pass mark is 70% overall.",
       "href": "../slides/capstone.html#rubric"
     },
     {

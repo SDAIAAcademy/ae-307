@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -100,7 +100,7 @@ restricted_placement         COURSE   FAIL
 | Capacity and cost plan | 20 |
 | Reproducibility | 10 |
 
-> **The repository is 60% of the course result,** with at least 60 of these 100 points. The design review is 20%; the supervised checks are 20%. The pass mark is 70% overall.
+> **The repository is 75% of the course result,** with at least 60 of these 100 points. The design review is 25%. The pass mark is 70% overall.
 
 #### [capstone#format] Fifteen minutes: ten of walkthrough, five of questions
 

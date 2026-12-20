@@ -2,16 +2,16 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T06:41:40Z",
-    "version": "2027.3.1",
-    "commit": "68e1c8d"
+    "at": "2026-12-20T13:26:39Z",
+    "version": "2027.4.0",
+    "commit": "343328f"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 203,
-    "words": 13645,
+    "words": 13636,
     "notes": 182,
     "notes_ratio": 0.9,
     "activities": 19,
@@ -53,7 +53,7 @@
       "label": "Day 1",
       "title": "Accelerators on a shared cluster",
       "slides": 46,
-      "words": 3315,
+      "words": 3311,
       "notes": 41,
       "notes_ratio": 0.89,
       "activities": 4,
@@ -881,7 +881,7 @@
       "label": "Capstone",
       "title": "Capstone: a hardened cluster and its design review",
       "slides": 13,
-      "words": 694,
+      "words": 689,
       "notes": 12,
       "notes_ratio": 0.92,
       "activities": 0,

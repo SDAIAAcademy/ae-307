@@ -72,9 +72,8 @@ matter and a run is reproducible. You may read `audit.py`; you do not need to ch
 | Capacity and cost plan | 20 |
 | Reproducibility | 10 |
 
-The capstone repository counts for 60% of the course result, and you need at least 60% on this rubric. The design
-review counts for 20%. The supervised entry and exit checks, without AI assistance, on scheduling, memory arithmetic
-and placement rules count for the other 20%. The pass mark is 70% overall.
+The capstone repository counts for 75% of the course result, and you need at least 60% on this rubric. The design
+review counts for the other 25%. The pass mark is 70% overall.
 
 **AI policy.** AI-full: assistants and coding agents are allowed in the capstone. Keep the run logs with their
 timestamps; together with the design review they are the evidence that the work is yours.

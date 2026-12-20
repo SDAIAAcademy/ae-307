@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -52,7 +52,7 @@ A fictional regional public health authority runs AI on eight accelerators: chip
 - **Simulated devices.** No accelerator and no model runs. Speeds come from a synthetic profile.
 - **Measured decisions.** Every decision ends in a number: minutes waited, requests served in time, cost.
 
-> **AI policy.** AI off for the supervised checks and Lab 4.3. In other labs an assistant may explain a manifest or an error; it does not write the configuration. In the capstone anything goes, and you defend it live.
+> **AI policy.** AI off for Lab 4.3. In other labs an assistant may explain a manifest or an error; it does not write the configuration. In the capstone anything goes, and you defend it live.
 
 #### [day1#setup-check] Run the setup check before the first lab
 
