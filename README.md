@@ -110,14 +110,13 @@ test live and explains a scheduling decision the assessor selects.
 
 | Part | Weight |
 |---|---|
-| Supervised entry and exit checks, without AI assistance, on scheduling, memory arithmetic and placement rules | 20% |
-| Capstone repository, on the five-criterion rubric | 60% |
-| Design review | 20% |
+| Capstone repository, on the five-criterion rubric | 75% |
+| Design review | 25% |
 
 The pass mark is 70% overall, with at least 60% on the capstone rubric. Practice questions for every outcome are in
-[assessments/bank.json](assessments/bank.json); the supervised checks are not in this repository.
+[assessments/bank.json](assessments/bank.json).
 
-**AI policy.** AI-off for the supervised checks and for the capacity arithmetic of lab 4.3. AI-tutor in the other
+**AI policy.** AI-off for the capacity arithmetic of lab 4.3. AI-tutor in the other
 labs: an assistant may explain a manifest or an error and does not write the configuration. AI-full in the capstone,
 which the pair defends live.
 

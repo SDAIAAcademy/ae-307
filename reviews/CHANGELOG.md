@@ -1,5 +1,12 @@
 # Changes
 
+## 2027.4.0 (2026-12-20)
+
+The public text promises only what the course has. No lab, data, checkpoint or answer key changed.
+
+- Removed: the supervised entry and exit checks, which had no paper in the course. Their 20% is shared between the other two parts: the capstone repository is now 75% of the result and the design review 25%. Passing still needs 70% overall and at least 60% on the capstone rubric.
+- Changed: the AI policy names Lab 4.3 only as AI-off (README, Day 1).
+
 ## 2027.3.1 (2026-12-20)
 
 - Corrections, after a check of every figure against the labs. No answer key, lab result or data changed.
