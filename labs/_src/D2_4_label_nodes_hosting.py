@@ -265,5 +265,5 @@ print("✅ no Restricted pod on a node outside the permitted zones")
 #
 # ## Carry forward
 #
-# The capstone's provided cluster has nodes without zone labels and no enforcing policy. The
+# The capstone's provided cluster has a node without a zone label and no enforcing policy. The
 # policy, the binding and `run_policy_tests` are your starting point there.

@@ -115,7 +115,7 @@ assert q["deadline"]["missed"] == 7 and q["jobs_never_admitted"] == 21 and q["jo
 # %% [markdown]
 # **Look at** three things. The short jobs of `letters-dev` no longer wait behind long ones. The
 # nightly run is now late every night: its four jobs need two devices each and the queue admits
-# one at a time, while four devices stand idle. And 21 imaging jobs were never admitted: they
+# one at a time, while one to four devices stand idle. And 21 imaging jobs were never admitted: they
 # need four devices and their queue will never have more than three.
 
 # %% [markdown]

@@ -176,12 +176,12 @@ delay = M.attempt("d3_4_delay", choose_delay, sweep)
 row = next(r for r in sweep if r["delay min"] == delay)
 print(f"scale-down delay: {delay} minutes -> {row['idle accelerator-hours']} idle accelerator-hours, {row['pending device-minutes']} pending device-minutes")
 assert delay == 20
-print("Beyond that, more delay buys idle hours and no shorter waits: what is left is the first rise of the day.")
+print("Beyond that, more delay buys idle hours and hardly shorter waits: what is left is the start of the night run and the rises of the day.")
 
 # %% [markdown]
 # ## ✱ Stretch
 #
-# The pending minutes that remain come from the morning rise and the night run. Raise
+# The pending minutes that remain come from the start of the night run and the rises of the day. Raise
 # `min_nodes` of `l48-x4` to 2 (copy `groups` first) and replay with your delay. What happens
 # to pending time and to idle hours, and who should decide whether that is worth it?
 
@@ -199,5 +199,5 @@ print("Beyond that, more delay buys idle hours and no shorter waits: what is lef
 #
 # ## Carry forward
 #
-# The idle accelerator-hours of the fixed fleet and of the typed autoscaler are inputs of lab
-# 4.4: utilisation decides between owning and renting.
+# Idle accelerator-hours are the other side of utilisation. Lab 4.4 starts from utilisation: it
+# decides between owning and renting.

@@ -1,5 +1,13 @@
 # Changes
 
+## 2027.3.1 (2026-12-20)
+
+- Corrections, after a check of every figure against the labs. No answer key, lab result or data changed.
+- Slide, day 4: in `reading-the-queue-recovers-one-request-in-ten` the cache cuts the median wait to about a quarter (0.43 to 0.10 s), not a fifth.
+- Notes, days 1 to 3: what the capstone audit checks (`sharing-is-not-secure-access`, `a-rule-on-deployments-misses-jobs`); with a borrowing limit of one the four-device jobs still run and wait longer (`the-borrower-pays-in-restarts`); why the replay has fewer cold starts than the estimate (`estimate-zero-from-the-gaps`); where the last waiting minutes come from (`the-scale-down-delay-has-a-knee`); what links lab 3.4 to lab 4.4 (`lab-3-4`); the gauges vLLM exposes (`requests-in-flight-measure-how-full-a-replica-is`); and no age is given for gang scheduling in other schedulers (`quota-is-not-placement`).
+- Labs: text corrected in 1.1 (a letter takes about two and a half minutes), 1.4, 2.1 (one to four devices idle), 2.4 (one node has no zone label) and 3.4, with their solutions. No code that computes changed.
+- Questions: `check-autoscaling-signal` says the pool is below its maximum, and `q-nodes-03` gives a price for waiting, so that only the key fits. Keys unchanged.
+
 ## 2027.3.0 (2026-12-20)
 
 - Pace: one idea per press. Slides with three or more points now build in steps, and the notes say what each press shows. New on day 1: `course-map` and `course-assumes`, one screen with what the course assumes (pods, replicas, requests and limits, weights). No slide is removed; slide ids, outcomes and checkpoint keys are unchanged.

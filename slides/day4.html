@@ -94,7 +94,7 @@ spec:
     <tr><td>queue-aware</td><td class="num frag" data-frag="a">1.336</td><td class="num frag" data-frag="a">95.0%</td><td class="num frag" data-frag="a">0.43 s</td><td class="num frag" data-frag="a">2.06 s</td><td class="num frag" data-frag="a">51.1%</td></tr>
     <tr><td>queue- and prefix-aware</td><td class="num frag" data-frag="b">1.339</td><td class="num frag" data-frag="b">95.2%</td><td class="num frag" data-frag="b">0.10 s</td><td class="num frag" data-frag="b">1.78 s</td><td class="num frag" data-frag="b">90.7%</td></tr>
   </table>
-  <div class="callout note mt frag"><b>12.1% more goodput from the same hardware.</b> The queue gives the goodput; the cache cuts the median wait to a fifth.</div>
+  <div class="callout note mt frag"><b>12.1% more goodput from the same hardware.</b> The queue gives the goodput; the cache cuts the median wait to about a quarter.</div>
   <aside class="notes"><p>Read the first row, then ask which of its numbers a picker that reads the queue will move. Press 1: the queue-aware row; one request in ten is recovered. Before press 2, ask what knowing the cached prefixes can add. Press 2: the last row. Press 3: which part gives what.</p><p>Lab 4.1, step 4: the evidence of outcome 4. A request's prefix is its letter template and instructions, about 1,650 of 2,000 prompt tokens; a replica that just served the same prefix skips that part of the work. With a 2-second objective and half a second to read a prompt, the cache rescues few late requests here; it pays more where prompts are long or the objective is tight. Say that plainly: the honest reading of the table is "queue first, cache second".</p></aside>
 </section>
 

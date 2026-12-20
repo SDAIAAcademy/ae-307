@@ -1383,7 +1383,7 @@
     {
       "id": "q-nodes-03",
       "type": "single",
-      "prompt": "A sweep of the scale-down delay gives: 0 minutes, 30 idle accelerator-hours and 140 pending device-minutes; 10 minutes, 41 and 60; 20 minutes, 46 and 44; 60 minutes, 62 and 40. Which delay do you choose?",
+      "prompt": "A sweep of the scale-down delay gives: 0 minutes, 30 idle accelerator-hours and 140 pending device-minutes; 10 minutes, 41 and 60; 20 minutes, 46 and 44; 60 minutes, 62 and 40. The platform's owner pays 1 more idle hour if it saves at least 2 device-minutes of waiting. Which delay do you choose?",
       "options": [
         "0 minutes: it has the fewest idle accelerator-hours of all",
         "10 minutes: it is the usual default",
@@ -1393,7 +1393,7 @@
       "correct": [
         2
       ],
-      "explanation": "From 20 to 60 minutes, waiting falls by 4 device-minutes and idle hours rise by 16. The knee is at 20.",
+      "explanation": "From 10 to 20 minutes, 5 more idle hours save 16 device-minutes, about 3 for each hour: worth it. From 20 to 60, 16 more save only 4. The knee is at 20.",
       "misconceptions": [
         "Optimises one number and accepts three times the waiting",
         "Chooses by habit and leaves a cheap improvement unused",

@@ -262,7 +262,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
     <tr class="frag"><td>in flight, 9</td><td class="num">5</td><td class="num">28.1</td><td class="num">99.8%</td></tr>
   </table>
   <div class="callout tip mt-s frag"><b><dfn>Headroom</dfn></b> is capacity kept free for a rise: a replica serves 12, the target is 9.</div>
-  <aside class="notes"><p>Collect ideas for the heading. Press 1: the measure. Before press 2, ask where the new row will fall between the others. Press 2: its result. Press 3: why the target is 9 and not 12; a quarter stays free while a new replica arrives.</p><p>Lab 3.2, step 5. This table is the evidence of outcome 3: before and after, by minutes over objective and replica-hours. The last row costs 14 replica-hours less than the 40% row every morning and loses 5 minutes, all at the steepest rise. Real engines publish these gauges: vLLM, for example, exposes running requests and queue time; the lab uses neutral names. Scaling directly on the objective (time to first token) is possible and lags, because latency rises only after the queue has formed.</p></aside>
+  <aside class="notes"><p>Collect ideas for the heading. Press 1: the measure. Before press 2, ask where the new row will fall between the others. Press 2: its result. Press 3: why the target is 9 and not 12; a quarter stays free while a new replica arrives.</p><p>Lab 3.2, step 5. This table is the evidence of outcome 3: before and after, by minutes over objective and replica-hours. The last row costs 14 replica-hours less than the 40% row every morning and loses 5 minutes, all at the steepest rise. Real engines publish these gauges: vLLM, for example, exposes running and waiting requests; the lab uses neutral names. Scaling directly on the objective (time to first token) is possible and lags, because latency rises only after the queue has formed.</p></aside>
 </section>
 
 <section class="slide" data-label="Worked case" id="thirty-in-flight-on-two-replicas" data-lo="LO3">
@@ -331,10 +331,10 @@ latest   sha256:29f5af727354   False    False</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>A scaler that never scales</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">A service scales on processor utilisation, target 70%. At the peak, first tokens take 30 seconds and the replica count has not changed. What do you look at first?</p>
+    <p class="lead">A service scales on processor utilisation, target 70%. At the peak, first tokens take 30 seconds and the pool still has 2 of 8 allowed replicas. What do you check first?</p>
     <div class="opts">
       <div class="opt" data-why="Assumes the scaler is too slow: it has had the whole peak, and it is not asking for more replicas at all">The scale-down window, in case it holds the count</div>
-      <div class="opt" data-why="Assumes the ceiling was reached: the count never moved, so no bound was hit">The maximum replica count</div>
+      <div class="opt" data-why="Assumes the ceiling was reached: the pool runs 2 replicas of the 8 allowed">The maximum replica count</div>
       <div class="opt" data-why="Assumes nodes are missing: pending pods would exist, and the scaler would show a higher desired count">Whether the cluster can add accelerator nodes</div>
       <div class="opt" data-ok>The metric's value at the peak, against its target</div>
     </div>
@@ -461,7 +461,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
     <tr><td>Saved</td><td>6 × 77 s</td><td class="frag">0.13 replica-hours</td></tr>
   </table>
   <p class="small mt-s frag"><b>Yes.</b> The replay saved the same 0.13.</p>
-  <aside class="notes"><p>Only gaps longer than the cool-down save anything, and each costs a cold start. Have the room compute each row. Press 1: the mean gap. Press 2: the share of long gaps. Press 3: the saving. Press 4: the replay agrees: 6.00 less 5.87.</p><p>For random arrivals the time beyond the cool-down in a long gap averages one mean gap, hence 6 × 77 seconds. At a 60-second cool-down the same estimate gives about 128 gaps against the replay's 78: night requests come in bursts, so fewer gaps are long than at random. Use the estimate to decide whether a replay is worth running; trust the replay.</p></aside>
+  <aside class="notes"><p>Only gaps longer than the cool-down save anything, and each costs a cold start. Have the room compute each row. Press 1: the mean gap. Press 2: the share of long gaps. Press 3: the saving. Press 4: the replay agrees: 6.00 less 5.87.</p><p>For random arrivals the time beyond the cool-down in a long gap averages one mean gap, hence 6 × 77 seconds. At a 60-second cool-down the same estimate gives about 128 gaps against the replay's 78 cold starts. The arrivals do fit the estimate: 123 gaps pass 60 seconds. But the cool-down starts only when the last request has finished, and a request takes about 24 seconds, plus any cold start, so fewer idle spells last that long. Use the estimate to decide whether a replay is worth running; trust the replay.</p></aside>
 </section>
 
 <section class="slide" data-label="By the clock" id="a-minimum-by-the-clock" data-lo="LO3">
@@ -604,7 +604,7 @@ latest   sha256:29f5af727354   False    False</code></pre>
     <tr><td class="num">60</td><td class="num frag" data-frag="b">61.7</td><td class="num frag" data-frag="b">38</td><td class="num frag" data-frag="b">3</td></tr>
   </table>
   <div class="callout note mt frag"><b>Past 20 minutes,</b> more delay buys idle hours and hardly shorter waits.</div>
-  <aside class="notes"><p>Read the first row: nodes go at once and are bought again 27 times. Press 1: 5 and 10 minutes. Before press 2, ask each pair which delay it would choose so far, and what 60 minutes might add. Press 2: 20 and 60. Press 3: the knee of the curve.</p><p>Lab 3.4, step 5. The remaining 38 to 42 minutes come from the morning rise and the start of the night run; only a warm minimum removes them, which is the stretch task. Whether that is worth a node all night is a question for the owner of the objective.</p></aside>
+  <aside class="notes"><p>Read the first row: nodes go at once and are bought again 27 times. Press 1: 5 and 10 minutes. Before press 2, ask each pair which delay it would choose so far, and what 60 minutes might add. Press 2: 20 and 60. Press 3: the knee of the curve.</p><p>Lab 3.4, step 5. The remaining 38 to 42 minutes come from the start of the night run (24 of them) and the rises of the day; only nodes kept warm remove them. The stretch task keeps a second large node warm, which removes the 7 minutes of the morning rise and no more. Whether that is worth a node all night is a question for the owner of the objective.</p></aside>
 </section>
 
 <section class="slide" data-label="Placeholders" id="placeholder-pods-keep-a-node-warm" data-lo="LO3">
@@ -661,7 +661,7 @@ spec:
 </section>
 
 <section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
-  <aside class="notes"><p>The two computations of step 2 are done by hand on purpose: idle accelerator-hours is the number Day 4's cost model starts from. Typical problems: forgetting that a row of demand covers five minutes; an expander that returns device counts and not node counts. The simulator caps every group at its maximum, so a wrong expander cannot run away.</p></aside>
+  <aside class="notes"><p>The two computations of step 2 are done by hand on purpose: idle accelerator-hours is the other side of utilisation, from which Day 4's cost model starts. Typical problems: forgetting that a row of demand covers five minutes; an expander that returns device counts and not node counts. The simulator caps every group at its maximum, so a wrong expander cannot run away.</p></aside>
 </section>
 
 <!-- ======================= CLOSING ======================= -->

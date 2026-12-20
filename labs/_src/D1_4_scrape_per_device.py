@@ -222,4 +222,5 @@ print("✅ per-tenant metrics carry no personal data")
 #
 # ## Carry forward
 #
-# The panel's two columns, held and used, return in lab 4.4 as the basis of showback per tenant.
+# Utilisation returns in lab 4.4, where it decides between owning and renting. Splitting a bill
+# between tenants is showback, taught in AE-312.

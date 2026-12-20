@@ -200,7 +200,7 @@ print("\nA count cannot say: how much memory, which model, which device is healt
 # <details><summary>Answer</summary>The node holds both kinds of device. A node label describes the node, not one device on it; on mixed nodes it cannot choose.</details>
 #
 # 3. The letter assistant ran on processors. Why is that not the plan?
-# <details><summary>Answer</summary>The first word took over ten seconds and the letter about two minutes. The objective you will work with from day 3 is a first token within 2 seconds.</details>
+# <details><summary>Answer</summary>The first word took over ten seconds and the letter about two and a half minutes. The objective you will work with from day 3 is a first token within 2 seconds.</details>
 #
 # ## Carry forward
 #
