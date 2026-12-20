@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-19T22:05:36Z",
-    "version": "2027.3.0",
-    "commit": "032fb2d"
+    "at": "2026-12-20T06:41:40Z",
+    "version": "2027.3.1",
+    "commit": "68e1c8d"
   },
   "lang": "en",
   "dir": "ltr",
@@ -1140,7 +1140,7 @@
       "n": 26,
       "session": 2,
       "title": "A scaler that never scales",
-      "text": "Checkpoint A scaler that never scales A service scales on processor utilisation, target 70%. At the peak, first tokens take 30 seconds and the replica count has not changed. What do you look at first? The scale-down window, in case it holds the count The maximum replica count Whether the cluster can add accelerator nodes The metric's value at the peak, against its target",
+      "text": "Checkpoint A scaler that never scales A service scales on processor utilisation, target 70%. At the peak, first tokens take 30 seconds and the pool still has 2 of 8 allowed replicas. What do you check first? The scale-down window, in case it holds the count The maximum replica count Whether the cluster can add accelerator nodes The metric's value at the peak, against its target",
       "href": "../slides/day3.html#check-autoscaling-signal"
     },
     {
@@ -1455,7 +1455,7 @@
       "n": 8,
       "session": 1,
       "title": "What does reading the queue gain, and what does the cache add?",
-      "text": "The same hour, the same six replicas What does reading the queue gain, and what does the cache add? Picker Goodput, req/s Within objective First token, median First token, 95th Prefix hits round robin 1.194 84.9% 0.50 s 6.39 s 52.3% queue-aware 1.336 95.0% 0.43 s 2.06 s 51.1% queue- and prefix-aware 1.339 95.2% 0.10 s 1.78 s 90.7% 12.1% more goodput from the same hardware. The queue gives the goodput; the cache cuts the median wait to a fifth.",
+      "text": "The same hour, the same six replicas What does reading the queue gain, and what does the cache add? Picker Goodput, req/s Within objective First token, median First token, 95th Prefix hits round robin 1.194 84.9% 0.50 s 6.39 s 52.3% queue-aware 1.336 95.0% 0.43 s 2.06 s 51.1% queue- and prefix-aware 1.339 95.2% 0.10 s 1.78 s 90.7% 12.1% more goodput from the same hardware. The queue gives the goodput; the cache cuts the median wait to about a quarter.",
       "href": "../slides/day4.html#reading-the-queue-recovers-one-request-in-ten"
     },
     {

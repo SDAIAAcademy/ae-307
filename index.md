@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.3.0"
+version: "2027.3.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-307/index.html"
@@ -226,4 +226,4 @@ In pairs, harden a provided cluster for a training and an inference tenant; subm
 
 SDAIA Academy · AI Engineering Track · Container Orchestration and Cloud Infrastructure for AI Workloads
 
-Course version 2027.3.0 · engine 1.1.1 · built 2026-12-19 · commit 032fb2d
+Course version 2027.3.1 · engine 1.1.2 · built 2026-12-20 · commit 68e1c8d

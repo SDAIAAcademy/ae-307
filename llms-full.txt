@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.3.0"
+version: "2027.3.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -1737,7 +1737,7 @@ behavior:
 
 *Checkpoint*
 
-**Question:** A service scales on processor utilisation, target 70%. At the peak, first tokens take 30 seconds and the replica count has not changed. What do you look at first?
+**Question:** A service scales on processor utilisation, target 70%. At the peak, first tokens take 30 seconds and the pool still has 2 of 8 allowed replicas. What do you check first?
 
 - A. The scale-down window, in case it holds the count
 - B. The maximum replica count
@@ -2197,7 +2197,7 @@ spec:
 | queue-aware | 1.336 | 95.0% | 0.43 s | 2.06 s | 51.1% |
 | queue- and prefix-aware | 1.339 | 95.2% | 0.10 s | 1.78 s | 90.7% |
 
-> **12.1% more goodput from the same hardware.** The queue gives the goodput; the cache cuts the median wait to a fifth.
+> **12.1% more goodput from the same hardware.** The queue gives the goodput; the cache cuts the median wait to about a quarter.
 
 #### [day4#affinity-is-a-weight-not-a-rule] How strongly should the picker favour a replica that holds the prefix?
 

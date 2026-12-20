@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.3.0"
+version: "2027.3.1"
 deck: "day4"
 day: 4
 language: "en"
@@ -120,7 +120,7 @@ spec:
 | queue-aware | 1.336 | 95.0% | 0.43 s | 2.06 s | 51.1% |
 | queue- and prefix-aware | 1.339 | 95.2% | 0.10 s | 1.78 s | 90.7% |
 
-> **12.1% more goodput from the same hardware.** The queue gives the goodput; the cache cuts the median wait to a fifth.
+> **12.1% more goodput from the same hardware.** The queue gives the goodput; the cache cuts the median wait to about a quarter.
 
 #### [day4#affinity-is-a-weight-not-a-rule] How strongly should the picker favour a replica that holds the prefix?
 
