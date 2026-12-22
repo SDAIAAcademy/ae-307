@@ -1,9 +1,9 @@
 check: gang_scheduling (MUST)
-run: 2026-12-14T20:45:47Z
+run: 2026-12-22T12:24:12Z
 result: pass
 
-NAMESPACE       NAME           QUEUE     STATE       WORKERS   RACKS   MESSAGE
-imaging-train   audit-gang-a   imaging   Running     4/4
-imaging-train   audit-gang-b   imaging   Suspended   0/4               couldn't assign flavors: insufficient unused quota for sim.platform.example/gpu, 2 more needed
+NAMESPACE       NAME           QUEUE     STATE       WORKERS   RACKS           MESSAGE
+imaging-train   audit-gang-a   imaging   Running     4/4       rack-a,rack-b
+imaging-train   audit-gang-b   imaging   Suspended   0/4                       couldn't assign flavors: insufficient unused quota for sim.platform.example/gpu, 2 more needed
 
 jobs partly placed: none

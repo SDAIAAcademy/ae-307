@@ -47,7 +47,7 @@ metadata:
   name: dc-node-1
   labels:
     kubernetes.io/hostname: dc-node-1
-    platform.example/site: riyadh-dc
+    platform.example/site: main-dc
 status:
   allocatable:
     cpu: '32'

@@ -1,7 +1,7 @@
 ---
 course: "Container Orchestration and Cloud Infrastructure for AI Workloads"
 code: "AE-307"
-version: "2027.4.0"
+version: "2027.5.0"
 deck: "day4"
 day: 4
 language: "en"

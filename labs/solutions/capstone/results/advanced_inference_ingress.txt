@@ -1,5 +1,5 @@
 check: advanced_inference_ingress (SHOULD)
-run: 2026-12-14T20:45:47Z
+run: 2026-12-22T12:24:12Z
 result: pass
 
 PICKER            GOODPUT REQ/S   WITHIN OBJECTIVE   TTFT P95 S   JAIN'S INDEX OVER TENANTS

@@ -127,14 +127,15 @@ def ai_inference(K, policies):
 
 
 def gang_scheduling(K, policies):
-    """Two four-worker jobs submitted through the imaging team's queue: none is left partly placed."""
+    """Two four-worker jobs submitted through the imaging team's queue: none is left partly placed.
+    The jobs name a permitted zone, because the namespace is Restricted."""
     queues = K.get("localqueues", ns="imaging-train", show=False)
     if not queues:
         return False, "no LocalQueue in the namespace imaging-train: jobs cannot be admitted all-or-nothing"
     jobs = []
     for name in ("audit-gang-a", "audit-gang-b"):
         jobs.append({"apiVersion": "batch/v1", "kind": "Job", "metadata": {"name": name, "namespace": "imaging-train", "labels": {"kueue.x-k8s.io/queue-name": queues[0]["name"]}},
-                     "spec": {"parallelism": 4, "completions": 4, "template": {"metadata": {"labels": {"job-name": name}}, "spec": {"restartPolicy": "Never", "containers": [
+                     "spec": {"parallelism": 4, "completions": 4, "template": {"metadata": {"labels": {"job-name": name}}, "spec": {"restartPolicy": "Never", "nodeSelector": {ZONE: "authority-dc"}, "containers": [
                          {"name": "worker", "image": "registry.platform.example/imaging/trainer:3.2", "resources": {"requests": {"cpu": "2", "memory": "8Gi"}, "limits": {M.PLUGIN_RESOURCE: 1}}}]}}}})
     with redirect_stdout(io.StringIO()):
         K.apply(jobs)
@@ -149,7 +150,7 @@ def gang_scheduling(K, policies):
 
 def restricted_placement(K, policies):
     """The course's own requirement (outcome 6): Restricted workloads run only in permitted zones,
-    and a violating deployment is refused."""
+    and a violating deployment or job is refused."""
     lines, ok = [], True
     unlabelled = [n["metadata"]["name"] for n in (K.raw("node", r["name"]) for r in K.get("nodes", show=False)) if ZONE not in n["metadata"].get("labels", {})]
     lines.append(f"nodes without a hosting zone: {unlabelled or 'none'}")
@@ -171,14 +172,22 @@ def restricted_placement(K, policies):
         return {"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": name, "namespace": namespace},
                 "spec": {"replicas": 1, "selector": {"matchLabels": {"app": name}}, "template": {"metadata": {"labels": {"app": name}}, "spec": spec}}}
 
-    for name, namespace, zone, expect in (("audit-no-zone", "letters", None, "refused"), ("audit-global", "letters", "global-cloud", "refused"),
-                                          ("audit-permitted", "letters", "authority-dc", "admitted"), ("audit-public", "imaging-public", None, "admitted")):
+    def job(name, namespace, zone=None):
+        template = deployment(name, namespace, zone)["spec"]["template"]
+        template["spec"]["restartPolicy"] = "Never"
+        return {"apiVersion": "batch/v1", "kind": "Job", "metadata": {"name": name, "namespace": namespace},
+                "spec": {"parallelism": 1, "completions": 1, "template": template}}
+
+    for make, name, namespace, zone, expect in (
+            (deployment, "audit-no-zone", "letters", None, "refused"), (deployment, "audit-global", "letters", "global-cloud", "refused"),
+            (deployment, "audit-permitted", "letters", "authority-dc", "admitted"), (deployment, "audit-public", "imaging-public", None, "admitted"),
+            (job, "audit-job-no-zone", "letters", None, "refused"), (job, "audit-job-permitted", "letters", "authority-dc", "admitted")):
         try:
             with redirect_stdout(io.StringIO()):
-                K.apply(deployment(name, namespace, zone))
+                K.apply(make(name, namespace, zone))
             got = "admitted"
             with redirect_stdout(io.StringIO()):
-                K.delete("deployment", name, namespace)
+                K.delete(make.__name__, name, namespace)
         except M.ApplyError as e:
             got = "refused"
             lines.append(f"    {str(e)[:150]}")

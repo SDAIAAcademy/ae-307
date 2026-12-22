@@ -1,5 +1,5 @@
 check: secure_accelerator_access (MUST)
-run: 2026-12-14T20:45:47Z
+run: 2026-12-22T12:24:12Z
 result: pass
 
 NODE        DEVICE   MODEL   MEMORY   TAINTS   ALLOCATED TO                                  IN USE

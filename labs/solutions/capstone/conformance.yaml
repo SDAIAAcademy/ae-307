@@ -83,4 +83,4 @@ spec:
     evidence:
     - results/restricted_placement.txt
     notes: 'Restricted namespaces: authority-dc or sovereign-cloud only, by the classification register; no transfer outside
-      the Kingdom takes place. Four policy tests pass.'
+      the Kingdom takes place. Six policy tests pass, two of them with a job.'
