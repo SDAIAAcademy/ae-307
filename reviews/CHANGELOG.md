@@ -2,7 +2,7 @@
 
 ## 2027.5.0 (2026-12-22)
 
-Two approved points: a neutral site name in the lab data, and a stricter placement check in the capstone audit. No checkpoint, answer key or measured figure changed.
+Two changes: a neutral site name in the lab data, and a stricter placement check in the capstone audit. No checkpoint, answer key or measured figure changed.
 
 - Lab 2.4 and the capstone cluster: the site label of the authority's data centre is `main-dc` in both state files and in the script that writes them. It named a real city.
 - Capstone audit, `restricted_placement`: it submitted deployments only, so a job without a hosting zone could pass unseen. It now also submits a job without a zone (must be refused) and a job in the authority's data centre (must be admitted). The policy therefore has to match jobs as well as deployments; the kit's README says so.
