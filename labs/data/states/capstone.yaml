@@ -43,7 +43,7 @@ metadata:
   name: dc-node-1
   labels:
     kubernetes.io/hostname: dc-node-1
-    platform.example/site: riyadh-dc
+    platform.example/site: main-dc
     platform.example/rack: rack-a
 status:
   allocatable:
@@ -57,7 +57,7 @@ metadata:
   name: dc-node-2
   labels:
     kubernetes.io/hostname: dc-node-2
-    platform.example/site: riyadh-dc
+    platform.example/site: main-dc
     platform.example/hosting-zone: authority-dc
     platform.example/rack: rack-b
 status:

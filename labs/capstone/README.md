@@ -49,6 +49,7 @@ matter and a run is reproducible. You may read `audit.py`; you do not need to ch
 1. **Conformance evidence.** `conformance.yaml` filled for the ten requirements and the course's placement requirement.
    Every evidence line is the path of a committed file in `results/`. A requirement you could not meet is marked so,
    with a note that says why: an honest "Not Implemented" scores above an unsupported "Implemented".
+   The placement check submits deployments and jobs, so the policy has to match both kinds.
 2. **Scheduling and quotas.** A queue for the imaging team that admits distributed jobs all or nothing, and a short
    replay report: wait per team under your quotas for the recorded week (`M.queues.replay`), with the policy on
    borrowing and reclaim you chose and what it cost, and the priority classes, grace period and scoped quota of lab 4.2

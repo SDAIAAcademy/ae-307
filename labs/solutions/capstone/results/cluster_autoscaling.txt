@@ -1,5 +1,5 @@
 check: cluster_autoscaling (MUST)
-run: 2026-12-14T20:45:47Z
+run: 2026-12-22T12:24:12Z
 result: pass
 
 FLEET                               ACCELERATOR_HOURS_PAID   IDLE_ACCELERATOR_HOURS   PENDING_DEVICE_MINUTES   NODES_OF_THE_WRONG_TYPE   SCALE_UPS

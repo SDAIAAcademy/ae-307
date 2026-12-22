@@ -1,5 +1,15 @@
 # Changes
 
+## 2027.5.0 (2026-12-22)
+
+Two approved points: a neutral site name in the lab data, and a stricter placement check in the capstone audit. No checkpoint, answer key or measured figure changed.
+
+- Lab 2.4 and the capstone cluster: the site label of the authority's data centre is `main-dc` in both state files and in the script that writes them. It named a real city.
+- Capstone audit, `restricted_placement`: it submitted deployments only, so a job without a hosting zone could pass unseen. It now also submits a job without a zone (must be refused) and a job in the authority's data centre (must be admitted). The policy therefore has to match jobs as well as deployments; the kit's README says so.
+- Capstone audit, `gang_scheduling`: its two test jobs name a permitted zone, because their namespace is Restricted. The result is the same: one job runs 4/4, one waits 0/4.
+- Trainer's reference: the policy matches jobs, and the evidence files come from a new run (11 of 11 checks pass).
+- Notes of the Day 2 slide `a-rule-on-deployments-misses-jobs`: they say that a policy that matches deployments alone fails the capstone check.
+
 ## 2027.4.0 (2026-12-20)
 
 The public text promises only what the course has. No lab, data, checkpoint or answer key changed.

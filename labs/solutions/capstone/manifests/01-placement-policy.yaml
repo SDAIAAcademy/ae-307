@@ -1,4 +1,4 @@
-# Restricted namespaces: a deployment must name a permitted hosting zone (lab 2.4).
+# Restricted namespaces: a deployment or a job must name a permitted hosting zone (lab 2.4 and its stretch task).
 apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 metadata:
@@ -11,6 +11,10 @@ spec:
       apiVersions: ["v1"]
       operations: ["CREATE", "UPDATE"]
       resources: ["deployments"]
+    - apiGroups: ["batch"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["jobs"]
   validations:
   - expression: >-
       has(object.spec.template.spec.nodeSelector) &&
