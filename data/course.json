@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-22T13:30:05Z",
-    "version": "2027.5.0",
-    "commit": "fa587c8"
+    "at": "2026-12-24T07:29:06Z",
+    "version": "2027.5.1",
+    "commit": "7ce940a"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-307",
     "code": "AE-307",
-    "version": "2027.5.0",
+    "version": "2027.5.1",
     "title": "Container Orchestration and Cloud Infrastructure for AI Workloads",
     "tagline": "Run a shared accelerator cluster for training, inference and batch tenants: allocate, queue, scale, route, place and cost it, with evidence",
     "description": "Participants run the shared AI platform of a fictional regional health authority, where a training team, a bilingual patient-letter assistant and a nightly embedding job compete for scarce accelerators. On single-node clusters with simulated accelerators, small open-weight models and recorded traffic, they allocate and share devices, admit jobs fairly under quotas, place distributed jobs all at once, autoscale inference on the signals users feel, route requests by replica load through an inference-aware gateway, decide with priority classes which tenant may evict which, keep Restricted workloads on permitted nodes, and size capacity and cost for three hosting options. The requirements of the public Kubernetes AI conformance checklist that a simulated cluster can demonstrate serve as the acceptance rubric. Token-level cost and model routing are AE-312.",
