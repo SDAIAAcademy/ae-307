@@ -1,5 +1,11 @@
 # Changes
 
+## 2027.5.1 (2026-12-24)
+
+No outcome, slide id, lab, data or question changed.
+
+- Capstone notes: the deadline of the follow-up task is the one on the slide. The notes no longer ask you to confirm it.
+
 ## 2027.5.0 (2026-12-22)
 
 Two changes: a neutral site name in the lab data, and a stricter placement check in the capstone audit. No checkpoint, answer key or measured figure changed.
